@@ -235,6 +235,21 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;margin:10px 0}
 #gOverview{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:14px;padding:12px 16px;font-size:15px;margin:4px 0 14px}
 #gOverview:empty{display:none}
+.fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
+.fcProg{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin:6px 0 12px}.fcBar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.fcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
+.fcStage{perspective:1600px}
+.fcCard{display:block;width:100%;min-height:300px;padding:0;border:0;background:none;position:relative;transform-style:preserve-3d;transition:transform .45s;cursor:pointer;border-radius:24px}
+.fcCard.flip{transform:rotateY(180deg)}
+.fcFace{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px 40px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);font:600 26px/1.35 var(--sans);color:var(--ink);text-align:center;white-space:pre-wrap;overflow:auto}
+.fcBack{transform:rotateY(180deg);font-size:19px;font-weight:500;border-top:4px solid var(--hi)}
+.fcFace small{position:absolute;top:14px;left:20px;font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.fcNav{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.fcBtn{min-width:150px;border-radius:999px;padding:12px 22px;font:700 15px var(--sans);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.fcBtn.learn{border-color:var(--hi);color:var(--hi)}.fcBtn.know{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+.fcDone{text-align:center;padding:30px 10px}
+.fcList{max-width:none;margin-top:22px}.fcRow{display:grid;grid-template-columns:1fr 2fr auto;gap:12px;padding:10px 14px;border-top:1px solid var(--line);align-items:start;font-size:15px}
+.fcRow b{font-family:var(--sans)}.fcRow .k{color:var(--ok);font:700 12px var(--sans)}.fcRow textarea{min-height:70px;font-size:14px}
+@media (max-width:640px){.fcRow{grid-template-columns:1fr}.fcFace{font-size:21px;padding:30px 22px}.fcBack{font-size:17px}}
 .infobox{margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper);max-width:760px}
 .infobox>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font:600 14px var(--sans)}
 .infobox>summary::-webkit-details-marker{display:none}
@@ -412,7 +427,8 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="tabs" id="sTabs">
 <button data-tab="mat"><b>1</b>What's on it</button>
 <button data-tab="guide"><b>2</b>Study guide</button>
-<button data-tab="tests"><b>3</b>Practice tests</button>
+<button data-tab="cards"><b>3</b>Flashcards</button>
+<button data-tab="tests"><b>4</b>Practice tests</button>
 </div>
 
 <div id="tab-mat" class="tab">
@@ -463,6 +479,38 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </div>
 <div class="status" id="guideStatus2" aria-live="polite"></div>
 <div id="groups"></div>
+</div>
+</div>
+
+<div id="tab-cards" class="tab hidden">
+<div id="fcEmpty" class="card">
+<h3>No flashcards yet</h3>
+<p class="muted">Claude makes a deck from the material on this test: every term, definition, formula and fact worth memorizing. Flip through them, sort them into "Know it" and "Still learning", and add your own.</p>
+<button class="pri" id="fcGen">Make flashcards</button>
+<div class="status" id="fcStat" aria-live="polite"></div>
+</div>
+<div id="fcBody" class="hidden">
+<div class="gbar">
+<div class="seg fcseg" id="fcMode"><button data-m="all" class="on">All cards</button><button data-m="learn">Still learning</button></div>
+<button class="sm" id="fcShuffle" aria-pressed="false">Shuffle</button>
+<button class="sm" id="fcSide" aria-pressed="false">Definition first</button>
+<button class="sm" id="fcAdd">+ Add card</button>
+<button class="sm ghost" id="fcRegen">Rebuild</button>
+</div>
+<div class="status" id="fcStat2" aria-live="polite"></div>
+<div class="fcProg ui"><span id="fcPos"></span><span class="fcBar"><i id="fcBarIn"></i></span><span id="fcKnown"></span></div>
+<div class="fcStage">
+<div class="fcCard" id="fcCard" role="button" tabindex="0" aria-label="Flashcard, press to flip"><span class="fcFace fcFront"><small id="fcFL">Term</small><span id="fcFT"></span></span><span class="fcFace fcBack"><small id="fcBL">Definition</small><span id="fcBT"></span></span></div>
+</div>
+<p class="muted small ui" style="text-align:center;margin:6px 0 10px">Click the card or press Space to flip. Arrow keys move between cards.</p>
+<div class="fcNav">
+<button class="sm" id="fcPrev" aria-label="Previous card">←</button>
+<button class="fcBtn learn" id="fcLearn">Still learning</button>
+<button class="fcBtn know" id="fcKnow">Know it ✓</button>
+<button class="sm" id="fcNext" aria-label="Next card">→</button>
+</div>
+<div class="fcDone hidden" id="fcDone"><h3>Nice, you went through them all.</h3><p class="muted" id="fcDoneP"></p><div class="row" style="justify-content:center"><button class="pri" id="fcAgain">Study "Still learning" cards</button><button class="sm" id="fcRestart">Start over with all cards</button></div></div>
+<details class="infobox fcList" id="fcListBox"><summary><span id="fcListT">All cards</span></summary><div id="fcList"></div></details>
 </div>
 </div>
 
@@ -824,7 +872,7 @@ function openSet(id,tab){
   const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
   showSInfo();$('#svBox').open=false;
   tabs('#sTabs',tab||(s.guide||s.skim?'guide':'mat'));
-  for(const f of [renderInc,renderGuide,renderTests]){try{f()}catch(e){console.error(e)}}$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
+  fcReset();for(const f of [renderInc,renderGuide,renderCards,renderTests]){try{f()}catch(e){console.error(e)}}$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
 }
 $('#crumb').onclick=()=>openClass(curC,'ctests');
 async function touch(){const s=S.sets[cur];s.updated=Date.now();await save('sets',cur,s)}
@@ -959,6 +1007,93 @@ $('#gOpen').onclick=()=>{gst().open=curGuide().groups.map(g=>g.id);touch();rende
 $('#gClose').onclick=()=>{gst().open=[];touch();renderGuide()};
 $('#gHide').onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute('aria-pressed',hideKnown);e.target.textContent=hideKnown?'Show concepts I know':'Hide concepts I know';renderGuide()};
 $('#gSearch').oninput=renderGuide;
+
+// ---------- flashcards ----------
+let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null;
+function fst(){const s=S.sets[cur];const o=s.fState||{};if(!Array.isArray(o.known))s.fState={known:Array.isArray(o.known)?[...o.known]:[]};return s.fState}
+function fcCards(){return S.sets[cur]?.cards||[]}
+function fcReset(){fcIdx=0;fcOrder=[];fcMode='all';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));$('#fcDone').classList.add('hidden')}
+function fcBuildOrder(){const k=fst().known;let ids=fcCards().filter(c=>fcMode==='all'||!k.includes(c.id)).map(c=>c.id);
+  if(fcShuf){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
+  fcOrder=ids;fcIdx=0}
+function renderCards(){
+  const cards=fcCards();const has=cards.length>0;
+  $('#fcEmpty').classList.toggle('hidden',has);$('#fcBody').classList.toggle('hidden',!has);
+  if(!has)return;
+  const ids=new Set(cards.map(c=>c.id));
+  if(!fcOrder.length||fcOrder.some(id=>!ids.has(id)))fcBuildOrder();
+  else{const k=fst().known,inO=new Set(fcOrder);for(const c of cards)if(!inO.has(c.id)&&(fcMode==='all'||!k.includes(c.id)))fcOrder.push(c.id)}
+  fcShow();renderCardList();
+}
+function fcShow(){
+  const k=fst().known,cards=fcCards(),n=fcOrder.length;
+  $('#fcKnown').textContent=`${cards.filter(c=>k.includes(c.id)).length} of ${cards.length} known`;
+  const done=fcIdx>=n;
+  $('#fcDone').classList.toggle('hidden',!done);$('.fcStage').classList.toggle('hidden',done);$('.fcNav').classList.toggle('hidden',done);
+  $('#fcBarIn').style.width=(n?Math.min(fcIdx,n)/n*100:0)+'%';
+  if(done){const left=cards.filter(c=>!k.includes(c.id)).length;
+    $('#fcPos').textContent=n?`${n} of ${n}`:'';
+    $('#fcDoneP').textContent=left?`${left} card${left===1?'':'s'} still to learn.`:'You know every card in this deck.';
+    $('#fcAgain').classList.toggle('hidden',!left);return}
+  const c=cards.find(x=>x.id===fcOrder[fcIdx]);if(!c){fcBuildOrder();return fcShow()}
+  $('#fcPos').textContent=`Card ${fcIdx+1} of ${n}`;
+  const card=$('#fcCard');card.style.transition='none';card.classList.remove('flip');void card.offsetWidth;card.style.transition='';
+  const [f,b]=fcBackFirst?[c.back,c.front]:[c.front,c.back];
+  $('#fcFT').textContent=f;$('#fcBT').textContent=b;$('#fcFL').textContent=fcBackFirst?'Definition':'Term';$('#fcBL').textContent=fcBackFirst?'Term':'Definition';
+  $('#fcLearn').classList.toggle('on',!k.includes(c.id));
+}
+function renderCardList(){
+  const k=fst().known,cards=fcCards();$('#fcListT').textContent=`All cards (${cards.length})`;
+  $('#fcList').innerHTML=cards.map(c=>fcEditing===c.id?`<div class="fcRow" data-id="${esc(c.id)}"><textarea data-f aria-label="Term">${esc(c.front)}</textarea><textarea data-b aria-label="Definition">${esc(c.back)}</textarea><div class="row"><button class="sm pri" data-save>Save</button><button class="sm ghost" data-del>Delete</button></div></div>`
+    :`<div class="fcRow" data-id="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}${k.includes(c.id)?' <span class="k">✓ Known</span>':''}</span><button class="sm ghost" data-edit>Edit</button></div>`).join('');
+}
+function fcMark(know){const id=fcOrder[fcIdx];if(!id)return;const st=fst();st.known=st.known.filter(x=>x!==id);if(know)st.known.push(id);touch();fcIdx++;fcShow();renderCardList()}
+$('#fcCard').onclick=()=>$('#fcCard').classList.toggle('flip');
+$('#fcCard').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fcCard').classList.toggle('flip')}};
+$('#fcKnow').onclick=()=>fcMark(true);$('#fcLearn').onclick=()=>fcMark(false);
+$('#fcPrev').onclick=()=>{if(fcIdx>0){fcIdx--;fcShow()}};
+$('#fcNext').onclick=()=>{if(fcIdx<fcOrder.length){fcIdx++;fcShow()}};
+$('#fcMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcMode=b.dataset.m;$$('#fcMode button').forEach(x=>x.classList.toggle('on',x===b));fcBuildOrder();fcShow()});
+$('#fcShuffle').onclick=e=>{fcShuf=!fcShuf;e.target.setAttribute('aria-pressed',fcShuf);e.target.textContent=fcShuf?'Shuffled ✓':'Shuffle';fcBuildOrder();fcShow()};
+$('#fcSide').onclick=e=>{fcBackFirst=!fcBackFirst;e.target.setAttribute('aria-pressed',fcBackFirst);e.target.textContent=fcBackFirst?'Term first':'Definition first';fcShow()};
+$('#fcAgain').onclick=()=>{fcMode='learn';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='learn'));fcBuildOrder();fcShow()};
+$('#fcRestart').onclick=()=>{fcMode='all';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));fcBuildOrder();fcShow()};
+$('#fcAdd').onclick=()=>{const s=S.sets[cur];s.cards=s.cards||[];const c={id:'u'+uid(),front:'',back:''};s.cards.push(c);fcEditing=c.id;$('#fcListBox').open=true;renderCardList();const r=$(`#fcList [data-id="${c.id}"] textarea`);r.scrollIntoView({block:'center'});r.focus()};
+$('#fcList').addEventListener('click',e=>{const row=e.target.closest('.fcRow');if(!row)return;const s=S.sets[cur];const id=row.dataset.id;const c=s.cards.find(x=>x.id===id);
+  if(e.target.closest('[data-edit]')){fcEditing=id;renderCardList();row.parentNode.querySelector(`[data-id="${id}"] textarea`)?.focus()}
+  else if(e.target.closest('[data-save]')){const f=row.querySelector('[data-f]').value.trim(),b=row.querySelector('[data-b]').value.trim();fcEditing=null;
+    if(!f&&!b)s.cards=s.cards.filter(x=>x.id!==id);else{c.front=f;c.back=b}touch();renderCards()}
+  else if(e.target.closest('[data-del]')){s.cards=s.cards.filter(x=>x.id!==id);fcEditing=null;touch();renderCards()}});
+document.addEventListener('keydown',e=>{if($('#tab-cards').classList.contains('hidden')||$('#setView')?.classList.contains('hidden')||$('#fcBody').classList.contains('hidden'))return;
+  if(e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('#fcCard').classList.toggle('flip')}
+  else if(e.key==='ArrowRight'){e.preventDefault();$('#fcNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#fcPrev').click()}});
+$('#fcGen').onclick=()=>buildCards('#fcStat');
+$('#fcRegen').onclick=()=>dialog('Rebuild the flashcards?','<p>This replaces the deck (including cards you added and what you marked as known) with a fresh one from the material on this test.</p>','Rebuild',()=>buildCards('#fcStat2'));
+async function buildCards(st){
+  const s=S.sets[cur];const c=corpus();const setId=cur;const stat=$(st);stat.classList.remove('err');
+  if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
+  $$('#fcGen,#fcRegen').forEach(b=>b.disabled=true);stat.textContent='Reading your material…';
+  const old=s.cards,oldSt=s.fState;let shown=0;const live=()=>cur===setId;
+  const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||'')}));
+  try{
+    const r=await ask(`You are an expert tutor making a flashcard deck for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+${testInfo()}
+
+${ctxBlocks(c)}
+Make a Quizlet-style flashcard deck covering EVERY term, definition, concept, formula, process step, list, number, date and key distinction in the material that could be tested. Leave nothing testable out; as many cards as the material needs. Front: a short term, name or question (a few words). Back: the answer in the wording the material uses, kept tight (one to three sentences, or a short list). Where two terms are easy to confuse, make the back say what sets it apart. Order cards in the order the material teaches them.
+
+Return ONLY valid JSON, no other text, in this shape:
+{"cards":[{"front":"Term","back":"Definition"}]}`,
+      {modelTier:'complex',onText:({text})=>{const items=streamItems(text,'cards');if(items.length>shown){shown=items.length;s.cards=fix(items);if(shown===items.length&&!s.__fcNew){s.__fcNew=1}
+        if(live()){stat.textContent=`Writing… ${shown} card${shown===1?'':'s'} so far. You can start flipping.`;if(s.__fcNew===1){s.__fcNew=2;s.fState={known:[]};fcReset()}renderCards();$('#fcStat2').textContent=stat.textContent}}}});
+    let out;try{out=parseJSON(r.text).cards}catch(e){out=streamItems(r.text,'cards');if(!out.length)throw e}
+    if(!out?.length)throw new Error('The deck came back empty. Try again.');
+    const fresh=!s.__fcNew;delete s.__fcNew;s.cards=fix(out);if(fresh){s.fState={known:[]};fcReset()}await touch();
+    stat.textContent='';$('#fcStat2').textContent='';if(live())renderCards()
+  }catch(e){console.error(e);delete s.__fcNew;if(shown){await touch()}else{s.cards=old;s.fState=oldSt}if(live())renderCards();const st2=(live()&&s.cards?.length)?$('#fcStat2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
+  $$('#fcGen,#fcRegen').forEach(b=>b.disabled=false);
+}
 
 // ---------- chat ----------
 function mountChat(slot,context,chips,title,focus=true){
