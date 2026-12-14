@@ -305,11 +305,11 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 .ntb button.rec{background:var(--hi);color:#fff}
 body.noteMode .wrap{max-width:none}
 body.sideMin .wrap{grid-template-columns:36px minmax(0,1fr)}
-body.sideMin aside>*:not(#sideX){display:none!important}
+body.sideMin .wrap>aside>*:not(#sideX){display:none!important}
 aside{position:relative}
 .sideX{position:absolute;right:-14px;top:0;z-index:3;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
 body.sideMin .sideX{right:auto;left:0}
-@media(max-width:820px){.sideX{display:none}body.sideMin .wrap{grid-template-columns:minmax(0,1fr)}body.sideMin aside>*:not(#sideX){display:revert!important}}
+@media(max-width:820px){.sideX{display:none}body.sideMin .wrap{grid-template-columns:minmax(0,1fr)}body.sideMin .wrap>aside>*:not(#sideX){display:revert!important}}
 .nvSplit{display:block}.nvSplit.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:16px}
 .nvRef{max-height:calc(100vh - 200px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--paper)}
 .nvRef canvas{display:block;margin:0 auto 10px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer;outline:3px solid transparent;transition:outline-color .2s}
