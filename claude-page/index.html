@@ -6,10 +6,11 @@
 <title>Ace.TS</title>
 <meta name="claude:search" content="Ace.TS, a personal exam prep tool organized by class: each class folder holds the syllabus and course material such as PDFs, slides and notes, with quizzes, midterms and finals inside. For each test you get a study guide grouped into collapsible concept sections and practice tests at realistic, harder and hardest levels. After each question it explains why every option is right or wrong and lets you ask follow-up questions. Similar to a flashcard or quiz app crossed with an AI tutor, with a Canvas course file grabber.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Lexend:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&display=swap" rel="stylesheet">
+<script>try{const p=JSON.parse(localStorage.getItem('ace-prefs')||'{}');if(p.theme&&p.theme!=='system')document.documentElement.dataset.aceTheme=p.theme;if(p.accent)document.documentElement.dataset.accent=p.accent;if(p.font)document.documentElement.dataset.font=p.font}catch(e){}</script>
 <style>
 :root{color-scheme:light dark;
---bg:light-dark(#f4f5fb,#0b0d18);--paper:light-dark(#ffffff,#151829);--ink:light-dark(#0f1222,#eef0fa);--mute:light-dark(#5b6078,#9aa0bd);
+--bg:light-dark(#f3f4f8,#0b0d18);--paper:light-dark(#fbfbfd,#151829);--ink:light-dark(#0f1222,#eef0fa);--mute:light-dark(#5b6078,#9aa0bd);
 --line:light-dark(#e3e5f0,#272b45);--blue:light-dark(#3b4bff,#8d98ff);--blueBg:light-dark(#eceeff,#1d2150);--hi:light-dark(#ff6a3d,#ff7a52);
 --ok:light-dark(#0f8a52,#4fe0a0);--okBg:light-dark(#e3f7ee,#0f2e22);--bad:light-dark(#e02d3c,#ff7d87);--badBg:light-dark(#fde8ea,#3a1820);
 --shadow:0 1px 2px rgba(15,18,34,.05),0 10px 30px rgba(15,18,34,.07);
@@ -317,6 +318,40 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 .ptext{position:absolute;pointer-events:auto;min-width:40px;padding:2px 4px;font-family:var(--sans);font-weight:600;line-height:1.25;white-space:pre-wrap;outline:1px dashed transparent;background:rgba(255,255,255,.6);border-radius:4px}
 .ptext:focus{outline-color:var(--blue)}
 @media (max-width:800px){.nvSplit.two{grid-template-columns:1fr}}
+:root[data-ace-theme=light]{color-scheme:light}:root[data-ace-theme=dark]{color-scheme:dark}
+:root[data-accent=ocean]{--blue:light-dark(#0a7ea4,#5cc8ee);--blueBg:light-dark(#e2f4fa,#0d2a36);--hi:light-dark(#00b39f,#3fe0c8)}
+:root[data-accent=forest]{--blue:light-dark(#2f7d32,#7fd483);--blueBg:light-dark(#e6f4e7,#13291a);--hi:light-dark(#e09a00,#ffc24d)}
+:root[data-accent=grape]{--blue:light-dark(#7b3fe4,#b893ff);--blueBg:light-dark(#efe7ff,#251a45);--hi:light-dark(#e0338a,#ff7ab8)}
+:root[data-accent=sunset]{--blue:light-dark(#e2541d,#ff9466);--blueBg:light-dark(#ffece3,#3a1c10);--hi:light-dark(#d81b60,#ff6f9c)}
+:root[data-accent=sakura]{--blue:light-dark(#d14d8b,#ff9cc8);--blueBg:light-dark(#fde8f2,#3a1528);--hi:light-dark(#8a5cf5,#bba0ff)}
+:root[data-accent=mono]{--blue:light-dark(#2b2f3a,#e4e6ee);--blueBg:light-dark(#eceef2,#23262f);--hi:light-dark(#5b6078,#9aa0bd)}
+:root[data-font=atkinson]{--sans:'Atkinson Hyperlegible',system-ui,sans-serif;--serif:'Atkinson Hyperlegible',system-ui,sans-serif}
+:root[data-font=lexend]{--sans:'Lexend',system-ui,sans-serif;--serif:'Lexend',system-ui,sans-serif}
+:root[data-font=grotesk]{--sans:'Space Grotesk',system-ui,sans-serif;--serif:'Space Grotesk',system-ui,sans-serif}
+:root[data-font=serif]{--sans:'Plus Jakarta Sans',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif}
+:root[data-font=system]{--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--serif:system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-hero=compact] header.top svg,:root[data-hero=compact] header.top .tag{display:none}
+:root[data-hero=compact] header.top{padding-top:10px;padding-bottom:10px}
+:root[data-motion=reduce] *{transition:none!important;animation:none!important}
+:root[data-round=sharp] *{border-radius:4px!important}:root[data-round=sharp] .gcBtn,:root[data-round=sharp] .pc{border-radius:50%!important}
+.setBtn{flex:none!important;width:auto!important;align-self:flex-start;background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
+.setPanel{position:fixed;right:16px;top:16px;bottom:16px;z-index:70;width:min(420px,calc(100vw - 32px));overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:20px 22px}
+.setPanel.hidden{display:none}
+.setPanel h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.setPanel .opts2{display:flex;flex-wrap:wrap;gap:8px}
+.setPanel .opts2 button{min-height:38px;border:1.5px solid var(--line);background:var(--bg)}
+.setPanel .opts2 button.on{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 2px var(--blueBg)}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px!important;min-height:0!important}
+.swatch i{display:flex;width:44px;height:22px;border-radius:999px;overflow:hidden}.swatch i b{flex:1}
+.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.setRow span small{display:block;color:var(--mute);font-size:13px}
+.tog{width:46px;height:26px;min-height:0!important;padding:0!important;border-radius:999px!important;border:0!important;background:var(--line)!important;position:relative;flex:none}
+.tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-pressed=true]{background:var(--blue)!important}.tog[aria-pressed=true]::after{left:23px}
+.timer{position:fixed;right:16px;bottom:16px;z-index:55;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 16px;border-radius:999px;background:var(--paper);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.2);font:700 15px var(--sans)}
+.timer.hidden{display:none}.timer .tm{font-variant-numeric:tabular-nums;min-width:52px}.timer.brk .tm{color:var(--ok)}
+.timer button{min-height:32px;padding:0 10px;font-size:13px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcTopics{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .fcTopics>button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}
@@ -358,6 +393,7 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 <h1>Ace<mark>.TS</mark></h1>
 <span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
 <span id="saveNote">Connecting…</span>
+<button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button>
 </div>
 <svg viewBox="0 0 300 170" aria-hidden="true">
 <rect x="40" y="26" width="190" height="130" rx="18" fill="#fff" opacity=".12" transform="rotate(-6 135 91)"/>
@@ -700,6 +736,22 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 </main>
 </div>
 
+<aside class="setPanel hidden" id="setPanel" aria-label="Settings">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Settings</h2><button class="sm ghost" id="setX" aria-label="Close">✕</button></div>
+<h3>Appearance</h3><div class="opts2" data-set="theme"><button data-v="system">🖥 Match device</button><button data-v="light">☀️ Light</button><button data-v="dark">🌙 Dark</button></div>
+<h3>Color scheme</h3><div class="opts2" data-set="accent" id="accSet"></div>
+<h3>Font</h3><div class="opts2" data-set="font"><button data-v="">Jakarta</button><button data-v="lexend" style="font-family:Lexend">Lexend</button><button data-v="atkinson" style="font-family:'Atkinson Hyperlegible'">Atkinson (easy reading)</button><button data-v="grotesk" style="font-family:'Space Grotesk'">Space Grotesk</button><button data-v="serif" style="font-family:Fraunces">Bookish serif</button><button data-v="system">System</button></div>
+<h3>Text size</h3><div class="opts2" data-set="size"><button data-v="0.9">Small</button><button data-v="1">Normal</button><button data-v="1.1">Large</button><button data-v="1.2">Extra large</button></div>
+<h3>Corners</h3><div class="opts2" data-set="round"><button data-v="">Rounded</button><button data-v="sharp">Sharp</button></div>
+<h3>Extras</h3>
+<div class="setRow"><span>Compact header<small>Hide the big banner at the top</small></span><button class="tog" data-tog="hero" aria-label="Compact header"></button></div>
+<div class="setRow"><span>Focus timer<small>A Pomodoro timer in the corner: 25 min study, 5 min break</small></span><button class="tog" data-tog="timer" aria-label="Focus timer"></button></div>
+<div class="setRow"><span>Confetti<small>Celebrate scores of 90% and up</small></span><button class="tog" data-tog="confetti" aria-label="Confetti"></button></div>
+<div class="setRow"><span>Reduce motion<small>Turn off animations</small></span><button class="tog" data-tog="motion" aria-label="Reduce motion"></button></div>
+<div class="setRow"><span>Start flashcards definition-first</span><button class="tog" data-tog="defFirst" aria-label="Definition first"></button></div>
+<p class="muted small" style="margin-top:14px">Settings are saved with your classes.</p>
+</aside>
+<div class="timer hidden" id="timer"><span id="tmLbl">Focus</span><span class="tm" id="tmT">25:00</span><button class="sm" id="tmGo">Start</button><button class="sm ghost" id="tmReset" aria-label="Reset timer">↺</button></div>
 <button id="gcBtn" class="gcBtn" aria-expanded="false">💬 Ask Claude anything</button>
 <aside id="gcPanel" class="gcPanel hidden" aria-label="Chat with Claude"><div class="gcHd"><b>Ask Claude anything</b><button class="sm ghost" id="gcNew">New chat</button><button class="sm ghost" id="gcX" aria-label="Close">✕</button></div><div class="msgs" id="gcMsgs"><p class="muted small">Ask about anything: other classes, homework, planning your week, how to study. This chat doesn't need any class material.</p></div><form id="gcForm"><input id="gcIn" placeholder="Type anything…" aria-label="Your message"><button class="sm pri">Send</button></form></aside>
 <input type="file" id="fileIn" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,.csv,.html,.htm,.rtf,image/*">
@@ -743,7 +795,7 @@ function dueText(date){if(!date)return '';const [y,m,d]=date.split('-').map(Numb
 
 // ---------- storage ----------
 let db=null, me=null;
-const S={classes:{},sets:{},mats:{},tests:{},notes:{}};
+const S={classes:{},sets:{},mats:{},tests:{},notes:{},prefs:{}};
 const col=n=>db.collection('data/users/'+me+'/lists/'+n);
 async function save(kind,id,data){S[kind][id]=data;if(!db)return;try{await col(kind).doc(id).set(data)}catch(e){console.error(e);note('Could not save: '+(e.message||e.code),true)}}
 async function remove(kind,id){delete S[kind][id];if(!db)return;try{await col(kind).doc(id).delete()}catch(e){console.error(e)}}
@@ -755,8 +807,9 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests','notes']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
+  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
   catch(e){console.error(e);note('Could not load saved classes',true)}
+  if(S.prefs.me){Object.assign(PREFS,S.prefs.me);try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
   const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
@@ -1453,7 +1506,7 @@ $('#fcPrev').onclick=()=>{if(fcIdx>0){fcIdx--;fcShow()}};
 $('#fcNext').onclick=()=>{if(fcIdx<fcOrder.length){fcIdx++;fcShow()}};
 $('#fcMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fcMode=b.dataset.m;$$('#fcMode button').forEach(x=>x.classList.toggle('on',x===b));fcBuildOrder();fcShow()});
 $('#fcShuffle').onclick=e=>{fcShuf=!fcShuf;e.target.setAttribute('aria-pressed',fcShuf);e.target.textContent=fcShuf?'Shuffled ✓':'Shuffle';fcBuildOrder();fcShow()};
-$('#fcSide').onclick=e=>{fcBackFirst=!fcBackFirst;e.target.setAttribute('aria-pressed',fcBackFirst);e.target.textContent=fcBackFirst?'Term first':'Definition first';fcShow()};
+$('#fcSide').onclick=e=>{fcBackFirstTouched=true;fcBackFirst=!fcBackFirst;e.target.setAttribute('aria-pressed',fcBackFirst);e.target.textContent=fcBackFirst?'Term first':'Definition first';fcShow()};
 $('#fcAgain').onclick=()=>{fcMode='learn';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='learn'));fcBuildOrder();fcShow()};
 $('#fcRestart').onclick=()=>{fcMode='all';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));fcBuildOrder();fcShow()};
 $('#fcAdd').onclick=()=>{const s=S.sets[cur];s.cards=s.cards||[];const c={id:'u'+uid(),front:'',back:'',topic:fcTopic||undefined};s.cards.push(c);fcEditing=c.id;$('#fcListBox').open=true;renderCardList();const r=$(`#fcList [data-id="${c.id}"] textarea`);r.scrollIntoView({block:'center'});r.focus()};
@@ -1517,6 +1570,36 @@ ${testInfo()}
   el.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)send(b.textContent)});
   if(focus)inp.focus();
 }
+
+// ---------- settings ----------
+const ACC=[['','Electric','#3b4bff','#ff6a3d'],['ocean','Ocean','#0a7ea4','#00b39f'],['forest','Forest','#2f7d32','#e09a00'],['grape','Grape','#7b3fe4','#e0338a'],['sunset','Sunset','#e2541d','#d81b60'],['sakura','Sakura','#d14d8b','#8a5cf5'],['mono','Mono','#2b2f3a','#9aa0bd']];
+$('#accSet').innerHTML=ACC.map(([v,n,a,b])=>`<button class="swatch" data-v="${v}"><i><b style="background:${a}"></b><b style="background:${b}"></b></i>${n}</button>`).join('');
+let PREFS={theme:'system',accent:'',font:'',size:'1',round:'',hero:false,timer:false,confetti:true,motion:false,defFirst:false};
+try{Object.assign(PREFS,JSON.parse(localStorage.getItem('ace-prefs')||'{}'))}catch(e){}
+function applyPrefs(){const r=document.documentElement;
+  if(PREFS.theme==='system')delete r.dataset.aceTheme;else r.dataset.aceTheme=PREFS.theme;
+  for(const k of ['accent','font','round'])if(PREFS[k])r.dataset[k]=PREFS[k];else delete r.dataset[k];
+  if(PREFS.hero)r.dataset.hero='compact';else delete r.dataset.hero;if(PREFS.motion)r.dataset.motion='reduce';else delete r.dataset.motion;
+  document.body.style.zoom=PREFS.size&&PREFS.size!=='1'?PREFS.size:'';
+  $$('#setPanel [data-set]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(PREFS[g.dataset.set]??'')===b.dataset.v)));
+  $$('#setPanel [data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!PREFS[b.dataset.tog]));
+  $('#timer').classList.toggle('hidden',!PREFS.timer);
+  if(typeof fcBackFirst!=='undefined'&&!fcBackFirstTouched){fcBackFirst=!!PREFS.defFirst;const b=$('#fcSide');if(b){b.setAttribute('aria-pressed',fcBackFirst);b.textContent=fcBackFirst?'Term first':'Definition first'}}}
+let fcBackFirstTouched=false;
+function savePrefs(){try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();save('prefs','me',{...PREFS})}
+$('#setOpen').onclick=()=>$('#setPanel').classList.toggle('hidden');$('#setX').onclick=()=>$('#setPanel').classList.add('hidden');
+$('#setPanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('[data-set]');
+  if(g){PREFS[g.dataset.set]=b.dataset.v;savePrefs()}else if(b.dataset.tog){PREFS[b.dataset.tog]=!PREFS[b.dataset.tog];savePrefs()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#setPanel').classList.add('hidden')});
+// focus timer
+{let left=25*60,brk=false,tick=null;const show=()=>{$('#tmT').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;$('#tmLbl').textContent=brk?'Break':'Focus';$('#timer').classList.toggle('brk',brk)};
+  $('#tmGo').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('#tmGo').textContent='Start';return}$('#tmGo').textContent='Pause';
+    tick=setInterval(()=>{left--;if(left<=0){brk=!brk;left=(brk?5:25)*60;try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}show()},1000)};
+  $('#tmReset').onclick=()=>{clearInterval(tick);tick=null;brk=false;left=25*60;$('#tmGo').textContent='Start';show()};show()}
+function confetti(){if(!PREFS.confetti||PREFS.motion)return;const c=document.createElement('canvas');c.className='confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d');
+  const cs=getComputedStyle(document.documentElement);const cols=[cs.getPropertyValue('--blue'),cs.getPropertyValue('--hi'),'#ffd400','#12a368'];
+  const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*4)],a:Math.random()*6}));let f=0;
+  (function step(){x.clearRect(0,0,c.width,c.height);for(const p of ps){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.a+=.2;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}if(++f<150)requestAnimationFrame(step);else c.remove()})()}
 
 // ---------- general chat ----------
 {let hist=[],busy=false;const P=$('#gcPanel'),M=$('#gcMsgs'),I=$('#gcIn'),intro=M.innerHTML;
@@ -1723,7 +1806,7 @@ ${doneBar(t)}
 <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">By concept</h3><span class="muted small ui">Weakest first</span></div>
 ${(()=>{const bar=([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`;const weak=rows.filter(([,v])=>v.g<v.n),strong=rows.filter(([,v])=>v.g>=v.n);
 return `<div class="bars resBars">${(weak.length?weak:rows).slice(0,8).map(bar).join('')}</div>${rows.length>8||(weak.length&&strong.length)?`<details class="resMore"><summary class="ui">Show all ${rows.length} concepts${weak.length?` (${strong.length} fully right)`:''}</summary><div class="bars resBars">${rows.slice(weak.length?Math.min(8,weak.length):8).filter(r=>!(weak.length?weak:rows).slice(0,8).includes(r)).map(bar).join('')}</div></details>`:''}`})()}</div>`;
-  $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);
+  $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);if(pct>=90&&!t.confettied){t.confettied=true;save('tests',run.id,t);confetti()}
   renderTests();
 }
 
@@ -1814,7 +1897,7 @@ function mountCanvas(){
   $('#bmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bmHref);$('#bmCopy').textContent='Copied'}catch(e){$('#bmCopy').textContent='Copy blocked here'}};
 }
 mountCanvas();
-
+try{applyPrefs()}catch(e){console.error(e)}
 render();
 boot();
 }
