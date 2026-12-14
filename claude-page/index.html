@@ -314,33 +314,62 @@ body.sideMin .sideX{right:auto;left:0}
 .nvRef canvas{display:block;margin:0 auto 10px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer;outline:3px solid transparent;transition:outline-color .2s}
 .nvRef canvas.cur{outline-color:var(--blue)}
 .nvRef .ytf{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
-.nvTL{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:420px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
-.nvFilt{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
-.nvFilt:empty{display:none}
-.nvFilt button,.nvLabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font:600 12px var(--sans);min-height:0;cursor:pointer}
-.nvFilt button.on,.nvLabs button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}.nvFilt small{color:var(--mute)}
-.nvCards{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--bg) 60%,var(--paper))}
-.ncEmpty{margin:auto;max-width:380px;text-align:center;color:var(--mute);font:500 14px/1.5 var(--sans)}.ncEmpty b{color:var(--ink);font-size:16px}
-.nsDiv{display:flex;align-items:center;gap:8px;color:var(--mute);font:700 12px var(--sans)}.nsDiv::before,.nsDiv::after{content:"";flex:1;border-top:1px dashed var(--line)}
-.nsDiv button{border:0;background:var(--blueBg);color:var(--blue);border-radius:999px;padding:2px 10px;font:700 12px var(--sans);min-height:0;cursor:pointer}
-.ncard{align-self:flex-start;max-width:92%;background:var(--paper);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 14px 10px;box-shadow:var(--shadow);cursor:default;transition:box-shadow .2s,border-color .2s}
-.ncard.now{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
-.ncard.lab-imp{border-left:4px solid #f5b400}.ncard.lab-conf{border-left:4px solid #e02d3c}.ncard.lab-todo{border-left:4px solid #12a368}.ncard.lab-def{border-left:4px solid #3b4bff}
-.nchd{display:flex;align-items:center;gap:8px;font:600 11px var(--sans);color:var(--mute);margin-bottom:2px}
-.nclab{color:var(--ink)}.ncwhen{opacity:.8}
-.tchip{border:0;background:var(--blueBg);color:var(--blue);border-radius:999px;padding:1px 8px;font:700 11px var(--sans);min-height:0;cursor:pointer}
-.ncact{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .15s}.ncard:hover .ncact,.ncard.editing .ncact,.ncard:focus-within .ncact{opacity:1}
-.ncact button{border:0;background:transparent;color:var(--mute);padding:2px 6px;border-radius:6px;min-height:0;cursor:pointer;font-size:13px}.ncact button:hover{background:var(--blueBg);color:var(--ink)}
-.ncb{font:15px/1.55 var(--sans);color:var(--ink);outline:none}.ncb>*:first-child{margin-top:0}.ncb>*:last-child{margin-bottom:0}.ncb p{margin:4px 0}
-.ncb h2{font-size:17px;margin:2px 0 6px}.ncb h3{font-size:15px;margin:8px 0 4px}.ncb ul,.ncb ol{margin:4px 0;padding-left:20px}
-.ncb mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}.ncb blockquote{margin:6px 0;padding:6px 12px;border-left:4px solid var(--blue);background:var(--blueBg);border-radius:0 10px 10px 0}
-.ncard.editing .ncb{background:var(--blueBg);border-radius:8px;padding:4px 6px}
-.trList{font:15px/1.6 var(--sans);color:var(--ink)}.trList p{margin:0 0 8px}
-.nvComp{border-top:1px solid var(--line);padding:10px 12px;background:var(--paper)}
-.nvLabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-.nvRow{display:flex;gap:8px;align-items:flex-end}.nvRow textarea{flex:1;resize:none;min-height:44px;max-height:220px;border-radius:14px;font:15px/1.45 var(--sans)}
-.nvRow button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;flex:none}
-#nvCtx{display:block;margin-top:6px}
+.nvTL{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:460px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.nvFilt{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.nvFilt:empty{display:none}
+.nvFilt button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font:600 12px var(--sans);min-height:0;cursor:pointer}
+.nvFilt button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}.nvFilt small{color:var(--mute)}
+.nvCards{flex:1;overflow:auto;padding:16px 10px 16px 4px}
+.ncEmpty{margin:40px auto;max-width:420px;text-align:center;color:var(--mute);font:500 14px/1.55 var(--sans)}.ncEmpty b{color:var(--ink);font-size:16px}
+.nsHead{padding:14px 0 4px 64px}.nsHead button{border:0;background:none;padding:0;min-height:0;font:800 16px var(--sans);color:var(--ink);cursor:pointer;text-align:left}.nsHead button:hover{color:var(--blue)}
+.nb{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 6px 6px 0;border-radius:12px;transition:background .15s}
+.nb:hover{background:color-mix(in srgb,var(--blueBg) 55%,transparent)}.nb.now{background:var(--blueBg)}.nb.dragging{opacity:.4}
+.nb.dropB{box-shadow:inset 0 3px 0 var(--blue)}.nb.dropA{box-shadow:inset 0 -3px 0 var(--blue)}
+.nbGut{text-align:right;padding-top:3px}
+.tchip{border:0;background:none;color:var(--mute);border-radius:999px;padding:1px 6px;font:600 11px var(--sans);min-height:0;cursor:pointer}.tchip:hover{background:var(--blueBg);color:var(--blue)}
+.nbMain{min-width:0}
+.nbLab{display:inline-block;font:700 11px var(--sans);border-radius:999px;padding:1px 8px;margin:2px 0 4px;background:var(--blueBg);color:var(--blue)}
+.nb.lab-imp .nbLab{background:color-mix(in srgb,#e02d3c 14%,transparent);color:#e02d3c}.nb.lab-rev .nbLab{background:color-mix(in srgb,#f5b400 20%,transparent);color:#a77800}
+.nb.lab-imp{border-left:3px solid #e02d3c}.nb.lab-rev{border-left:3px solid #f5b400}.nb.lab-def{border-left:3px solid var(--blue)}
+.nbImg{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:4px 0}
+.nbAct{display:flex;align-items:center;gap:2px;opacity:0;transition:opacity .15s}.nb:hover .nbAct,.nb.editing .nbAct{opacity:1}
+.nbAct button{border:0;background:none;color:var(--mute);font:800 18px var(--sans);padding:0 6px;min-height:0;cursor:pointer;border-radius:6px}.nbAct button:hover{background:var(--blueBg);color:var(--ink)}
+.nbAct .drag{cursor:grab;color:var(--mute);font:800 18px var(--sans);padding:0 4px;user-select:none}
+.nbMore{border:0;background:none;padding:2px 0;min-height:0;color:var(--blue);font:600 13px var(--sans);cursor:pointer}
+.nbDue{font:600 12px var(--sans);color:var(--blue);margin-top:2px}.nbDue.done{text-decoration:line-through;color:var(--mute)}
+.nbMenu{position:fixed;z-index:80;min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
+.nbMenu button,.nbMenu label{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font:600 14px var(--sans);color:var(--ink);min-height:0;cursor:pointer;display:flex;gap:8px;align-items:center}
+.nbMenu button:hover,.nbMenu label:hover{background:var(--blueBg)}.nbMenu button.on{color:var(--blue)}.nbMenu .danger{color:#e02d3c}.nbMenu input{width:auto;min-height:0;padding:2px 6px;font-size:13px}
+.ncb,.nvIn{font:15px/1.55 var(--sans);color:var(--ink);outline:none}.ncb>*:first-child,.nvIn>*:first-child{margin-top:0}.ncb>*:last-child{margin-bottom:0}
+.ncb.clamp{max-height:9.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}.ncb.clamp.open{max-height:none;-webkit-mask-image:none}
+.ncb p,.nvIn p{margin:2px 0}
+.ncb h2,.ncb h3,.nvIn h3{font:800 17px/1.35 var(--sans);margin:2px 0 4px}
+.ncb ul,.ncb ol,.nvIn ul,.nvIn ol{margin:2px 0;padding-left:22px}
+.ncb ul,.nvIn ul{list-style:disc}.ncb ul ul,.nvIn ul ul{list-style:circle}.ncb ul ul ul,.nvIn ul ul ul{list-style:square}
+.ncb li,.nvIn li{margin:1px 0}
+.ncb ul.chk,.nvIn ul.chk{list-style:none;padding-left:4px}.ncb ul.chk>li,.nvIn ul.chk>li{position:relative;padding-left:28px}
+.ncb ul.chk>li::before,.nvIn ul.chk>li::before{content:"";position:absolute;left:0;top:3px;width:16px;height:16px;border:2px solid var(--blue);border-radius:5px;cursor:pointer}
+.ncb ul.chk>li.done{text-decoration:line-through;color:var(--mute)}.ncb ul.chk>li.done::before{background:var(--blue);content:"✓";color:#fff;font-size:12px;line-height:16px;text-align:center}
+.ncb mark,.nvIn mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}
+.ncb code,.nvIn code{font:600 14px ui-monospace,Menlo,monospace;background:var(--blueBg);color:var(--blue);padding:0 4px;border-radius:5px}
+.ncb blockquote{margin:6px 0;padding:6px 12px;border-left:4px solid var(--blue);background:var(--blueBg);border-radius:0 10px 10px 0}
+.nb.editing .ncb{background:var(--paper);box-shadow:0 0 0 2px var(--blue);border-radius:8px;padding:4px 8px;max-height:none;-webkit-mask-image:none}
+.trList{font:15px/1.6 var(--sans);color:var(--ink);padding:0 10px}.trList p{margin:0 0 8px}
+.nvComp{border-top:1px solid var(--line);padding:10px 12px 12px;background:var(--paper)}
+.nvKinds{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.nvKinds button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:4px 11px 4px 7px;font:600 13px var(--sans);min-height:0;cursor:pointer}
+.nvKinds button.ico{padding:4px 8px;font-size:15px}.nvKinds button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}
+.nvKinds .kH{font:900 16px var(--sans);color:#9b3bff;width:18px;text-align:center}.nvKinds .kI{width:18px;height:18px;border-radius:50%;background:#e02d3c;color:#fff;font:900 12px/18px var(--sans);text-align:center}
+.nvKinds .sep{width:1px;height:24px;background:var(--line)}
+.nvBox{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:6px 10px 8px}.nvBox:focus-within{border-color:var(--blue)}
+.nvFmt{display:flex;gap:2px;align-items:center;flex-wrap:wrap;padding-bottom:4px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.nvFmt button{border:0;background:none;color:var(--ink);font:700 14px var(--sans);padding:3px 8px;min-height:0;border-radius:6px;cursor:pointer}.nvFmt button:hover{background:var(--blueBg)}
+.nvFmt .sep{width:1px;height:16px;background:var(--line);margin:0 4px}.nvMode{margin-left:auto;font:700 12px var(--sans);color:var(--blue)}
+.nvIn{min-height:72px;max-height:34vh;overflow:auto;padding:2px 2px 4px}
+.nvBoxFoot{display:flex;align-items:center;gap:8px;justify-content:space-between}.nvBoxFoot .pri{min-height:0;padding:6px 14px;border-radius:999px;font-size:14px}
+.recWrap{position:relative}.recDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e02d3c;vertical-align:-1px}.recDot.on{animation:recP 1s infinite}@keyframes recP{50%{opacity:.3}}
+.recMenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
+.recMenu b{font:700 12px var(--sans);color:var(--mute);padding:8px 10px 4px}.recMenu button{text-align:left;justify-content:flex-start}
+#nvCC.on{background:var(--blueBg);color:var(--blue)}#nvCC,#nvSpeed{font-weight:800}
 .nvPlay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:-4px 0 12px}
 .nvPlay audio{height:36px;flex:1;min-width:240px}.nvPlay select{width:auto}
 @media(max-width:820px){.nvSplit.two{grid-template-columns:minmax(0,1fr)}.nvRef{max-height:45vh}.nvTL{height:70vh}}
@@ -529,21 +558,30 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 <input id="nvTitle" class="nvTitle" aria-label="Note title" placeholder="Untitled note">
 <div id="nvDoc" class="hidden">
 <div class="ntb" id="ntb">
-<button id="nvRec" title="Record the lecture. Each note you send is linked to that moment in the audio.">⏺ Record lecture</button><button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">🎤 Dictate</button>
+<div class="recWrap"><button id="nvRec" title="Record the lecture. Each note you send is linked to that moment in the audio." aria-haspopup="true"><span class="recDot"></span> Record</button>
+<div class="recMenu hidden" id="recMenu" role="menu"><b>In person</b><button data-src="mic" role="menuitem">🎙 Microphone</button><b>Online class</b><button data-src="screen" role="menuitem">🖥 Screen audio</button><button data-src="both" role="menuitem">🖥 Screen audio + mic</button></div></div>
+<button id="nvSpeed" class="hidden" title="Playback speed">1x</button><button id="nvCC" class="hidden" title="Show the lecture transcript">CC</button>
+<button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">🎤 Dictate</button>
 <span class="sep"></span><button id="nvAI" title="Claude turns these notes (and the transcript, if there is one) into a clean, organized set of notes. This note stays as it is.">✨ Make clean notes</button>
 <label class="ui small nvBeside">Beside: <select id="nvRef"><option value="">Nothing</option></select></label>
 </div>
-<div class="nvPlay hidden" id="nvPlay"><span aria-hidden="true">🎧</span><select id="nvRecSel" aria-label="Recording"></select><audio id="nvAudio" controls preload="metadata"></audio><span class="muted small ui">Tap ▶ on a note to hear that moment.</span></div>
+<div class="nvPlay hidden" id="nvPlay"><span aria-hidden="true">🎧</span><select id="nvRecSel" aria-label="Recording"></select><audio id="nvAudio" controls preload="metadata"></audio><span class="muted small ui">Tap a time beside a note to hear that moment.</span></div>
 <div class="muted small ui hidden" id="nvVid" style="margin:-4px 0 10px"></div>
 <div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div>
 <div class="nvTL">
 <div class="nvFilt" id="nvFilt"></div>
 <div class="nvCards" id="nvCards"></div>
-<form class="nvComp" id="nvComp">
-<div class="nvLabs" id="nvLabs"></div>
-<div class="nvRow"><textarea id="nvIn" rows="2" placeholder="Type a note and press Enter to add it. Shift+Enter for a new line. Start a line with - for bullets, wrap **bold**." aria-label="New note"></textarea><button class="pri" id="nvSend" aria-label="Add note">↑</button></div>
-<small class="muted ui" id="nvCtx"></small>
-</form>
+<div class="nvComp" id="nvComp">
+<div class="nvKinds" id="nvKinds"><button type="button" data-k="head" title="Make this line a heading"><span class="kH">H</span>Heading</button><button type="button" data-k="imp" title="Mark this note important"><span class="kI">!</span>Important</button><button type="button" data-k="rev" title="Mark this note to review later"><span>🤔</span>Review</button>
+<span class="sep"></span><button type="button" data-k="img" class="ico" title="Add an image">🖼</button><button type="button" data-k="def" class="ico" title="Definition">📖</button><button type="button" data-k="todo" class="ico" title="To-do list">☑</button></div>
+<div class="nvBox">
+<div class="nvFmt" id="nvFmt"><button type="button" data-f="bold" title="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline"><u>U</u></button><span class="sep"></span><button type="button" data-f="hl" title="Highlight">🖍</button><span class="sep"></span><button type="button" data-f="ul" title="Bullets">•≡</button><button type="button" data-f="ol" title="Numbered list">1≡</button><span class="sep"></span><button type="button" data-f="fx" title="Formula (select text first)"><i>fx</i></button>
+<span class="nvMode" id="nvMode"></span></div>
+<div id="nvIn" class="nvIn" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New note" spellcheck="true"></div>
+<div class="nvBoxFoot"><small class="muted ui" id="nvCtx"></small><button type="button" class="pri" id="nvSend" title="Add to notes (Shift+Enter)">Add ↵</button></div>
+</div>
+<input type="file" id="nvImg" accept="image/*" hidden>
+</div>
 </div></div>
 </div>
 <div id="nvPdf" class="hidden">
@@ -1463,59 +1501,144 @@ function cleanHtml(h){const d=new DOMParser().parseFromString('<body>'+h+'</body
     for(const a of [...c.attributes])if(!(a.name==='class'&&/^(chk|done)( done)?$/.test(a.value))&&a.name!=='data-done')c.removeAttribute(a.name);walk(c)}};
   walk(d.body);return d.body.innerHTML}
 function htmlToText(h){const d=new DOMParser().parseFromString('<body>'+cleanHtml(h).replace(/<\/(p|div|h1|h2|h3|li)>/g,'$&\n').replace(/<br>/g,'\n')+'</body>','text/html');return d.body.textContent.replace(/\n{3,}/g,'\n\n').trim()}
-// ---------- Genio-style notes: compose a note, send it into the timeline ----------
-const LABS={imp:{i:'⭐',n:'Important'},conf:{i:'❓',n:'Confusing'},todo:{i:'☑️',n:'To-do'},def:{i:'📘',n:'Definition'}};
-let nLab='',nFilter='',curSlide=0,composeT=null,slideObs=null;
-const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<mark>$1</mark>');
-function txt2html(t){let out='',inL=false;for(const l of t.split('\n')){const m=l.match(/^\s*[-*•]\s+(.*)/);
-  if(m){if(!inL){out+='<ul>';inL=true}out+='<li>'+inl(m[1])+'</li>'}else{if(inL){out+='</ul>';inL=false}if(l.trim())out+='<p>'+inl(l)+'</p>'}}if(inL)out+='</ul>';return out}
-function htmlCards(h){// split AI html into one card per <h2> section
+// ---------- Genio-style notes: write a block of bullets, add it to the notes ----------
+const LABS={imp:{i:'❗',n:'Important'},rev:{i:'🤔',n:'Review'},def:{i:'📖',n:'Definition'}};
+let nKind='',nTodo=false,nFilter='',curSlide=0,composeT=null,slideObs=null,slideTitles={},dragK=null;
+const EMPTY_IN='<ul><li><br></li></ul>';
+function htmlCards(h){// split AI html into one block per <h2> section (heading + its bullets)
   const d=new DOMParser().parseFromString('<body>'+cleanHtml(h)+'</body>','text/html');const out=[];let cur2=null;
-  for(const el of [...d.body.childNodes]){if(el.nodeType===3&&!el.textContent.trim())continue;if(el.nodeName==='H2'||!cur2){cur2=[];out.push(cur2)}cur2.push(el.nodeType===1?el.outerHTML:esc(el.textContent))}
+  for(const el of [...d.body.childNodes]){if(el.nodeType===3&&!el.textContent.trim())continue;if(el.nodeName==='H2'||!cur2){cur2=[];out.push(cur2)}
+    cur2.push(el.nodeName==='H2'?'<h3>'+el.innerHTML+'</h3>':el.nodeType===1?el.outerHTML:'<p>'+esc(el.textContent)+'</p>')}
   return out.map((x,i)=>({id:'c'+i+uid(),h:x.join(''),at:Date.now()}))}
-const cardsText=n=>(n.cards||[]).map(c=>(c.lab?`[${LABS[c.lab]?.n}] `:'')+(c.slide?`(slide ${c.slide}) `:'')+htmlToText(c.h)).join('\n\n')+((n.transcript||[]).length?'\n\nLecture transcript:\n'+n.transcript.map(x=>x.text).join(' '):'');
+const cardsText=n=>(n.cards||[]).map(c=>(c.lab&&LABS[c.lab]?`[${LABS[c.lab].n}] `:'')+(c.slide?`(slide ${c.slide}) `:'')+(c.due?`(due ${c.due}) `:'')+htmlToText(c.h||'')).join('\n\n')+((n.transcript||[]).length?'\n\nLecture transcript:\n'+n.transcript.map(x=>x.text).join(' '):'');
+function migrateCards(n){for(const c of n.cards||[]){if(c.lab==='conf')c.lab='rev';if(c.lab==='todo'){delete c.lab;if(!/class="chk"/.test(c.h))c.h=`<ul class="chk"><li>${esc(htmlToText(c.h))}</li></ul>`}}}
 function openDoc(n){
   if(!n.cards){n.cards=n.html&&htmlToText(n.html).trim()?[{id:uid(),h:cleanHtml(n.html),at:n.updated||Date.now()}]:[];}
+  migrateCards(n);
   const sel=$('#nvRef');sel.innerHTML='<option value="">Nothing</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>📄 ${esc(unnum(g.name))}</option>`).join('');
   if(n.video&&window.ACE_SITE)sel.innerHTML+=`<option value="yt:${esc(n.video)}" ${n.ref==='yt:'+n.video?'selected':''}>▶️ The video</option>`;
   $('#nvVid').classList.toggle('hidden',!n.video);$('#nvVid').innerHTML=n.video?`From <a href="https://www.youtube.com/watch?v=${esc(n.video)}" target="_blank" rel="noopener">this YouTube video</a>`:'';
-  nLab='';nFilter='';curSlide=0;composeT=null;$('#nvIn').value='';
-  renderLabs();renderNCards(true);renderPlayer();nCtx();
-  showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));setTimeout(()=>$('#nvIn').focus(),50)}
-function renderLabs(){$('#nvLabs').innerHTML=Object.entries(LABS).map(([k,l])=>`<button type="button" data-nl="${k}" class="${nLab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}
+  nKind='';nTodo=false;nFilter='';curSlide=0;composeT=null;resetIn();renderKinds();
+  renderNCards(true);renderPlayer();nCtx();
+  showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));setTimeout(()=>focusIn(),50)}
+function resetIn(){$('#nvIn').innerHTML=nTodo?'<ul class="chk"><li><br></li></ul>':EMPTY_IN}
+function focusIn(){const ed=$('#nvIn');ed.focus();const li=ed.querySelector('li:last-child,h3:last-child')||ed;const r=document.createRange();r.selectNodeContents(li);r.collapse(false);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}
+function renderKinds(){$$('#nvKinds [data-k]').forEach(b=>b.classList.toggle('on',(b.dataset.k===nKind)||(b.dataset.k==='todo'&&nTodo)));
+  $('#nvMode').textContent=nTodo?'To-do list':nKind?LABS[nKind]?.n||'':'';}
+const slideName=i=>{const t=slideTitles[S.notes[curN]?.ref]?.[i];return 'Slide '+i+(t?' – '+t:'')};
 function renderNCards(toEnd){const n=S.notes[curN];if(!n)return;const box=$('#nvCards');const cs=n.cards||[];
-  const nt=(n.transcript||[]).length;
-  $('#nvFilt').innerHTML=[['','All',cs.length],...Object.entries(LABS).map(([k,l])=>[k,l.i+' '+l.n,cs.filter(c=>c.lab===k).length]).filter(x=>x[2]),...(nt?[['tr','🗒 Transcript',nt]]:[])].map(([k,t,c])=>`<button type="button" data-nf="${k}" class="${nFilter===k?'on':''}">${t} <small>${c}</small></button>`).join('');
-  if(nFilter==='tr'){box.innerHTML=`<div class="trList">${n.transcript.map(x=>`<p>${x.t!=null&&x.r!=null?`<button type="button" class="tchip" data-play="${x.r}|${x.t}">▶ ${fmtT(x.t)}</button> `:''}${esc(x.text)}</p>`).join('')}</div>`;return}
+  const nt=(n.transcript||[]).length;const isTodo=c=>/class="chk"/.test(c.h||'');
+  const fl=[['','All',cs.length],['imp','❗ Important',cs.filter(c=>c.lab==='imp').length],['rev','🤔 Review',cs.filter(c=>c.lab==='rev').length],['todo','☑ To-dos',cs.filter(isTodo).length],['def','📖 Definitions',cs.filter(c=>c.lab==='def').length],['tr','CC Transcript',nt]].filter((x,i)=>i===0||x[2]);
+  $('#nvFilt').innerHTML=fl.length>1?fl.map(([k,t,c])=>`<button type="button" data-nf="${k}" class="${nFilter===k?'on':''}">${t} <small>${c}</small></button>`).join(''):'';
+  $('#nvCC').classList.toggle('hidden',!nt);$('#nvCC').classList.toggle('on',nFilter==='tr');
+  if(nFilter==='tr'){box.innerHTML=`<div class="trList">${n.transcript.map(x=>`<p>${x.t!=null&&x.r!=null?`<button type="button" class="tchip" data-play="${x.r}|${x.t}">${fmtT(x.t)}</button> `:''}${esc(x.text)}</p>`).join('')}</div>`;return}
   let last=null,html='';
-  for(const c of cs){if(nFilter&&c.lab!==nFilter)continue;
-    if(c.slide&&c.slide!==last&&!nFilter)html+=`<div class="nsDiv"><button type="button" data-slide="${c.slide}">Slide ${c.slide}</button></div>`;if(c.slide)last=c.slide;
-    html+=`<div class="ncard ${c.lab?'lab-'+c.lab:''}" data-k="${esc(c.id)}"><div class="nchd">${c.lab?`<span class="nclab">${LABS[c.lab].i} ${LABS[c.lab].n}</span>`:''}${c.t!=null&&c.r!=null?`<button type="button" class="tchip" data-play="${c.r}|${c.t}">▶ ${fmtT(c.t)}</button>`:''}<span class="ncwhen">${new Date(c.at||Date.now()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
-<span class="ncact"><button type="button" data-lab title="Label">🏷</button><button type="button" data-edit title="Edit">✎</button><button type="button" data-delc title="Delete">✕</button></span></div><div class="ncb">${cleanHtml(c.h)}</div></div>`}
-  box.innerHTML=html||`<div class="ncEmpty"><b>${nFilter?'No notes with this label yet.':'Your notes will show up here.'}</b>${nFilter?'':'<br>Type in the box below and press Enter. Each note becomes its own card. Pick a slide on the left and your note gets linked to it. Hit ⏺ Record lecture and every note is linked to that moment in the audio.'}</div>`;
+  for(const c of cs){if(nFilter==='todo'?!isTodo(c):nFilter&&c.lab!==nFilter)continue;
+    if(c.slide&&c.slide!==last&&!nFilter)html+=`<div class="nsHead"><button type="button" data-slide="${c.slide}">${esc(slideName(c.slide))}</button></div>`;if(c.slide)last=c.slide;
+    const lab=c.lab&&LABS[c.lab];
+    html+=`<div class="nb ${lab?'lab-'+c.lab:''}" data-k="${esc(c.id)}"><div class="nbGut">${c.t!=null&&c.r!=null?`<button type="button" class="tchip" data-play="${c.r}|${c.t}" title="Hear this moment">${fmtT(c.t)}</button>`:''}</div>
+<div class="nbMain">${lab?`<span class="nbLab">${lab.i} ${lab.n}</span>`:''}${c.img?`<img class="nbImg" data-asset="${esc(c.img)}" alt="">`:''}<div class="ncb clamp">${cleanHtml(c.h||'')}</div><button type="button" class="nbMore hidden">Show more</button>${c.due?`<div class="nbDue ${isTodo(c)&&!/<li(?![^>]*done)/.test(c.h)?'':'done'}">Due: ${esc(new Date(c.due+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}))}</div>`:''}</div>
+<div class="nbAct"><button type="button" data-menu title="More">⋮</button><span class="drag" data-drag title="Drag to move">≡</span></div></div>`}
+  box.innerHTML=html||`<div class="ncEmpty"><b>${nFilter?'Nothing here yet.':'Your notes will show up here.'}</b>${nFilter?'':'<br>Type in the box below. Every line is a bullet: Enter for the next one, Tab to indent, Shift+Tab to go back. Hit Heading for a title line. Shift+Enter (or Add) puts the block into your notes, linked to the slide you\'re on and, while recording, to that moment in the audio.'}</div>`;
+  requestAnimationFrame(()=>{for(const b of $$('#nvCards .ncb.clamp'))if(b.scrollHeight>b.clientHeight+6)b.nextElementSibling.classList.remove('hidden')});
+  for(const im of $$('#nvCards img[data-asset]'))imgUrl(im.dataset.asset).then(u=>{if(u)im.src=u});
   if(toEnd)box.scrollTop=box.scrollHeight}
-function nCtx(){const bits=[];if(curSlide)bits.push('Slide '+curSlide);if(rec&&rec.note===curN)bits.push('⏺ '+fmtT((Date.now()-rec.t0)/1000));if(nLab)bits.push(LABS[nLab].i+' '+LABS[nLab].n);
-  $('#nvCtx').textContent=bits.length?'This note: '+bits.join(' · '):'Enter to add · Shift+Enter for a new line'}
-function sendNote(){const n=S.notes[curN];const v=$('#nvIn').value.replace(/\s+$/,'');if(!n||!v.trim())return;
-  const c={id:uid(),h:txt2html(v),at:Date.now()};if(nLab)c.lab=nLab;if(curSlide)c.slide=curSlide;
+const imgUrls={};async function imgUrl(a){if(imgUrls[a])return imgUrls[a];try{return imgUrls[a]=URL.createObjectURL(new Blob([await assetBytes(a)]))}catch(e){return ''}}
+function nCtx(){const bits=[];if(curSlide)bits.push('Slide '+curSlide);if(rec&&rec.note===curN)bits.push('⏺ '+fmtT((Date.now()-rec.t0)/1000));
+  $('#nvCtx').textContent=(bits.length?'Linked to '+bits.join(' · ')+' · ':'')+'Shift+Enter to add'}
+function sendNote(){const n=S.notes[curN];const ed=$('#nvIn');if(!n)return;
+  // drop empty bullets / headings before saving
+  for(const el of [...ed.querySelectorAll('li,h3,p,div')])if(!el.textContent.trim()&&!el.querySelector('li'))el.remove();
+  for(const l of [...ed.querySelectorAll('ul,ol')])if(!l.querySelector('li'))l.remove();
+  const h=cleanHtml(ed.innerHTML);if(!htmlToText(h).trim()){resetIn();focusIn();return}
+  const c={id:uid(),h,at:Date.now()};if(LABS[nKind])c.lab=nKind;if(curSlide)c.slide=curSlide;
   if(rec&&rec.note===curN){c.r=rec.idx;c.t=composeT!=null?composeT:Math.round((Date.now()-rec.t0)/100)/10}
-  n.cards=n.cards||[];n.cards.push(c);$('#nvIn').value='';composeT=null;nLab='';renderLabs();nCtx();nFilter='';renderNCards(true);nTouch()}
-$('#nvComp').addEventListener('submit',e=>{e.preventDefault();sendNote();$('#nvIn').focus()});
-$('#nvIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendNote()}});
-$('#nvIn').addEventListener('input',()=>{const v=$('#nvIn');if(rec&&rec.note===curN&&composeT==null&&v.value.trim())composeT=Math.round((Date.now()-rec.t0)/100)/10;if(!v.value.trim())composeT=null;
-  v.style.height='auto';v.style.height=Math.min(220,v.scrollHeight)+'px'});
-$('#nvLabs').addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)return;nLab=nLab===b.dataset.nl?'':b.dataset.nl;renderLabs();nCtx();$('#nvIn').focus()});
+  n.cards=n.cards||[];n.cards.push(c);composeT=null;nKind='';nTodo=false;renderKinds();resetIn();nCtx();nFilter='';renderNCards(true);nTouch();focusIn()}
+$('#nvSend').onclick=()=>sendNote();
+// --- composer editing: bullets by default, Tab / Shift+Tab to indent, Heading lines ---
+const curEl=sel=>{const s2=getSelection();if(!s2.rangeCount)return null;let x=s2.anchorNode;if(x?.nodeType===3)x=x.parentElement;return x&&$('#nvIn').contains(x)?x.closest(sel):null};
+const depth=li=>{let d=0,x=li;while(x&&x!==$('#nvIn')){if(x.tagName==='UL'||x.tagName==='OL')d++;x=x.parentElement}return d};
+function caretTo(el,end){const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}
+function toHeading(){const ed=$('#nvIn');const h3=curEl('h3');
+  if(h3){const nx=h3.nextElementSibling;const li=document.createElement('li');li.innerHTML=h3.innerHTML||'<br>';
+    if(nx&&nx.tagName==='UL')nx.prepend(li);else{const ul=document.createElement('ul');ul.appendChild(li);h3.after(ul)}h3.remove();caretTo(li,true);return}
+  let li=curEl('li');if(!li){const h=document.createElement('h3');h.innerHTML='<br>';ed.appendChild(h);caretTo(h);return}
+  while(depth(li)>1){const up=li.parentElement.closest('li');if(!up)break;li=up}
+  const ul=li.parentElement;const h=document.createElement('h3');
+  const nested=[...li.children].filter(x=>x.tagName==='UL'||x.tagName==='OL');nested.forEach(x=>x.remove());
+  h.innerHTML=li.innerHTML.trim()?li.innerHTML:'<br>';
+  const ul2=document.createElement('ul');let sib=li.nextSibling;while(sib){const nx=sib.nextSibling;ul2.appendChild(sib);sib=nx}
+  nested.reverse().forEach(x=>ul2.prepend(...x.children));
+  li.remove();ul.after(h);if(!ul.children.length)ul.remove();
+  if(!ul2.children.length)ul2.innerHTML='<li><br></li>';h.after(ul2);caretTo(h,true)}
+$('#nvIn').addEventListener('keydown',e=>{const ed=$('#nvIn');
+  if(e.key==='Enter'&&(e.shiftKey||e.metaKey||e.ctrlKey)){e.preventDefault();sendNote();return}
+  if(e.key==='Tab'){e.preventDefault();const li=curEl('li');if(!li)return;
+    if(e.shiftKey){if(depth(li)>1)document.execCommand('outdent')}else if(depth(li)<4&&li.previousElementSibling)document.execCommand('indent');return}
+  if(e.key==='Enter'&&!e.isComposing){const h3=curEl('h3');
+    if(h3){e.preventDefault();let ul=h3.nextElementSibling;if(!ul||!/^(UL|OL)$/.test(ul.tagName)){ul=document.createElement('ul');h3.after(ul)}const li=document.createElement('li');li.innerHTML='<br>';ul.prepend(li);caretTo(li);return}
+    const li=curEl('li');if(li&&!li.textContent.trim()&&!li.querySelector('li')){e.preventDefault();if(depth(li)>1)document.execCommand('outdent');return}}
+  if(e.key==='Backspace'){const li=curEl('li');if(li&&!li.textContent.trim()&&depth(li)===1&&ed.querySelectorAll('li').length===1&&!ed.querySelector('h3')){e.preventDefault()}}
+  if((e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()])}});
+$('#nvIn').addEventListener('input',()=>{const ed=$('#nvIn');
+  // keep it a bullet list: stray lines become bullets again
+  if(!ed.querySelector('li,h3')){ed.innerHTML=nTodo?'<ul class="chk"><li><br></li></ul>':EMPTY_IN;caretTo(ed.querySelector('li'))}
+  for(const x of [...ed.children])if(!/^(UL|OL|H3)$/.test(x.tagName)&&x.textContent.trim()){const ul=document.createElement('ul');if(nTodo)ul.className='chk';const li=document.createElement('li');li.innerHTML=x.innerHTML;ul.appendChild(li);x.replaceWith(ul);caretTo(li,true)}
+  if(rec&&rec.note===curN&&composeT==null&&ed.textContent.trim())composeT=Math.round((Date.now()-rec.t0)/100)/10;if(!ed.textContent.trim())composeT=null});
+$('#nvIn').addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');const lines=t.split(/\r?\n/).filter(x=>x.trim());
+  lines.forEach((l,i)=>{if(i)document.execCommand('insertParagraph');document.execCommand('insertText',false,l.replace(/^\s*[-*•]\s+/,''))})});
+$('#nvFmt').addEventListener('mousedown',e=>{if(e.target.closest('[data-f]'))e.preventDefault()});
+$('#nvFmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;$('#nvIn').focus();
+  if(f==='hl'||f==='fx'){const s2=getSelection();if(!s2.rangeCount||s2.isCollapsed){$('#nvSaved').textContent='Select some text first.';return}const tag=f==='hl'?'mark':'code';
+    const pe=s2.anchorNode.nodeType===3?s2.anchorNode.parentElement:s2.anchorNode;const ex=pe.closest(tag);if(ex){ex.replaceWith(...ex.childNodes);return}
+    const r=s2.getRangeAt(0);const m=document.createElement(tag);try{r.surroundContents(m)}catch(err){m.appendChild(r.extractContents());r.insertNode(m)}return}
+  if(f==='ul'||f==='ol'){const l=curEl('ul,ol');if(l&&l.tagName===(f==='ul'?'UL':'OL'))return;document.execCommand(f==='ul'?'insertUnorderedList':'insertOrderedList');return}
+  document.execCommand(f)});
+$('#nvKinds').addEventListener('mousedown',e=>{if(e.target.closest('[data-k]'))e.preventDefault()});
+$('#nvKinds').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;
+  if(k==='head'){$('#nvIn').focus();toHeading();return}
+  if(k==='img'){$('#nvImg').click();return}
+  if(k==='todo'){nTodo=!nTodo;const ed=$('#nvIn');for(const ul of ed.querySelectorAll(':scope>ul'))ul.classList.toggle('chk',nTodo);renderKinds();focusIn();return}
+  nKind=nKind===k?'':k;renderKinds();focusIn()});
+$('#nvImg').onchange=async e=>{const f=e.target.files[0];e.target.value='';const n=S.notes[curN];if(!f||!n)return;$('#nvSaved').textContent='Adding image…';
+  const id=await uploadAsset(f);if(!id){$('#nvSaved').textContent='Couldn\'t save the image here.';return}
+  const cap=htmlToText(cleanHtml($('#nvIn').innerHTML)).trim();const c={id:uid(),img:id,h:cap?cleanHtml($('#nvIn').innerHTML):'',at:Date.now()};if(curSlide)c.slide=curSlide;if(rec&&rec.note===curN){c.r=rec.idx;c.t=Math.round((Date.now()-rec.t0)/100)/10}
+  n.cards.push(c);resetIn();renderNCards(true);nTouch();$('#nvSaved').textContent=''};
 $('#nvFilt').addEventListener('click',e=>{const b=e.target.closest('[data-nf]');if(!b)return;nFilter=b.dataset.nf;renderNCards(!nFilter)});
+$('#nvCC').onclick=()=>{nFilter=nFilter==='tr'?'':'tr';renderNCards(!nFilter)};
+// --- timeline: play, slide jump, checkboxes, show more, ⋮ menu, drag to reorder ---
 $('#nvCards').addEventListener('click',e=>{const n=S.notes[curN];if(!n)return;
   const pl=e.target.closest('[data-play]');if(pl){const [r,t]=pl.dataset.play.split('|');seekRec(+r,+t);return}
   const sl=e.target.closest('[data-slide]');if(sl){goSlide(+sl.dataset.slide);return}
-  const card=e.target.closest('.ncard');if(!card)return;const c=n.cards.find(x=>x.id===card.dataset.k);if(!c)return;
-  if(e.target.closest('[data-delc]')){n.cards=n.cards.filter(x=>x!==c);renderNCards();nTouch();return}
-  if(e.target.closest('[data-lab]')){const ks=['',...Object.keys(LABS)];c.lab=ks[(ks.indexOf(c.lab||'')+1)%ks.length]||undefined;if(!c.lab)delete c.lab;renderNCards();nTouch();return}
-  if(e.target.closest('[data-edit]')){const b=card.querySelector('.ncb');b.contentEditable='true';b.focus();card.classList.add('editing');
-    b.onblur=()=>{b.contentEditable='false';card.classList.remove('editing');const h=cleanHtml(b.innerHTML);if(!htmlToText(h).trim())n.cards=n.cards.filter(x=>x!==c);else c.h=h;renderNCards();nTouch()};
-    b.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)))b.blur()};return}
-  if(c.t!=null&&c.r!=null&&!e.target.closest('.ncb[contenteditable=true]'))seekRec(c.r,c.t);else if(c.slide)goSlide(c.slide)});
+  const more=e.target.closest('.nbMore');if(more){const b=more.previousElementSibling;b.classList.toggle('open');more.textContent=b.classList.contains('open')?'Show less':'Show more';return}
+  const blk=e.target.closest('.nb');if(!blk)return;const c=n.cards.find(x=>x.id===blk.dataset.k);if(!c)return;
+  const li=e.target.closest('ul.chk>li');if(li&&!blk.classList.contains('editing')){const r=li.getBoundingClientRect();if(e.clientX-r.left<28){li.classList.toggle('done');c.h=cleanHtml(blk.querySelector('.ncb').innerHTML);renderNCards();nTouch();return}}
+  if(e.target.closest('[data-menu]'))openBlockMenu(e.target.closest('[data-menu]'),n,c)});
+function editBlock(c){const blk=$(`#nvCards .nb[data-k="${CSS.escape(c.id)}"]`);if(!blk)return;const b=blk.querySelector('.ncb');b.classList.remove('clamp');b.contentEditable='true';blk.classList.add('editing');b.focus();caretTo(b,true);
+  b.onblur=()=>{b.contentEditable='false';const n=S.notes[curN];const h=cleanHtml(b.innerHTML);if(!htmlToText(h).trim()&&!c.img)n.cards=n.cards.filter(x=>x!==c);else c.h=h;renderNCards();nTouch()};
+  b.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.shiftKey||ev.metaKey||ev.ctrlKey))){ev.preventDefault();b.blur()}
+    if(ev.key==='Tab'){ev.preventDefault();document.execCommand(ev.shiftKey?'outdent':'indent')}}}
+function openBlockMenu(btn,n,c){$('#nbMenu')?.remove();const isTodo=/class="chk"/.test(c.h||'');
+  const m=document.createElement('div');m.id='nbMenu';m.className='nbMenu';
+  m.innerHTML=`<button data-a="edit">✎ Edit</button>${Object.entries(LABS).map(([k,l])=>`<button data-a="lab:${k}" class="${c.lab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}${c.lab?'<button data-a="lab:">Remove label</button>':''}
+<button data-a="todo">${isTodo?'• Turn into bullets':'☑ Turn into to-do'}</button><label class="nbDueIn">📅 Due <input type="date" value="${esc(c.due||'')}"></label><button data-a="del" class="danger">🗑 Delete</button>`;
+  document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(innerHeight-m.offsetHeight-8,r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';
+  const close=()=>{m.remove();document.removeEventListener('mousedown',out,true)};const out=ev=>{if(!m.contains(ev.target))close()};setTimeout(()=>document.addEventListener('mousedown',out,true));
+  m.querySelector('input[type=date]').onchange=ev=>{c.due=ev.target.value||undefined;if(!c.due)delete c.due;nTouch();renderNCards();close()};
+  m.onclick=ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;close();
+    if(a==='edit')return editBlock(c);
+    if(a.startsWith('lab:')){const k=a.slice(4);if(k)c.lab=k;else delete c.lab}
+    else if(a==='todo'){const d=new DOMParser().parseFromString('<body>'+c.h+'</body>','text/html');const lists=d.body.querySelectorAll('ul,ol');
+      if(isTodo)d.body.querySelectorAll('ul.chk').forEach(u=>u.classList.remove('chk'));else if(lists.length)d.body.querySelectorAll(':scope>ul').forEach(u=>u.classList.add('chk'));else d.body.innerHTML=`<ul class="chk"><li>${esc(d.body.textContent)}</li></ul>`;c.h=cleanHtml(d.body.innerHTML)}
+    else if(a==='del')n.cards=n.cards.filter(x=>x!==c);
+    renderNCards();nTouch()}}
+$('#nvCards').addEventListener('mousedown',e=>{const h=e.target.closest('[data-drag]');if(h){const blk=h.closest('.nb');blk.draggable=true;dragK=blk.dataset.k}});
+$('#nvCards').addEventListener('dragstart',e=>{const blk=e.target.closest?.('.nb');if(!blk||!blk.draggable){e.preventDefault();return}e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');blk.classList.add('dragging')});
+$('#nvCards').addEventListener('dragover',e=>{if(!dragK)return;e.preventDefault();const blk=e.target.closest('.nb');$$('#nvCards .dropB,#nvCards .dropA').forEach(x=>x.classList.remove('dropB','dropA'));if(!blk||blk.dataset.k===dragK)return;const r=blk.getBoundingClientRect();blk.classList.add(e.clientY<r.top+r.height/2?'dropB':'dropA')});
+$('#nvCards').addEventListener('drop',e=>{if(!dragK)return;e.preventDefault();const n=S.notes[curN];const blk=e.target.closest('.nb');const from=n.cards.findIndex(x=>x.id===dragK);
+  if(blk&&blk.dataset.k!==dragK&&from>=0){const [c]=n.cards.splice(from,1);let to=n.cards.findIndex(x=>x.id===blk.dataset.k);if(blk.classList.contains('dropA'))to++;const tgt=n.cards.find(x=>x.id===blk.dataset.k);if(tgt){if(tgt.slide)c.slide=tgt.slide;else delete c.slide}n.cards.splice(to,0,c);nTouch()}
+  dragK=null;renderNCards()});
+$('#nvCards').addEventListener('dragend',()=>{dragK=null;$$('#nvCards .nb').forEach(b=>{b.draggable=false;b.classList.remove('dragging','dropA','dropB')})});
 function goSlide(i){const cv=$(`#nvRefPane canvas[data-p="${i}"]`);if(cv){cv.scrollIntoView({block:'start',behavior:'smooth'});setSlide(i)}}
 function setSlide(i){curSlide=i;$$('#nvRefPane canvas').forEach(c=>c.classList.toggle('cur',+c.dataset.p===i));nCtx()}
 $('#nvRef').onchange=()=>{S.notes[curN].ref=$('#nvRef').value;nTouch();showRef(S.notes[curN].ref)};
@@ -1526,33 +1649,48 @@ async function showRef(asset){const pane=$('#nvRefPane');if(asset&&asset.startsW
   pane.innerHTML='<p class="muted small" style="padding:10px">Loading slides…</p>';
   try{const lib=await pdfLib();const pdf=await lib.getDocument({data:await assetBytes(asset)}).promise;pane.innerHTML='';
     for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const w=Math.max(280,pane.clientWidth-20);const v0=pg.getViewport({scale:1});const sc=w/v0.width*(window.devicePixelRatio||1);const v=pg.getViewport({scale:sc});
-      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.width=w+'px';cv.dataset.p=i;cv.title='Slide '+i+': click to link your next note to it';cv.onclick=()=>setSlide(i);pane.appendChild(cv);if(slideObs)slideObs.observe(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(!$('#nvRefPane').contains(cv))return}}
-  catch(e){console.error(e);pane.innerHTML=`<p class="err small" style="padding:10px">${esc(e.message)}</p>`}}
+      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.width=w+'px';cv.dataset.p=i;cv.title='Slide '+i+': click to link your next note to it';cv.onclick=()=>setSlide(i);pane.appendChild(cv);if(slideObs)slideObs.observe(cv);
+      if(!(slideTitles[asset]||={})[i])pg.getTextContent().then(tc=>{let t='';for(const x of tc.items){t+=x.str+' ';if(x.hasEOL&&t.trim())break}t=t.replace(/\s+/g,' ').trim();if(t){slideTitles[asset][i]=t.length>48?t.slice(0,48).replace(/\s\S*$/,'')+'…':t}}).catch(()=>{});await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(!$('#nvRefPane').contains(cv))return}}
+  catch(e){console.error(e);pane.innerHTML=`<p class="err small" style="padding:10px">${esc(e.message)}</p>`}
+  setTimeout(()=>{if(curN&&S.notes[curN]?.ref===asset)renderNCards()},400)}
 // ---------- lecture recording synced to notes ----------
 let rec=null;const recUrls={};
 const fmtT=x=>{x=Math.max(0,Math.floor(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=String(x%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s2}`:`${m}:${s2}`};
-async function startRec(){const n=S.notes[curN];if(!n||rec)return false;
+async function grabAudio(src){const md=navigator.mediaDevices;const extra=[];
+  if(src==='mic')return {stream:await md.getUserMedia({audio:true}),extra};
+  const scr=await md.getDisplayMedia({video:true,audio:true});extra.push(scr);
+  if(!scr.getAudioTracks().length){scr.getTracks().forEach(t=>t.stop());throw Object.assign(new Error('noaudio'),{noaudio:true})}
+  if(src==='screen')return {stream:new MediaStream(scr.getAudioTracks()),extra};
+  const mic=await md.getUserMedia({audio:true});extra.push(mic);const ac=new AudioContext();const dst=ac.createMediaStreamDestination();
+  ac.createMediaStreamSource(new MediaStream(scr.getAudioTracks())).connect(dst);ac.createMediaStreamSource(mic).connect(dst);extra.ac=ac;return {stream:dst.stream,extra}}
+async function startRec(src='mic'){const n=S.notes[curN];if(!n||rec)return false;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#nvSaved').textContent='Recording audio isn\'t supported in this browser.';return false}
-  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
-  catch(e){$('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use 🎤 Dictate here, or record on your Ace.TS website.';return false}
+  if(src!=='mic'&&!navigator.mediaDevices.getDisplayMedia){$('#nvSaved').textContent='This browser can\'t record screen audio. Use Microphone instead.';return false}
+  let stream,extra=[];try{({stream,extra}=await grabAudio(src))}
+  catch(e){if(e.noaudio){$('#nvSaved').textContent='No sound was shared. Pick the tab with your class and turn on "Share tab audio".';return false}
+    $('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use 🎤 Dictate here, or record on your Ace.TS website.';return false}
   const mr=new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
-  n.recs=n.recs||[];rec={mr,stream,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
-  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.textContent='⏹ Stop '+fmtT((Date.now()-rec.t0)/1000);nCtx()}};tick();rec.tick=setInterval(tick,1000);
+  n.recs=n.recs||[];rec={mr,stream,extra,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
+  for(const x of extra)for(const t of x.getTracks?.()||[])t.addEventListener('ended',()=>{if(rec&&rec.mr===mr&&t.kind==='audio')stopRec()});
+  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.innerHTML='<span class="recDot on"></span> Stop '+fmtT((Date.now()-rec.t0)/1000);nCtx()}};tick();rec.tick=setInterval(tick,1000);
   $('#nvSaved').textContent='Recording. Every note you send now is linked to this moment.';
   const d=await getDictation();if(d&&!micOn){dictMode='tr';d.start().catch(()=>{dictMode='in'})}
   return true}
 async function stopRec(){if(!rec)return;const r=rec;rec=null;clearInterval(r.tick);if(dictMode==='tr'&&dict&&micOn)dict.stop().catch(()=>{});
-  await new Promise(ok=>{r.mr.onstop=ok;try{r.mr.stop()}catch(e){ok()}});r.stream.getTracks().forEach(t=>t.stop());
-  const btn=$('#nvRec');btn.classList.remove('rec');btn.textContent='⏺ Record lecture';nCtx();
+  await new Promise(ok=>{r.mr.onstop=ok;try{r.mr.stop()}catch(e){ok()}});r.stream.getTracks().forEach(t=>t.stop());for(const x of r.extra||[])x.getTracks?.().forEach(t=>t.stop());try{r.extra?.ac?.close()}catch(e){}
+  const btn=$('#nvRec');btn.classList.remove('rec');btn.innerHTML='<span class="recDot"></span> Record';nCtx();
   const type=(r.mr.mimeType||'audio/webm').split(';')[0];const dur=(Date.now()-r.t0)/1000;const n=S.notes[r.note];if(!n)return;
   const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
   const id=await uploadAsset(new File([new Blob(r.chunks,{type})],`${(n.title||'lecture').replace(/[^\w -]/g,'').slice(0,40)||'lecture'}-${r.idx+1}.${ext}`,{type}));
   if(!id){if(curN===r.note)$('#nvSaved').textContent='Couldn\'t save the recording here.';return}
   n.recs[r.idx]={asset:id,type,dur,at:r.t0};n.updated=Date.now();await save('notes',r.note,n);
   if(curN===r.note){renderPlayer(r.idx);renderNCards();$('#nvSaved').textContent='Recording saved. Tap ▶ on a note to hear that moment.'}}
-$('#nvRec').onclick=async()=>{if(rec){await stopRec();return}await startRec()};
+$('#nvRec').onclick=async e=>{e.stopPropagation();if(rec){await stopRec();return}$('#recMenu').classList.toggle('hidden')};
+$('#recMenu').onclick=async e=>{const b=e.target.closest('[data-src]');if(!b)return;$('#recMenu').classList.add('hidden');await startRec(b.dataset.src)};
+document.addEventListener('click',e=>{if(!e.target.closest('.recWrap'))$('#recMenu')?.classList.add('hidden')});
+const SPEEDS=[1,1.25,1.5,2,0.75];$('#nvSpeed').onclick=()=>{const a=$('#nvAudio');const i=(SPEEDS.indexOf(a.playbackRate)+1)%SPEEDS.length;a.playbackRate=SPEEDS[i];$('#nvSpeed').textContent=SPEEDS[i]+'x'};
 function renderPlayer(sel){const n=S.notes[curN];const rs=(n?.recs||[]).map((r,i)=>({r,i})).filter(x=>x.r&&x.r.asset);
-  $('#nvPlay').classList.toggle('hidden',!rs.length);if(!rs.length)return;
+  $('#nvPlay').classList.toggle('hidden',!rs.length);$('#nvSpeed').classList.toggle('hidden',!rs.length);if(!rs.length)return;
   const pick=sel!=null&&rs.some(x=>x.i===sel)?sel:rs[rs.length-1].i;
   $('#nvRecSel').innerHTML=rs.map(({r,i})=>`<option value="${i}" ${i===pick?'selected':''}>Recording ${i+1} · ${fmtT(r.dur||0)} · ${new Date(r.at).toLocaleDateString()}</option>`).join('');
   $('#nvRecSel').classList.toggle('hidden',rs.length<2);loadRec(pick)}
@@ -1565,7 +1703,7 @@ async function seekRec(i,t){const n=S.notes[curN];if(!n?.recs?.[i]){$('#nvSaved'
   const go=()=>{a.currentTime=Math.max(0,t-2);a.play().catch(()=>{})};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true})}
 $('#nvAudio').addEventListener('timeupdate',()=>{const a=$('#nvAudio'),n=S.notes[curN];if(!n||a.paused)return;const i=+a.dataset.r,t=a.currentTime+2;let best=null;
   for(const c of n.cards||[])if(c.r===i&&c.t<=t&&(!best||c.t>=best.t))best=c;
-  $$('#nvCards .ncard').forEach(el=>{const on=best&&el.dataset.k===best.id;if(on&&!el.classList.contains('now')){el.scrollIntoView({block:'nearest',behavior:'smooth'});if(best.slide&&best.slide!==curSlide)goSlide(best.slide)}el.classList.toggle('now',!!on)})});
+  $$('#nvCards .nb').forEach(el=>{const on=best&&el.dataset.k===best.id;if(on&&!el.classList.contains('now')){el.scrollIntoView({block:'nearest',behavior:'smooth'});if(best.slide&&best.slide!==curSlide)goSlide(best.slide)}el.classList.toggle('now',!!on)})});
 
 // ---------- AI-written notes ----------
 const NOTE_RULES=`Write excellent study notes a strong student would take. Output ONLY HTML using these tags: h2, h3, p, ul, ol, li, b, i, mark, blockquote. No other tags, no attributes, no markdown, no code fences, and no numbers in front of headings.
@@ -1573,10 +1711,11 @@ Structure: start with <h2>Summary</h2> and a 2-3 sentence <p>. Then one <h2> sec
 const stripFence=t=>t.replace(/```(?:html)?/g,'');
 async function aiNotes(source,title,extra={}){const id=uid();const cls=S.classes[curC];
   await save('notes',id,{classId:curC,type:'doc',title,cards:[],created:Date.now(),updated:Date.now(),...extra});openNote(id);
-  $('#nvSaved').textContent='Claude is writing your notes…';$('#nvCards').innerHTML='<div class="ncEmpty"><b>Writing your notes…</b><br>Sections appear as they\'re done.</div>';
+  $('#nvSaved').textContent='Claude is writing your notes…';$('#nvCards').innerHTML='<div class="ncEmpty"><b>Writing your notes…</b><br>Sections appear as they\'re done.</div>';$('#nvIn').contentEditable='false';
   try{const r=await ask(`${NOTE_RULES}\nClass: ${cls?.name||''}.\n<source>\n${source.slice(0,120000)}\n</source>`,{onText:({text})=>{const n=S.notes[id];if(n&&curN===id){n.cards=htmlCards(stripFence(text));renderNCards()}}});
-    const n=S.notes[id];if(!n)return;n.cards=htmlCards(stripFence(r.text));n.updated=Date.now();await save('notes',id,n);if(curN===id){renderNCards();$('#nvSaved').textContent='Notes ready. Add your own below, or edit any card.'}}
-  catch(e){if(curN===id)$('#nvSaved').textContent='Couldn\'t write notes: '+e.message}}
+    const n=S.notes[id];if(!n)return;n.cards=htmlCards(stripFence(r.text));n.updated=Date.now();await save('notes',id,n);if(curN===id){renderNCards();$('#nvSaved').textContent='Notes ready. Add your own below, or edit any block from its ⋮ menu.'}}
+  catch(e){if(curN===id)$('#nvSaved').textContent='Couldn\'t write notes: '+e.message}
+  finally{$('#nvIn').contentEditable='true'}}
 $('#nvAI').onclick=async()=>{const n=S.notes[curN];if(!n)return;if(rec){$('#nvSaved').textContent='Stop the recording first.';return}const src=cardsText(n);
   if(src.trim().length<80){$('#nvSaved').textContent='Add a few notes (or record with dictation on) first, then Claude can clean them up.';return}
   await nFlush();curC=n.classId;aiNotes(`The student's own notes from ${n.title||'a lecture'} (each card is one note they sent, in order):\n${src}`,(unnum(n.title)||'Lecture')+' (clean)',n.ref?{ref:n.ref}:{})};
@@ -1590,7 +1729,7 @@ $('#nFrom').onclick=()=>{const gs=matGroups(curC);
 <p class="err small" id="nfErr"></p><button type="button" class="sm pri" data-from="yt">Make notes</button></details></div>`,'Cancel',()=>{});
   const box=$('#dlgB');box.onclick=async e=>{const b=e.target.closest('[data-from]');if(!b)return;const k=b.dataset.from;
     if(k==='rec'){$('#dlg').classList.add('hidden');box.onclick=null;const d=new Date();const ps=classPdfs(curC);
-      await newNote({type:'doc',cards:[],title:'Lecture '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),...(ps.length?{ref:ps[ps.length-1].asset}:{})});await startRec();return}
+      await newNote({type:'doc',cards:[],title:'Lecture '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),...(ps.length?{ref:ps[ps.length-1].asset}:{})});$('#recMenu').classList.remove('hidden');$('#nvSaved').textContent='Pick where the sound comes from to start recording.';return}
     if(k==='file'){const g=matGroups(curC).find(x=>x.id===b.dataset.g);if(!g)return;$('#dlg').classList.add('hidden');box.onclick=null;
       aiNotes(g.t,unnum(g.name).replace(/\.(pdf|pptx?|docx?|txt|md)$/i,'')+' (notes)',g.asset?{ref:g.asset}:{});return}
     if(k==='yt'){const url=$('#nfYt').value.trim(),id=ytId(url);let tr=$('#nfTr').value.trim(),title='';const err=$('#nfErr');
@@ -1607,7 +1746,7 @@ let dict=null,micOn=false,dictMode='in';
 async function getDictation(){if(dict!==null)return dict;try{dict=(await claude.use('dictation'))||false}catch(e){dict=false}
   if(dict){dict.onFinal(({text})=>{if(!micOn||!text)return;
     if(dictMode==='tr'){const n=rec&&S.notes[rec.note];if(!n)return;(n.transcript=n.transcript||[]).push({t:Math.round((Date.now()-rec.t0)/100)/10,r:rec.idx,text:text.trim()});nTouch();if(curN===rec.note&&nFilter==='tr')renderNCards();return}
-    const v=$('#nvIn');v.value=(v.value&&!/\s$/.test(v.value)?v.value+' ':v.value)+text.trim();v.dispatchEvent(new Event('input'));v.focus()});
+    const ed=$('#nvIn');if(document.activeElement!==ed)focusIn();document.execCommand('insertText',false,text.trim()+' ')});
     dict.onState(({state})=>{micOn=state==='listening';if(!micOn)dictMode='in';const mine=micOn&&dictMode==='in';$('#nvMic').textContent=mine?'⏹ Stop dictating':'🎤 Dictate';$('#nvMic').classList.toggle('rec',mine)})}return dict}
 $('#nvMic').onclick=()=>{if(!dict)return;if(micOn&&dictMode==='tr'){$('#nvSaved').textContent='Dictation is busy writing the lecture transcript while you record.';return}if(micOn){dict.stop().catch(()=>{});return}dictMode='in';dict.start().catch(e=>{$('#nvSaved').textContent=e?.code==='not_granted'?'Microphone not allowed':'Could not start dictation'})};
 function stopMic(){if(dict&&micOn)dict.stop().catch(()=>{})}
