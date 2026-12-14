@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace.TS</title>
+<meta name="claude:search" content="Ace.TS, a personal exam prep tool organized by class: each class folder holds the syllabus and course material such as PDFs, slides and notes, with quizzes, midterms and finals inside. For each test you get a study guide grouped into collapsible concept sections and practice tests at realistic, harder and hardest levels. After each question it explains why every option is right or wrong and lets you ask follow-up questions. Similar to a flashcard or quiz app crossed with an AI tutor, with a Canvas course file grabber.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5fb,#0b0d18);--paper:light-dark(#ffffff,#151829);--ink:light-dark(#0f1222,#eef0fa);--mute:light-dark(#5b6078,#9aa0bd);
+--line:light-dark(#e3e5f0,#272b45);--blue:light-dark(#3b4bff,#8d98ff);--blueBg:light-dark(#eceeff,#1d2150);--hi:light-dark(#ff6a3d,#ff7a52);
+--ok:light-dark(#0f8a52,#4fe0a0);--okBg:light-dark(#e3f7ee,#0f2e22);--bad:light-dark(#e02d3c,#ff7d87);--badBg:light-dark(#fde8ea,#3a1820);
+--shadow:0 1px 2px rgba(15,18,34,.05),0 10px 30px rgba(15,18,34,.07);
+--sans:'Plus Jakarta Sans',system-ui,sans-serif;--serif:'Plus Jakarta Sans',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--serif);overflow-x:clip}
+h1,h2,h3,h4,button,input,select,textarea,label,.ui{font-family:var(--sans)}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0;font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h3{font-size:18px;margin:0;font-weight:700}
+p{margin:.4em 0}
+button,.btn{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+button.pri{background:var(--blue);border-color:var(--blue);color:light-dark(#fff,#0d1022)}
+button.ghost{border-color:transparent;background:transparent}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);width:100%}
+textarea{font-family:var(--serif);resize:vertical;min-height:80px}
+label{font-weight:600;font-size:14px;display:block;margin:0 0 4px}
+.muted{color:var(--mute)}.small{font-size:14px}
+header.top{background:var(--ink);color:var(--bg);padding:18px clamp(16px,3vw,32px)}
+header.top .row{max-width:1240px;margin:auto;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.top h1{font-size:28px}
+header.top h1 mark{background:var(--hi);color:#16181d;padding:0 6px;border-radius:4px}
+header.top .tag{font:500 15px var(--sans);opacity:.75;flex:1 1 240px}
+#saveNote{font:500 13px var(--sans);opacity:.75}
+.wrap{max-width:1240px;margin:auto;padding:20px clamp(16px,3vw,32px) 60px;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}}
+aside h3{font-size:14px;color:var(--mute);margin:6px 0 10px}
+#sets{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+@media(max-width:820px){#sets{flex-direction:row;overflow-x:auto}#sets button{flex:none}}
+#sets button{text-align:left;border-color:var(--line);font-weight:600;display:block;width:100%;padding:8px 12px;line-height:1.25}
+#sets button small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+#sets button.on{border-color:var(--blue);background:var(--blueBg)}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.tabs{display:flex;gap:6px;border-bottom:2px solid var(--ink);margin:18px 0 20px;overflow-x:auto}
+.tabs button{border:0;border-radius:10px 10px 0 0;background:transparent;flex:none;font-size:16px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--hi);color:#16181d;font-size:12px;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed var(--blue);background:var(--blueBg);border-radius:14px;padding:28px 18px;text-align:center;cursor:pointer}
+.drop.over{background:var(--hi);color:#16181d}
+.drop strong{font:800 20px var(--sans);display:block}
+.mat{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.mat .nm{flex:1;font-family:var(--sans);font-weight:600;overflow-wrap:anywhere}
+.pill{font:600 12px var(--sans);padding:2px 8px;border-radius:99px;background:var(--blueBg);color:var(--blue);white-space:nowrap}
+.pill.ex{background:var(--hi);color:#16181d}
+.status{font:500 14px var(--sans);color:var(--blue);min-height:20px}
+.err{color:var(--bad)}
+/* guide */
+.gbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
+details.grp{background:var(--paper);border:1.5px solid var(--line);border-radius:14px;margin-bottom:10px}
+details.grp>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;gap:12px;align-items:center;font-family:var(--sans)}
+details.grp>summary::-webkit-details-marker{display:none}
+details.grp>summary::before{content:"";width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.grp[open]>summary::before{transform:rotate(45deg)}
+details.grp>summary h3{flex:1}
+details.grp>summary .why{display:block;font:400 14px var(--serif);color:var(--mute)}
+.meter{font:600 13px var(--sans);color:var(--mute);white-space:nowrap}
+.concepts{padding:0 18px 12px}
+.cpt{border-top:1px solid var(--line);padding:14px 0}
+.cpt.known{opacity:.55}
+.cpt.known .body{display:none}
+.cpt .hd{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.cpt h4{font:700 17px var(--sans);margin:0;flex:1}
+.w{font:700 11px var(--sans);padding:2px 7px;border-radius:5px;text-transform:none}
+.w.high{background:var(--hi);color:#16181d}.w.medium{background:var(--blueBg);color:var(--blue)}.w.low{background:transparent;color:var(--mute);border:1px solid var(--line)}
+.cpt ul{margin:6px 0;padding-left:20px}
+.box{border-left:4px solid var(--blue);padding:6px 12px;margin:8px 0;background:var(--blueBg);border-radius:0 8px 8px 0;font-size:15px}
+.box.trap{border-color:var(--bad);background:var(--badBg)}
+.box b{font-family:var(--sans)}
+/* test */
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;border-radius:0;flex:1 1 120px;min-height:64px;line-height:1.2;padding:8px 10px;background:var(--paper)}
+.seg button small{display:block;font-weight:500;font-size:12px;opacity:.8}
+.seg button.on{background:var(--ink);color:var(--bg)}
+.lvl{font:700 12px var(--sans);padding:3px 8px;border-radius:6px;background:var(--ink);color:var(--bg)}
+.lvl.l2{background:var(--blue);color:#fff}.lvl.l3{background:var(--bad);color:#fff}
+.tl{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tl .nm{flex:1 1 200px;font-family:var(--sans);font-weight:600}
+.prog{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.prog i{display:block;height:100%;background:var(--blue)}
+.qstem{font-size:clamp(19px,2.2vw,23px);line-height:1.4;margin:6px 0 16px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);font:500 16px/1.4 var(--serif);display:flex;gap:12px;align-items:flex-start;width:100%}
+.opt .k{font:800 15px var(--sans);width:28px;height:28px;flex:none;display:grid;place-items:center;border-radius:8px;background:var(--blueBg);color:var(--blue)}
+.opt:not(:disabled):hover{border-color:var(--blue)}
+.opt:disabled{opacity:1;cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okBg)}
+.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--badBg)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt>span:last-child{flex:1}
+.opt .why{display:block;font-size:15px;color:var(--ink);margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}
+.opt .why b{font-family:var(--sans)}
+.opt.picked{box-shadow:0 0 0 3px var(--hi)}
+.verdict{font:800 22px var(--sans);margin:16px 0 4px}
+.verdict.ok{color:var(--ok)}.verdict.bad{color:var(--bad)}.verdict.part{color:var(--blue)}
+.chat{margin-top:18px;border:1.5px solid var(--line);border-radius:14px;padding:14px;background:var(--bg)}
+.chat h4{font:700 15px var(--sans);margin:0 0 8px}
+.msgs{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.msg{padding:10px 14px;border-radius:12px;max-width:92%;font-size:15.5px}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);font-family:var(--sans)}
+.msg.a{align-self:flex-start;background:var(--paper);border:1px solid var(--line)}
+.msg.a ul{margin:4px 0;padding-left:20px}
+.msg code{background:var(--blueBg);padding:0 4px;border-radius:4px}
+.chat form{display:flex;gap:8px}
+.chat form input{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{min-height:34px;font-size:13px;font-weight:500;border-color:var(--line);border-radius:99px}
+.score{font:800 clamp(56px,9vw,96px)/1 var(--sans);letter-spacing:-.03em}
+.bars .b{display:grid;grid-template-columns:minmax(0,1fr) 120px 48px;gap:10px;align-items:center;padding:6px 0;font-family:var(--sans);font-size:14px}
+.bars .t{height:10px;background:var(--badBg);border-radius:99px;overflow:hidden}
+.bars .t i{display:block;height:100%;background:var(--ok)}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+.steps{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:14px;align-items:flex-start;background:var(--paper);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.step i{font:800 20px var(--sans);font-style:normal;width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--hi);color:#16181d}
+.step b{font-family:var(--sans)}
+.hidden{display:none!important}
+.overlay{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:10}
+.overlay .card{max-width:520px;width:100%}
+a{color:var(--blue)}
+.bm{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--hi);color:#16181d;font:700 15px var(--sans);text-decoration:none;border:1.5px dashed #16181d;cursor:grab}
+ol.how{padding-left:22px;margin:8px 0}ol.how li{margin:4px 0}
+
+/* ---- Ace.TS skin ---- */
+body{font-size:16px;line-height:1.6}
+h1,h2{letter-spacing:-.03em}
+button,.btn{border-radius:999px;border:1.5px solid var(--line);font-weight:700;transition:transform .12s,box-shadow .12s,background .12s}
+button:not(:disabled):hover{transform:translateY(-1px)}
+button.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 18px light-dark(rgba(59,75,255,.35),rgba(0,0,0,.4))}
+button.ghost{box-shadow:none}
+input,select,textarea{border-radius:14px;border-color:var(--line)}
+.card{border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
+header.top{position:relative;overflow:hidden;background:#0f1230;color:#fff;padding:34px clamp(16px,3vw,32px) 38px}
+header.top::before{content:"";position:absolute;inset:auto -10% -60% 35%;height:160%;background:radial-gradient(closest-side,rgba(59,75,255,.75),transparent);pointer-events:none}
+header.top::after{content:"";position:absolute;inset:-70% 55% auto -15%;height:140%;background:radial-gradient(closest-side,rgba(255,106,61,.35),transparent);pointer-events:none}
+header.top .row{position:relative;z-index:1;align-items:center}
+header.top .brand{display:flex;flex-direction:column;gap:6px;flex:1 1 320px}
+header.top h1{font-size:clamp(36px,5vw,56px);letter-spacing:-.04em}
+header.top h1 mark{background:none;color:#ff7a52;padding:0}
+header.top .tag{flex:none;font:600 clamp(16px,1.6vw,19px)/1.35 var(--sans);opacity:.85;max-width:36ch}
+#saveNote{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);opacity:1;font-weight:600;width:max-content}
+#saveNote::before{content:"";width:8px;height:8px;border-radius:50%;background:#4fe0a0}
+header.top svg{flex:0 1 280px;width:280px;height:160px}
+@media(max-width:700px){header.top svg{display:none}}
+aside h3{text-transform:none;font-weight:800;color:var(--ink);font-size:15px}
+#sets button{border-radius:16px;border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);padding:12px 14px}
+#sets button.on{border-color:var(--blue);background:var(--blueBg);box-shadow:0 0 0 3px light-dark(rgba(59,75,255,.15),rgba(141,152,255,.2))}
+.tabs{border:0;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:5px;gap:4px;width:max-content;max-width:100%;box-shadow:var(--shadow)}
+.tabs button{border-radius:999px;border:0;min-height:42px}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+.tabs button b{background:var(--hi);color:#fff}
+.drop{border-radius:22px;border:2px dashed light-dark(#b9c0ff,#3a4290);background:var(--blueBg);padding:36px 18px}
+.drop.over{background:var(--hi);color:#fff;border-color:var(--hi)}
+.pill{border-radius:999px}.pill.ex{background:var(--hi);color:#fff}
+details.grp{border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+details.grp>summary{padding:18px 22px}
+details.grp>summary::before{border-color:var(--blue)}
+details.grp>summary .why{font-family:var(--sans);font-weight:500}
+.meter{background:var(--blueBg);color:var(--blue);padding:4px 10px;border-radius:999px}
+.concepts{padding:0 22px 14px}
+.w{border-radius:999px;padding:3px 9px}.w.high{background:var(--hi);color:#fff}
+.box{border-radius:14px;border-left-width:4px}
+.seg{border:1px solid var(--line);border-radius:20px;padding:5px;gap:5px;background:var(--bg)}
+.seg button{border-radius:15px;min-height:70px}
+.seg button[data-l="1"].on{background:var(--ink);color:var(--bg)}
+.seg button[data-l="2"].on{background:var(--blue);color:#fff}
+.seg button[data-l="3"].on{background:var(--hi);color:#fff}
+.lvl{border-radius:999px;padding:4px 10px}.lvl.l3{background:var(--hi)}
+.prog{height:10px}.prog i{background:linear-gradient(90deg,var(--blue),var(--hi))}
+.qstem{font-weight:700;letter-spacing:-.01em;font-size:clamp(20px,2.4vw,26px)}
+.opt{border-radius:18px;border:1.5px solid var(--line);background:var(--paper);font-family:var(--sans);font-weight:500;box-shadow:var(--shadow);padding:14px 16px}
+.opt .k{border-radius:10px}
+.opt.picked{box-shadow:0 0 0 3px var(--hi)}
+.verdict{font-size:26px;letter-spacing:-.02em}
+.chat{border-radius:22px;background:var(--paper);box-shadow:var(--shadow);border:1px solid var(--line)}
+.msg{border-radius:18px}
+.msg.u{background:var(--blue);color:#fff}
+.chips button{border-radius:999px;background:var(--blueBg);border-color:transparent;color:var(--blue);font-weight:600}
+.score{background:linear-gradient(90deg,var(--blue),var(--hi));-webkit-background-clip:text;background-clip:text;color:transparent}
+.bars .t i{background:linear-gradient(90deg,var(--ok),light-dark(#38c98a,#4fe0a0))}
+.step{border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.step i{border-radius:14px;background:var(--blue);color:#fff}
+.step:nth-child(2) i{background:var(--hi)}.step:nth-child(3) i{background:var(--ink);color:var(--bg)}
+.bm{border-radius:999px;background:var(--hi);color:#fff;border:2px dashed rgba(255,255,255,.7)}
+.overlay .card{border-radius:24px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}button:hover{transform:none!important}}
+</style>
+<style>
+.cls{margin-bottom:8px}
+.cls>button{display:flex!important;align-items:center;gap:8px}
+.cls>button .ic{width:28px;height:28px;flex:none;border-radius:9px;display:grid;place-items:center;font:800 13px var(--sans);color:#fff}
+.cls .tl2{display:flex;flex-direction:column;gap:4px;margin:6px 0 4px 14px;padding-left:10px;border-left:2px solid var(--line)}
+.cls .tl2 button{box-shadow:none!important;border:0!important;background:transparent!important;padding:6px 10px!important;border-radius:10px!important;font-weight:600;font-size:14px}
+.cls .tl2 button.on{background:var(--blueBg)!important;color:var(--blue)}
+.crumb{font:600 14px var(--sans);color:var(--mute);background:none;border:0;padding:0;min-height:32px;box-shadow:none}
+.crumb:hover{color:var(--blue);transform:none!important}
+.type{font:700 12px var(--sans);padding:3px 10px;border-radius:999px;background:var(--blueBg);color:var(--blue);white-space:nowrap}
+.type.Final,.type.Exam{background:var(--hi);color:#fff}.type.Midterm{background:var(--blue);color:#fff}
+.due{font:600 13px var(--sans);color:var(--mute)}
+.due.soon{color:var(--hi)}
+.tcard{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tcard .nm{flex:1 1 220px;font-family:var(--sans)}
+.tcard .nm b{font-size:17px}
+.inc{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-family:var(--sans)}
+.inc input{width:20px;height:20px;flex:none}
+.inc .nm{flex:1;overflow-wrap:anywhere;font-weight:600}
+.kh{font:800 13px var(--sans);color:var(--mute);margin:14px 0 2px}
+.sylrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.sylrow input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:3px}
+</style>
+</head>
+<body>
+<header class="top"><div class="row">
+<div class="brand">
+<h1>Ace<mark>.TS</mark></h1>
+<span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
+<span id="saveNote">Connecting…</span>
+</div>
+<svg viewBox="0 0 300 170" aria-hidden="true">
+<rect x="40" y="26" width="190" height="130" rx="18" fill="#fff" opacity=".12" transform="rotate(-6 135 91)"/>
+<rect x="56" y="18" width="190" height="136" rx="18" fill="#fff"/>
+<rect x="76" y="38" width="110" height="10" rx="5" fill="#0f1230"/>
+<rect x="76" y="56" width="80" height="8" rx="4" fill="#c9cde6"/>
+<g font-family="Plus Jakarta Sans,system-ui" font-weight="800" font-size="11">
+<rect x="76" y="76" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="90" fill="#3b4bff">A</text><rect x="102" y="84" width="70" height="5" rx="2.5" fill="#9aa3e8"/>
+<rect x="76" y="102" width="150" height="20" rx="10" fill="#e3f7ee" stroke="#0f8a52" stroke-width="1.5"/><text x="86" y="116" fill="#0f8a52">B</text><rect x="102" y="110" width="90" height="5" rx="2.5" fill="#76c9a2"/>
+<rect x="76" y="128" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="142" fill="#3b4bff">C</text><rect x="102" y="136" width="56" height="5" rx="2.5" fill="#9aa3e8"/>
+</g>
+<circle cx="250" cy="40" r="32" fill="#ff6a3d"/>
+<text x="250" y="51" text-anchor="middle" font-family="Plus Jakarta Sans,system-ui" font-weight="800" font-size="30" fill="#fff">A+</text>
+</svg>
+</div></header>
+
+<div class="wrap">
+<aside>
+<h3>Your classes</h3>
+<div id="sets"></div>
+<button class="pri" id="newClass" style="width:100%">+ New class</button>
+</aside>
+
+<main id="main">
+<!-- WELCOME / NEW CLASS -->
+<section id="empty">
+<div class="hero">
+<div>
+<h2>Set up a class once. Ace every test in it.</h2>
+<p class="muted">Each class is a folder. Drop in the syllabus at the start of the term, add lectures as you go, and every quiz, midterm and final pulls from what's already there.</p>
+<div class="steps" style="margin-top:16px">
+<div class="step"><i>1</i><div><b>Make the class, add the syllabus</b><br>Ace.TS reads it and sets up every quiz and exam with its date.</div></div>
+<div class="step"><i>2</i><div><b>Keep adding material</b><br>Slides, PDFs, notes, old exams, or straight from Canvas.</div></div>
+<div class="step"><i>3</i><div><b>Before each test</b><br>Study guide, then realistic, harder and hardest practice tests, with every option explained.</div></div>
+</div>
+</div>
+<form class="card" id="newForm">
+<h3 style="margin-bottom:12px">New class</h3>
+<label for="nfName">Class name</label>
+<input id="nfName" placeholder="BIO 101: Intro to Biology" required>
+<div style="height:12px"></div>
+<label for="nfTerm">Term <span class="muted">(optional)</span></label>
+<input id="nfTerm" placeholder="Fall 2026">
+<div style="height:12px"></div>
+<label for="nfInfo">About the class and professor <span class="muted">(optional)</span></label>
+<textarea id="nfInfo" placeholder="Prof. Lee. Exams are mostly multiple choice, loves 'which is NOT' questions, tests lean on lecture slides more than the textbook."></textarea>
+<div style="height:12px"></div>
+<button class="pri" type="submit">Create class</button>
+</form>
+</div>
+</section>
+
+<!-- CLASS -->
+<section id="classView" class="hidden">
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div style="flex:1 1 300px">
+<h2 id="cvName"></h2>
+<p class="muted small" id="cvInfo"></p>
+</div>
+<div class="row"><button class="sm" id="editClass">Edit class</button><button class="sm ghost" id="delClass">Delete</button></div>
+</div>
+<div class="tabs" id="cTabs">
+<button data-tab="ctests"><b>1</b>Quizzes &amp; exams</button>
+<button data-tab="cmat"><b>2</b>Class material</button>
+</div>
+
+<div id="tab-ctests" class="tab">
+<div class="card" id="sylCard">
+<div class="row" style="justify-content:space-between">
+<div style="flex:1 1 280px"><h3>Set up from the syllabus</h3><p class="muted small" id="sylHint">Add your syllabus under Class material and Ace.TS will create every quiz, midterm and final with its date and topics.</p></div>
+<button class="pri" id="sylGo">Read syllabus</button>
+</div>
+<div class="status" id="sylStat" aria-live="polite"></div>
+<div id="sylOut"></div>
+</div>
+<div class="card" style="margin-top:16px">
+<div class="row" style="justify-content:space-between"><h3>Tests in this class</h3><button class="sm" id="addTestBtn">+ Add a test</button></div>
+<form id="addTest" class="hidden" style="margin:12px 0;padding:14px;border:1px solid var(--line);border-radius:16px">
+<div class="grid2">
+<div><label for="atName">Name</label><input id="atName" placeholder="Midterm 1" required></div>
+<div><label for="atType">Type</label><select id="atType"><option>Quiz</option><option selected>Midterm</option><option>Final</option><option>Exam</option><option>Other</option></select></div>
+<div><label for="atDate">Date <span class="muted">(optional)</span></label><input id="atDate" type="date"></div>
+</div>
+<div style="height:10px"></div>
+<label for="atInfo">What's on it and what's it like? <span class="muted">(optional)</span></label>
+<textarea id="atInfo" rows="3" placeholder="Chapters 1-5. 40 multiple choice + 2 short answer, 75 minutes."></textarea>
+<div class="row" style="margin-top:10px"><button class="pri sm" type="submit">Add test</button><button class="sm ghost" type="button" id="atCancel">Cancel</button></div>
+</form>
+<div id="cTestList"></div>
+</div>
+</div>
+
+<div id="tab-cmat" class="tab hidden">
+<div class="grid2">
+<div>
+<div class="drop" id="drop" tabindex="0" role="button">
+<strong>Drop files here</strong>
+<span class="small">PDF, PowerPoint, Word, text, images. Or click to choose.</span>
+</div>
+<div class="row" style="margin-top:10px">
+<label for="kind" style="margin:0">These files are</label>
+<select id="kind" style="width:auto;flex:1">
+<option value="material">Lectures, slides, notes, readings</option>
+<option value="syllabus">The syllabus</option>
+<option value="example">Old exams or practice tests</option>
+</select>
+</div>
+<div class="status" id="matStatus" style="margin-top:8px" aria-live="polite"></div>
+<details class="card" style="margin-top:12px">
+<summary class="ui" style="cursor:pointer;font-weight:700">Paste text instead</summary>
+<input id="pasteName" placeholder="Name, e.g. Lecture 9 notes" style="margin:10px 0">
+<textarea id="pasteText" rows="6" placeholder="Paste notes, a syllabus, a review sheet…"></textarea>
+<button class="sm" id="pasteAdd" style="margin-top:8px">Add text</button>
+</details>
+</div>
+<div class="card">
+<div class="row" style="justify-content:space-between"><h3>Everything in this class</h3><span class="muted small ui" id="matTotal"></span></div>
+<div id="matList"><p class="muted">Nothing yet.</p></div>
+</div>
+</div>
+<div id="canvasSlot"></div>
+</div>
+</section>
+
+<!-- TEST -->
+<section id="setView" class="hidden">
+<button class="crumb" id="crumb"></button>
+<div class="row" style="justify-content:space-between;align-items:flex-start">
+<div style="flex:1 1 300px">
+<div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
+<p class="muted small" id="svInfoShow" style="margin-top:6px"></p>
+</div>
+<div class="row"><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
+</div>
+<div class="tabs" id="sTabs">
+<button data-tab="mat"><b>1</b>What's on it</button>
+<button data-tab="guide"><b>2</b>Study guide</button>
+<button data-tab="tests"><b>3</b>Practice tests</button>
+</div>
+
+<div id="tab-mat" class="tab">
+<div class="grid2">
+<div class="card">
+<div class="row" style="justify-content:space-between"><h3>Class material on this test</h3><span class="muted small ui" id="incTotal"></span></div>
+<p class="muted small">The syllabus is always included. Untick anything this test doesn't cover.</p>
+<div class="row" style="margin:6px 0"><button class="sm" id="incAll">All</button><button class="sm" id="incNone">None</button><button class="sm" id="incSuggest">Let Claude pick</button></div>
+<div class="status" id="incStat" aria-live="polite"></div>
+<div id="incList"></div>
+</div>
+<div>
+<div class="drop" id="drop2" tabindex="0" role="button">
+<strong>Add files for this test</strong>
+<span class="small">They're saved to the class too, so later tests can use them.</span>
+</div>
+<div class="row" style="margin-top:10px">
+<label for="kind2" style="margin:0">These files are</label>
+<select id="kind2" style="width:auto;flex:1">
+<option value="material">Lectures, slides, notes, review sheets</option>
+<option value="example">Old exams or practice tests</option>
+</select>
+</div>
+<div class="status" id="matStatus2" style="margin-top:8px" aria-live="polite"></div>
+</div>
+</div>
+</div>
+
+<div id="tab-guide" class="tab hidden">
+<div id="guideEmpty" class="card">
+<h3>No study guide yet</h3>
+<p class="muted">Builds from the material on this test, grouped by topic, with what's most likely to be tested flagged.</p>
+<button class="pri" id="genGuide">Make the study guide</button>
+<div class="status" id="guideStatus" aria-live="polite"></div>
+</div>
+<div id="guideBody" class="hidden">
+<p id="gOverview"></p>
+<div class="gbar">
+<button class="sm" id="gOpen">Expand all</button>
+<button class="sm" id="gClose">Collapse all</button>
+<button class="sm" id="gHide" aria-pressed="false">Hide concepts I know</button>
+<input id="gSearch" placeholder="Search concepts" style="flex:1 1 180px;width:auto">
+<button class="sm ghost" id="regenGuide">Rebuild</button>
+</div>
+<div class="status" id="guideStatus2" aria-live="polite"></div>
+<div id="groups"></div>
+</div>
+</div>
+
+<div id="tab-tests" class="tab hidden">
+<div id="testBuilder">
+<div class="card">
+<h3 style="margin-bottom:10px">New practice test</h3>
+<div class="seg" id="lvlSeg">
+<button data-l="1" class="on">Realistic<small>Like the real test</small></button>
+<button data-l="2">Harder<small>Apply it, closer distractors</small></button>
+<button data-l="3">Hardest<small>Edge cases, multi-step, traps</small></button>
+</div>
+<div class="grid2" style="margin-top:14px">
+<div><label for="tCount">Questions</label>
+<select id="tCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+<div><label for="tFormat">Format</label>
+<select id="tFormat"><option value="match">Match the real test</option><option value="mcq">Multiple choice only</option><option value="mixed">Mix of multiple choice, true/false and short answer</option><option value="short">Short answer only</option></select></div>
+</div>
+<div style="margin-top:12px"><label for="tFocus">Focus on <span class="muted">(optional)</span></label>
+<input id="tFocus" placeholder="e.g. chapters 3 and 4, or the Krebs cycle"></div>
+<div class="row" style="margin-top:14px">
+<button class="pri" id="genTest">Make the test</button>
+<button id="genMissed" class="hidden">Test me on what I've missed</button>
+</div>
+<div class="status" id="testStatus" aria-live="polite"></div>
+</div>
+<div class="card" style="margin-top:16px">
+<h3>Past practice tests</h3>
+<div id="testList"><p class="muted">None yet.</p></div>
+</div>
+</div>
+<div id="testRun" class="hidden"></div>
+</div>
+</section>
+</main>
+</div>
+
+<input type="file" id="fileIn" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,.csv,.html,.htm,.rtf,image/*">
+
+<template id="canvasBM">
+<details class="card" style="margin-top:18px">
+<summary class="ui" style="cursor:pointer"><h3 style="display:inline">Get everything from Canvas</h3> <span class="muted small">grab every slide and file from the course</span></summary>
+<p>A browser bookmark that runs on your Canvas course, lists every file and page you can see (grouped by module), and downloads the ones you tick. Then drop them in above.</p>
+<ol class="how">
+<li>Drag this button to your bookmarks bar: <a class="bm" id="bmLink" href="#">Grab Canvas files</a> <button class="sm" id="bmCopy">or copy its code</button></li>
+<li>Open the course in Canvas (any page inside it) and click the bookmark.</li>
+<li>Tick the modules or files you want and press <b>Download selected</b>. Canvas pages are saved together as one text file.</li>
+<li>Drop the downloaded files in above.</li>
+</ol>
+<p class="muted small">It only uses your own logged-in Canvas session in that tab and sends nothing anywhere else. If you copied the code, make a new bookmark and paste it as the URL.</p>
+</details>
+</template>
+
+<div class="overlay hidden" id="dlg"><div class="card" role="dialog" aria-modal="true">
+<h3 id="dlgT"></h3><div id="dlgB" style="margin:10px 0"></div>
+<div class="row" style="justify-content:flex-end"><button class="sm ghost" id="dlgNo">Cancel</button><button class="sm pri" id="dlgYes">OK</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmt=s=>{let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+  const lines=h.split('\n');let out='',inL=false;
+  for(const l of lines){const m=l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if(m){if(!inL){out+='<ul>';inL=true}out+='<li>'+m[1]+'</li>'}
+    else{if(inL){out+='</ul>';inL=false}out+=l.trim()?('<p>'+l+'</p>'):''}}
+  return out+(inL?'</ul>':'')};
+const MAX_CHARS=450000, CHUNK=180000;
+const COLORS=['#3b4bff','#ff6a3d','#0f8a52','#9b3bff','#e0a400','#e02d3c','#0aa2c0'];
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function dueText(date){if(!date)return '';const [y,m,d]=date.split('-').map(Number);const t=new Date(y,m-1,d);const n=new Date();n.setHours(0,0,0,0);const days=Math.round((t-n)/864e5);
+  const ds=t.toLocaleDateString(undefined,{month:'short',day:'numeric'});
+  return {txt:ds+(days===0?' · today':days===1?' · tomorrow':days>1?` · in ${days} days`:' · done'),soon:days>=0&&days<=7,days}}
+
+// ---------- storage ----------
+let db=null, me=null;
+const S={classes:{},sets:{},mats:{},tests:{}};
+const col=n=>db.collection('data/users/'+me+'/lists/'+n);
+async function save(kind,id,data){S[kind][id]=data;if(!db)return;try{await col(kind).doc(id).set(data)}catch(e){console.error(e);note('Could not save: '+(e.message||e.code),true)}}
+async function remove(kind,id){delete S[kind][id];if(!db)return;try{await col(kind).doc(id).delete()}catch(e){console.error(e)}}
+function note(t,bad){const n=$('#saveNote');n.textContent=t;n.style.color=bad?'#ff9a7a':''}
+
+let curC=null, cur=null, sample=null, imagesOk=false;
+
+async function boot(){
+  try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
+  if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
+  note('Loading…');
+  try{for(const k of ['classes','sets','mats','tests']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=d.data()}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
+  catch(e){console.error(e);note('Could not load saved classes',true)}
+  await migrate();
+  const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
+  if(first)openClass(first);else render();
+}
+async function migrate(){ // sets made before classes existed
+  const loose=Object.entries(S.sets).filter(([,s])=>!s.classId);
+  if(!loose.length)return;
+  const cid=uid();await save('classes',cid,{name:'My first class',term:'',info:'',color:0,created:Date.now(),updated:Date.now()});
+  for(const [id,s] of loose){const mine=Object.entries(S.mats).filter(([,m])=>m.setId===id);
+    for(const [mid,m] of mine){m.classId=cid;delete m.setId;await save('mats',mid,m)}
+    s.classId=cid;s.type=s.type||'Exam';s.include=[...new Set(mine.map(([mid,m])=>m.group||mid))];await save('sets',id,s)}
+}
+async function getSample(){
+  if(sample)return sample;
+  sample=await claude.use('sample');
+  if(!sample)throw new Error('Asking Claude is not available in this view.');
+  try{const l=await sample.limits();imagesOk=!!l?.images}catch(e){}
+  return sample;
+}
+async function ask(input,opts={}){
+  const s=await getSample();
+  try{return await s(input,opts)}
+  catch(e){if(e.code==='rate_limited')throw new Error('Claude is busy right now (rate limited). Wait a minute and try again.');
+    if(e.code==='not_granted')throw new Error('Permission to ask Claude was not granted.');throw new Error(e.message||String(e))}
+}
+function parseJSON(t){t=t.replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Claude did not return the expected format. Try again.');return JSON.parse(t.slice(a,b+1))}
+
+// ---------- lookups ----------
+const classSets=cid=>Object.entries(S.sets).filter(([,s])=>s.classId===cid).map(([k,s])=>({id:k,...s})).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.created-b.created);
+const classMats=cid=>Object.entries(S.mats).filter(([,m])=>m.classId===cid).map(([k,m])=>({id:k,...m}));
+function matGroups(cid){const g={};for(const m of classMats(cid).sort((a,b)=>a.added-b.added||a.part-b.part)){const k=m.group||m.id;(g[k]=g[k]||{id:k,name:m.name,kind:m.kind,t:'',added:m.added}).t+=m.text}return Object.values(g)}
+const setTests=id=>Object.entries(S.tests).filter(([,t])=>t.setId===id).map(([k,t])=>({id:k,...t})).sort((a,b)=>b.created-a.created);
+const KIND={syllabus:'Syllabus',material:'Material',example:'Old exam'};
+
+// ---------- sidebar & views ----------
+function render(){renderSide()}
+function renderSide(){
+  const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[a].created||0)-(S.classes[b].created||0));
+  $('#sets').innerHTML=ids.map(id=>{const c=S.classes[id];const ts=classSets(id);const on=id===curC;
+    return `<div class="cls"><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(c.name)}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
+${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
+}
+$('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
+function show(v){for(const x of ['empty','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
+$('#newClass').onclick=()=>{curC=null;cur=null;renderSide();show('empty');$('#nfName').focus()};
+$('#newForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid();
+  await save('classes',id,{name:$('#nfName').value.trim()||'Untitled class',term:$('#nfTerm').value.trim(),info:$('#nfInfo').value.trim(),color:Object.keys(S.classes).length,created:Date.now(),updated:Date.now()});
+  $('#nfName').value='';$('#nfTerm').value='';$('#nfInfo').value='';openClass(id,'cmat');mstat('Start with the syllabus: set “These files are” to The syllabus and drop it in.')});
+function tabs(el,t){$$(el+' button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const b of $$(el+' button'))$('#tab-'+b.dataset.tab).classList.toggle('hidden',b.dataset.tab!==t)}
+$('#cTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabs('#cTabs',b.dataset.tab)});
+$('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabs('#sTabs',b.dataset.tab)});
+
+function openClass(id,tab){
+  if(!S.classes[id])return;curC=id;cur=null;renderSide();show('classView');
+  const c=S.classes[id];$('#cvName').textContent=c.name;$('#cvInfo').textContent=[c.term,c.info].filter(Boolean).join(' · ')||'Add notes about the professor and how they test under Edit class.';
+  tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();$('#sylOut').innerHTML='';$('#sylStat').textContent='';
+}
+async function touchC(){const c=S.classes[curC];c.updated=Date.now();await save('classes',curC,c)}
+$('#editClass').onclick=()=>{const c=S.classes[curC];
+  dialog('Edit class',`<label for="eN">Class name</label><input id="eN" value="${esc(c.name)}"><div style="height:10px"></div><label for="eT">Term</label><input id="eT" value="${esc(c.term||'')}"><div style="height:10px"></div><label for="eI">About the class and professor</label><textarea id="eI" rows="5">${esc(c.info||'')}</textarea>`,'Save',async()=>{
+    c.name=$('#eN').value.trim()||c.name;c.term=$('#eT').value.trim();c.info=$('#eI').value.trim();await touchC();openClass(curC)})};
+$('#delClass').onclick=()=>dialog('Delete this class?',`<p>“${esc(S.classes[curC].name)}” and everything in it (material, tests, study guides, practice tests) will be removed.</p>`,'Delete',async()=>{
+  const id=curC;for(const s of classSets(id)){for(const t of setTests(s.id))await remove('tests',t.id);await remove('sets',s.id)}for(const m of classMats(id))await remove('mats',m.id);await remove('classes',id);curC=null;cur=null;renderSide();show('empty')});
+function dialog(t,body,yes,fn){$('#dlgT').textContent=t;$('#dlgB').innerHTML=body;$('#dlgYes').textContent=yes;$('#dlg').classList.remove('hidden');
+  $('#dlgYes').onclick=async()=>{$('#dlg').classList.add('hidden');await fn()};$('#dlgNo').onclick=()=>$('#dlg').classList.add('hidden')}
+
+// ---------- class tests ----------
+function bestScore(sid){let best=null;for(const t of setTests(sid))if(t.done){const s=scoreOf(t);const p=Math.round(100*s.got/s.total);if(best===null||p>best)best=p}return best}
+function renderClassTests(){
+  const ts=classSets(curC);
+  $('#cTestList').innerHTML=ts.map(t=>{const d=dueText(t.date);const b=bestScore(t.id);const n=setTests(t.id).length;
+    return `<div class="tcard"><span class="type ${esc(t.type)}">${esc(t.type||'Test')}</span><span class="nm"><b>${esc(t.name)}</b><br><span class="muted small">${d?`<span class="${d.soon?'due soon':''}">${esc(d.txt)}</span> · `:''}${t.guide?'Study guide ready':'No study guide yet'} · ${n} practice test${n===1?'':'s'}${b!==null?' · best '+b+'%':''}</span></span><button class="sm pri" data-open="${esc(t.id)}">Study</button></div>`}).join('')||'<p class="muted">No tests yet. Read the syllabus above or add one.</p>';
+  const syl=matGroups(curC).filter(g=>g.kind==='syllabus');
+  $('#sylGo').disabled=!syl.length;
+  $('#sylHint').textContent=syl.length?`Found: ${syl.map(g=>g.name).join(', ')}. Ace.TS will list every quiz and exam it mentions so you can add them in one go.`:'Add your syllabus under Class material and Ace.TS will create every quiz, midterm and final with its date and topics.';
+}
+$('#cTestList').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openSet(b.dataset.open)});
+$('#addTestBtn').onclick=()=>{$('#addTest').classList.toggle('hidden');$('#atName').focus()};
+$('#atCancel').onclick=()=>$('#addTest').classList.add('hidden');
+async function createSet(o){const id=uid();
+  await save('sets',id,{classId:curC,name:o.name,type:o.type||'Exam',date:o.date||'',info:o.info||'',include:o.include||matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id),created:Date.now(),updated:Date.now(),guide:null,gState:{closed:[],known:[]}});return id}
+$('#addTest').addEventListener('submit',async e=>{e.preventDefault();
+  const id=await createSet({name:$('#atName').value.trim()||'Test',type:$('#atType').value,date:$('#atDate').value,info:$('#atInfo').value.trim()});
+  $('#addTest').reset();$('#addTest').classList.add('hidden');await touchC();openSet(id)});
+let sylFound=[];
+$('#sylGo').onclick=async()=>{
+  const st=$('#sylStat');st.classList.remove('err');const syl=matGroups(curC).filter(g=>g.kind==='syllabus');if(!syl.length)return;
+  const mats=matGroups(curC).filter(g=>g.kind!=='syllabus');
+  $('#sylGo').disabled=true;st.textContent='Reading the syllabus…';
+  try{
+    const r=await ask(`Here is a course syllabus. Today is ${todayStr()}.
+<syllabus>
+${syl.map(g=>g.t).join('\n\n').slice(0,200000)}
+</syllabus>
+${mats.length?`Course material files already uploaded: ${mats.map(g=>g.name).join('; ')}`:''}
+
+List every graded test in the course: quizzes, midterms, finals, exams (not homework, essays or projects). For recurring quizzes that the syllabus lists individually, list each one; if it only says "weekly quizzes" with no details, list one entry named "Weekly quiz" with no date. Also summarize what the syllabus says about how the professor tests and grades.
+
+Return ONLY JSON:
+{"about":"2-3 sentences: exam formats, grading weights, anything about how this professor tests","tests":[{"name":"Midterm 1","type":"Quiz|Midterm|Final|Exam|Other","date":"YYYY-MM-DD or empty if unknown","info":"topics/chapters/lectures covered, format, length, weight, anything useful","materials":["names of uploaded files that this test covers"]}]}`,{modelTier:'default'});
+    const o=parseJSON(r.text);sylFound=o.tests||[];
+    if(o.about){const c=S.classes[curC];if(!c.info||!c.info.includes(o.about.slice(0,40))){c.info=[c.info,o.about].filter(Boolean).join('\n');await touchC();$('#cvInfo').textContent=[c.term,c.info].filter(Boolean).join(' · ')}}
+    const have=new Set(classSets(curC).map(s=>s.name.toLowerCase()));
+    st.textContent=sylFound.length?`Found ${sylFound.length} test${sylFound.length===1?'':'s'}. Untick any you don't want, then add them.`:'No quizzes or exams found in the syllabus.';
+    $('#sylOut').innerHTML=sylFound.map((t,i)=>`<label class="sylrow"><input type="checkbox" data-i="${i}" ${have.has(String(t.name).toLowerCase())?'':'checked'}><span style="flex:1"><span class="type ${esc(t.type)}">${esc(t.type)}</span> <b class="ui">${esc(t.name)}</b> <span class="due">${esc(t.date?dueText(t.date).txt:'date not given')}</span>${have.has(String(t.name).toLowerCase())?' <span class="muted small">(already added)</span>':''}<br><span class="small">${esc(t.info||'')}</span></span></label>`).join('')+(sylFound.length?'<button class="pri" id="sylAdd" style="margin-top:12px">Add selected tests</button>':'');
+    if($('#sylAdd'))$('#sylAdd').onclick=async()=>{
+      const groups=matGroups(curC);
+      for(const b of $$('#sylOut input:checked')){const t=sylFound[+b.dataset.i];
+        const inc=(t.materials||[]).map(n=>groups.find(g=>g.name===n)?.id).filter(Boolean);
+        await createSet({name:t.name,type:t.type,date:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:'',info:t.info,include:inc.length?inc:undefined})}
+      await touchC();$('#sylOut').innerHTML='';st.textContent='Added. Pick a test below to start studying.';renderClassTests();renderSide()};
+  }catch(e){console.error(e);st.textContent=e.message;st.classList.add('err')}
+  $('#sylGo').disabled=false;
+};
+
+// ---------- material ----------
+function renderMats(){
+  const gs=matGroups(curC);const total=gs.reduce((a,g)=>a+g.t.length,0);
+  $('#matTotal').textContent=total?`${gs.length} item${gs.length===1?'':'s'} · ${total<1000?"<1":Math.round(total/1000)}k characters`:'';
+  const order=['syllabus','material','example'];
+  $('#matList').innerHTML=order.map(k=>{const xs=gs.filter(g=>g.kind===k);if(!xs.length)return '';
+    return `<div class="kh">${k==='syllabus'?'Syllabus':k==='example'?'Old exams & practice tests':'Lectures & notes'}</div>`+xs.map(g=>`<div class="mat"><span class="nm">${esc(g.name)}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join('')}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
+}
+$('#matList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const g=b.dataset.del;const name=matGroups(curC).find(x=>x.id===g)?.name;
+  dialog('Remove this file?',`<p>“${esc(name)}” will be removed from the class and from every test that uses it.</p>`,'Remove',async()=>{
+    for(const m of classMats(curC))if((m.group||m.id)===g)await remove('mats',m.id);await touchC();renderMats();renderClassTests()})});
+async function addMaterial(name,text,kind){
+  text=text.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+  if(!text)throw new Error(name+': no text found');
+  const group=uid();
+  for(let i=0,p=0;i<text.length;i+=CHUNK,p++)await save('mats',group+'-'+p,{classId:curC,group,name,kind,part:p,text:text.slice(i,i+CHUNK),added:Date.now()});
+  await touchC();return group;
+}
+let target=null; // where the file picker drops into: 'class' or 'set'
+const fileIn=$('#fileIn');
+function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target=which;fileIn.click()}};
+  el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;handleFiles([...e.dataTransfer.files])}}
+wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
+fileIn.onchange=()=>{handleFiles([...fileIn.files]);fileIn.value=''};
+$('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
+  try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
+function mstat(t,bad){const s=target==='set'?$('#matStatus2'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
+const libs={};
+function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load a reader library'));document.head.appendChild(s)}))}
+async function pdfLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');return window.pdfjsLib}
+async function zipLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');return window.JSZip}
+async function handleFiles(files,forceKind){
+  const kind=forceKind||(target==='set'?$('#kind2').value:$('#kind').value);
+  for(const f of files){
+    try{
+      mstat('Reading '+f.name+'…');
+      const ext=(f.name.split('.').pop()||'').toLowerCase();
+      let text='';
+      if(ext==='pdf')text=await readPdf(f);
+      else if(ext==='pptx')text=await readPptx(f);
+      else if(ext==='docx')text=await readDocx(f);
+      else if(f.type.startsWith('image/'))text=await transcribe([f],f.name);
+      else if(['html','htm'].includes(ext))text=new DOMParser().parseFromString(await f.text(),'text/html').body.textContent;
+      else if(['ppt','doc','key','pages'].includes(ext))throw new Error(f.name+': save it as .pptx, .docx or PDF first');
+      else text=await f.text();
+      const g=await addMaterial(f.name,text,kind);
+      if(target==='set'&&cur){const s=S.sets[cur];s.include=[...new Set([...(s.include||[]),g])];await save('sets',cur,s);renderInc()}
+      renderMats();renderClassTests();
+      mstat('Added '+f.name+'.');
+    }catch(e){console.error(e);mstat(e.message||String(e),true);return}
+  }
+}
+window.aceHandleFiles=handleFiles;
+async function readPdf(f){
+  const lib=await pdfLib();
+  const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;
+  const out=[],scans=[];
+  for(let i=1;i<=pdf.numPages;i++){
+    mstat(`Reading ${f.name}: page ${i} of ${pdf.numPages}`);
+    const pg=await pdf.getPage(i);const tc=await pg.getTextContent();
+    let t='',lastY=null;for(const it of tc.items){const y=it.transform?.[5];if(lastY!==null&&Math.abs(y-lastY)>2)t+='\n';else if(t&&!t.endsWith(' '))t+=' ';t+=it.str;lastY=y}
+    if(t.replace(/\s/g,'').length<25)scans.push(i);
+    out.push({i,t});
+  }
+  if(scans.length){
+    await getSample();
+    if(imagesOk){
+      const pick=scans.slice(0,60);
+      for(let k=0;k<pick.length;k+=6){
+        const batch=pick.slice(k,k+6);mstat(`Reading image-only pages of ${f.name} with Claude (${k+1}–${k+batch.length} of ${pick.length})…`);
+        const blobs=[];for(const n of batch)blobs.push(await renderPage(pdf,n));
+        const txt=await transcribe(blobs,f.name,batch);
+        const parts=txt.split(/^=== PAGE (\d+) ===\s*$/m);
+        if(parts.length>1){for(let j=1;j<parts.length;j+=2){const o=out.find(x=>x.i===+parts[j]);if(o)o.t=parts[j+1].trim()}}
+        else{const o=out.find(x=>x.i===batch[0]);o.t=txt}
+      }
+    }
+  }
+  return out.map(o=>`[Page ${o.i}]\n${o.t}`).join('\n\n');
+}
+async function renderPage(pdf,n){
+  const pg=await pdf.getPage(n);const v0=pg.getViewport({scale:1});const sc=Math.min(2,1400/Math.max(v0.width,v0.height));const v=pg.getViewport({scale:sc});
+  const c=document.createElement('canvas');c.width=v.width;c.height=v.height;await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+  return await new Promise(r=>c.toBlob(r,'image/jpeg',.82));
+}
+async function transcribe(blobs,name,pages){
+  await getSample();
+  if(!imagesOk)throw new Error(name+': reading images is not available here. Upload a text-based PDF or paste the text.');
+  const r=await ask(`These images are ${pages?'pages '+pages.join(', ')+' of':''} "${name}", course material a student will be tested on. Transcribe ALL text exactly, then briefly describe any diagram, chart, graph, table or figure in a way that keeps the information a test could ask about. ${pages?`Start each page with a line "=== PAGE n ===" using these page numbers in order: ${pages.join(', ')}.`:''} Output plain text only.`,{images:blobs,modelTier:'quick'});
+  return r.text;
+}
+async function readPptx(f){
+  const Z=await zipLib();const z=await Z.loadAsync(await f.arrayBuffer());
+  const num=p=>+p.match(/(\d+)\.xml$/)[1];
+  const slides=Object.keys(z.files).filter(p=>/^ppt\/slides\/slide\d+\.xml$/.test(p)).sort((a,b)=>num(a)-num(b));
+  const xt=x=>{const d=new DOMParser().parseFromString(x,'application/xml');return [...d.getElementsByTagName('a:p')].map(p=>[...p.getElementsByTagName('a:t')].map(t=>t.textContent).join('')).filter(Boolean).join('\n')};
+  const out=[];
+  for(const s of slides){const n=num(s);let t=xt(await z.file(s).async('string'));
+    const nf=z.file(`ppt/notesSlides/notesSlide${n}.xml`);if(nf){const nt=xt(await nf.async('string')).replace(/^\d+$/m,'').trim();if(nt)t+='\nSpeaker notes: '+nt}
+    out.push(`[Slide ${n}]\n${t}`)}
+  return out.join('\n\n');
+}
+async function readDocx(f){
+  const Z=await zipLib();const z=await Z.loadAsync(await f.arrayBuffer());
+  const d=new DOMParser().parseFromString(await z.file('word/document.xml').async('string'),'application/xml');
+  return [...d.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).join('\n');
+}
+
+// ---------- a test (set) ----------
+function openSet(id,tab){
+  const s=S.sets[id];if(!s)return;curC=s.classId;cur=id;renderSide();show('setView');
+  const c=S.classes[curC];$('#crumb').textContent='← '+c.name;
+  $('#svName').textContent=s.name;$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
+  const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
+  $('#svInfoShow').textContent=s.info||'No details about this test yet. Add what it covers and its format under Edit test, so practice tests match it.';
+  tabs('#sTabs',tab||(s.guide?'guide':'mat'));
+  renderInc();renderGuide();renderTests();$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
+}
+$('#crumb').onclick=()=>openClass(curC,'ctests');
+async function touch(){const s=S.sets[cur];s.updated=Date.now();await save('sets',cur,s)}
+$('#editSet').onclick=()=>{const s=S.sets[cur];
+  dialog('Edit test',`<label for="eN">Name</label><input id="eN" value="${esc(s.name)}"><div style="height:10px"></div><div class="grid2"><div><label for="eTy">Type</label><select id="eTy">${['Quiz','Midterm','Final','Exam','Other'].map(t=>`<option ${t===s.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label for="eD">Date</label><input id="eD" type="date" value="${esc(s.date||'')}"></div></div><div style="height:10px"></div><label for="eI">What's on it and what's it like?</label><textarea id="eI" rows="5">${esc(s.info||'')}</textarea>`,'Save',async()=>{
+    s.name=$('#eN').value.trim()||s.name;s.type=$('#eTy').value;s.date=$('#eD').value;s.info=$('#eI').value.trim();await touch();openSet(cur)})};
+$('#delSet').onclick=()=>dialog('Delete this test?',`<p>“${esc(S.sets[cur].name)}”, its study guide and practice tests will be removed. The class material stays.</p>`,'Delete',async()=>{
+  const id=cur;for(const t of setTests(id))await remove('tests',t.id);await remove('sets',id);openClass(curC,'ctests')});
+function renderInc(){
+  const s=S.sets[cur];const gs=matGroups(curC);const inc=new Set(s.include||[]);
+  const on=gs.filter(g=>g.kind==='syllabus'||inc.has(g.id));const chars=on.reduce((a,g)=>a+g.t.length,0);
+  $('#incTotal').textContent=`${on.length} of ${gs.length} · ${chars<1000?"<1":Math.round(chars/1000)}k characters${chars>MAX_CHARS?' (over the limit: some will be cut)':''}`;
+  $('#incList').innerHTML=['syllabus','material','example'].map(k=>{const xs=gs.filter(g=>g.kind===k);if(!xs.length)return '';
+    return `<div class="kh">${k==='syllabus'?'Syllabus':k==='example'?'Old exams & practice tests':'Lectures & notes'}</div>`+xs.map(g=>`<label class="inc"><input type="checkbox" data-g="${esc(g.id)}" ${k==='syllabus'?'checked disabled':inc.has(g.id)?'checked':''}><span class="nm">${esc(g.name)}</span><span class="muted small">${Math.max(1,Math.round(g.t.length/1000))}k</span></label>`).join('')}).join('')||'<p class="muted">This class has no material yet. Add files here or under the class.</p>';
+}
+$('#incList').addEventListener('change',async e=>{const b=e.target.closest('input[data-g]');if(!b)return;const s=S.sets[cur];const set=new Set(s.include||[]);b.checked?set.add(b.dataset.g):set.delete(b.dataset.g);s.include=[...set];await touch();renderInc()});
+$('#incAll').onclick=async()=>{S.sets[cur].include=matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id);await touch();renderInc()};
+$('#incNone').onclick=async()=>{S.sets[cur].include=[];await touch();renderInc()};
+$('#incSuggest').onclick=async()=>{
+  const s=S.sets[cur];const gs=matGroups(curC).filter(g=>g.kind!=='syllabus');const syl=matGroups(curC).filter(g=>g.kind==='syllabus');const st=$('#incStat');st.classList.remove('err');
+  if(!gs.length){st.textContent='No class material to pick from yet.';return}
+  st.textContent='Working out what this test covers…';$('#incSuggest').disabled=true;
+  try{
+    const r=await ask(`A student is studying for "${s.name}" (${s.type||'test'}${s.date?', on '+s.date:''}) in ${S.classes[curC].name}.
+Test details: ${s.info||'none given'}
+Other tests in the class: ${classSets(curC).filter(x=>x.id!==cur).map(x=>`${x.name} (${x.date||'no date'}): ${x.info||''}`).join(' | ')||'none'}
+${syl.length?`<syllabus>\n${syl.map(g=>g.t).join('\n').slice(0,120000)}\n</syllabus>`:''}
+Files (with the start of each):
+${gs.map((g,i)=>`${i}. ${g.name} [${KIND[g.kind]}]: ${g.t.slice(0,600).replace(/\s+/g,' ')}`).join('\n')}
+
+Which files does this test cover? For a cumulative final include everything relevant. Include old exams that match this test. Return ONLY JSON: {"pick":[file numbers],"why":"one sentence"}`,{modelTier:'default'});
+    const o=parseJSON(r.text);s.include=(o.pick||[]).map(i=>gs[+i]?.id).filter(Boolean);await touch();renderInc();st.textContent=o.why||'Done.';
+  }catch(e){st.textContent=e.message;st.classList.add('err')}
+  $('#incSuggest').disabled=false;
+};
+function corpus(limit=MAX_CHARS){
+  const s=S.sets[cur];const inc=new Set(s.include||[]);
+  let mat='',ex='',syl='';
+  for(const g of matGroups(curC)){const block=`<document name="${g.name.replace(/"/g,"'")}">\n${g.t}\n</document>\n`;
+    if(g.kind==='syllabus')syl+=block;else if(!inc.has(g.id))continue;else if(g.kind==='example')ex+=block;else mat+=block}
+  syl=syl.slice(0,40000);
+  if(ex.length>limit*.3)ex=ex.slice(0,limit*.3);
+  mat=mat.slice(0,limit-ex.length-syl.length);
+  return {mat,ex,syl};
+}
+function testInfo(){const s=S.sets[cur];const c=S.classes[curC];
+  return `Class: ${c.name}${c.term?' ('+c.term+')':''}.${c.info?' About the class and professor: '+c.info:''}
+The test: ${s.name} (${s.type||'test'}${s.date?', on '+s.date:''}). ${s.info?'What the student knows about it: '+s.info:'The student did not describe this test.'}`}
+function ctxBlocks({mat,ex,syl}){return `<material>\n${mat}\n</material>\n${syl?`<syllabus>\n${syl}\n</syllabus>\n`:''}${ex?`<example_of_real_test>\n${ex}\n</example_of_real_test>\n`:''}`}
+
+// ---------- study guide ----------
+$('#genGuide').onclick=()=>buildGuide('#guideStatus');
+$('#regenGuide').onclick=()=>dialog('Rebuild the study guide?','<p>This replaces the current guide (and what you marked as known) with a fresh one from the material on this test.</p>','Rebuild',()=>buildGuide('#guideStatus2'));
+async function buildGuide(st){
+  const s=S.sets[cur];const c=corpus();
+  const stat=$(st);stat.classList.remove('err');
+  if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
+  $$('#genGuide,#regenGuide').forEach(b=>b.disabled=true);
+  stat.textContent='Reading your material…';
+  try{
+    const r=await ask(`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+${testInfo()}
+
+${ctxBlocks(c)}
+Write a study guide that covers EVERY concept that could be tested in this material. Group concepts into 4 to 10 topic groups in a logical study order. For each concept give a clear explanation in plain language, the key facts to memorize, a short example or worked problem where it helps, and the most common mistake or trap. Mark how likely it is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
+
+Return ONLY valid JSON, no other text, in this shape:
+{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"2-5 sentence explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
+    {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;stat.textContent=n?`Writing… ${n} concept${n===1?'':'s'} so far`:'Thinking it through…'}});
+    const g=parseJSON(r.text);
+    if(!g.groups?.length)throw new Error('The guide came back empty. Try again.');
+    g.groups.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
+    s.guide=g;s.gState={closed:[],known:[]};await touch();
+    stat.textContent='';renderGuide();renderSide();
+  }catch(e){console.error(e);stat.textContent=e.message;stat.classList.add('err')}
+  $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
+}
+let hideKnown=false;
+function renderGuide(){
+  const s=S.sets[cur];const g=s.guide;
+  $('#guideEmpty').classList.toggle('hidden',!!g);$('#guideBody').classList.toggle('hidden',!g);
+  if(!g)return;
+  const st=s.gState||(s.gState={closed:[],known:[]});
+  $('#gOverview').textContent=g.overview||'';
+  const q=$('#gSearch').value.trim().toLowerCase();
+  $('#groups').innerHTML=g.groups.map(gr=>{
+    const cs=(gr.concepts||[]).filter(c=>!q||(c.name+' '+c.explain+' '+(c.points||[]).join(' ')).toLowerCase().includes(q));
+    if(q&&!cs.length)return '';
+    const known=(gr.concepts||[]).filter(c=>st.known.includes(c.id)).length;
+    return `<details class="grp" data-g="${esc(gr.id)}" ${st.closed.includes(gr.id)&&!q?'':'open'}>
+<summary><h3>${esc(gr.name)}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${known}/${(gr.concepts||[]).length} known</span></summary>
+<div class="concepts">${cs.map(c=>{const k=st.known.includes(c.id);if(k&&hideKnown)return '';
+return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
+<button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button></div>
+<div class="body"><p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
+<button class="sm ghost" data-askc>Ask about this concept</button><div class="chatSlot"></div></div></div>`}).join('')}</div></details>`}).join('');
+}
+$('#groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.grp')||$('#gSearch').value)return;const st=S.sets[cur].gState;const id=d.dataset.g;
+  if(d.open===!st.closed.includes(id))return;
+  st.closed=st.closed.filter(x=>x!==id);if(!d.open)st.closed.push(id);touch()},true);
+$('#groups').addEventListener('click',e=>{
+  const c=e.target.closest('.cpt');if(!c)return;const st=S.sets[cur].gState;const id=c.dataset.c;
+  if(e.target.closest('[data-known]')){if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderGuide()}
+  if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;const con=findConcept(id);
+    mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
+});
+function findConcept(id){for(const g of S.sets[cur].guide.groups)for(const c of g.concepts||[])if(c.id===id)return c}
+$('#gOpen').onclick=()=>{S.sets[cur].gState.closed=[];touch();renderGuide()};
+$('#gClose').onclick=()=>{S.sets[cur].gState.closed=S.sets[cur].guide.groups.map(g=>g.id);touch();renderGuide()};
+$('#gHide').onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute('aria-pressed',hideKnown);e.target.textContent=hideKnown?'Show concepts I know':'Hide concepts I know';renderGuide()};
+$('#gSearch').oninput=renderGuide;
+
+// ---------- chat ----------
+function mountChat(slot,context,chips,title,focus=true){
+  const el=document.createElement('div');el.className='chat';
+  el.innerHTML=`<h4>${esc(title)}</h4><div class="chips">${chips.map(c=>`<button type="button">${esc(c)}</button>`).join('')}</div><div class="msgs"></div><form><input placeholder="Type a question…" aria-label="Your question"><button class="sm pri">Ask</button></form>`;
+  slot.appendChild(el);
+  const hist=[];const msgs=el.querySelector('.msgs');const inp=el.querySelector('input');let busy=false;
+  const {mat}=corpus(150000);
+  const sys=`You are a patient, sharp tutor helping a student master material for a test. Use the course material as the source of truth; if you go beyond it, say so. Be concise and concrete (aim for under 180 words unless asked for more), use short bullet lists where they help, and end with a quick check question only when useful.
+${testInfo()}
+<material>\n${mat}\n</material>\n\n${context}\n\n`;
+  async function send(q){
+    if(busy||!q.trim())return;busy=true;inp.value='';
+    const u=document.createElement('div');u.className='msg u';u.textContent=q;msgs.appendChild(u);
+    const a=document.createElement('div');a.className='msg a';a.textContent='Thinking…';msgs.appendChild(a);
+    hist.push({role:'user',content:q});
+    const input=hist.map((m,i)=>i===0?{role:'user',content:sys+'Student question: '+m.content}:m);
+    try{const r=await ask(input,{cache:false,onText:({text})=>{a.innerHTML=fmt(text)}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
+    catch(e){a.textContent=e.message;a.classList.add('err');hist.pop()}
+    busy=false;inp.focus();
+  }
+  el.querySelector('form').addEventListener('submit',e=>{e.preventDefault();send(inp.value)});
+  el.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('button');if(b)send(b.textContent)});
+  if(focus)inp.focus();
+}
+
+// ---------- practice tests ----------
+let level=1;
+$('#lvlSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;$$('#lvlSeg button').forEach(x=>x.classList.toggle('on',x===b))});
+const LV={1:'Realistic',2:'Harder',3:'Hardest'};
+const LVTXT={
+1:'REALISTIC: mirror the real test as closely as possible: same question formats, same difficulty, same style of wording, same balance of topics. If old exams are provided, imitate their style closely (but do not copy their questions).',
+2:'HARDER than the real test: same topics, but questions require applying concepts to new scenarios, multi-step reasoning, and distinguishing between closely related ideas. Distractors must be plausible and close to the right answer.',
+3:'HARDEST: well beyond the real test. Edge cases, subtle distinctions, questions that combine two or more concepts, "which is NOT / EXCEPT" style, and distractors built from the most common misconceptions. Every question must still be answerable strictly from the material.'};
+const FMT={match:'Match the formats of the real test (use the test details, class notes and old exams if given; otherwise mostly multiple choice with a few short answer).',mcq:'Multiple choice only, 4 options each (true/false allowed occasionally as 2 options).',mixed:'A mix: about 60% multiple choice with 4 options, 15% true/false (2 options), 25% short answer.',short:'Short answer only.'};
+$('#genTest').onclick=()=>makeTest({});
+$('#genMissed').onclick=()=>makeTest({missed:true});
+function missedConcepts(){const out={};for(const t of setTests(cur))for(const [i,a] of Object.entries(t.answers||{}))if(!a.correct){const c=t.questions[i]?.concept;if(c)out[c]=(out[c]||0)+1}return Object.keys(out)}
+async function makeTest({missed,from}){
+  const stat=$('#testStatus');stat.classList.remove('err');
+  const c=corpus();if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
+  const lv=from?Math.min(3,from.level+1):level;
+  const n=from?from.questions.length:+$('#tCount').value;
+  const format=from?from.format:$('#tFormat').value;
+  let focus=from?from.focus:$('#tFocus').value.trim();
+  const miss=missed?missedConcepts():[];
+  if(missed&&miss.length)focus='Concepts the student has gotten wrong before (prioritize these, test them from new angles): '+miss.join('; ');
+  const prior=setTests(cur).flatMap(t=>t.questions.map(q=>q.q)).slice(0,120);
+  $$('#genTest,#genMissed').forEach(b=>b.disabled=true);
+  if(from){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden')}
+  stat.textContent='Writing your test…';
+  const guideConcepts=S.sets[cur].guide?S.sets[cur].guide.groups.flatMap(g=>(g.concepts||[]).map(c=>c.name)):[];
+  try{
+    const r=await ask(`You are writing a practice test for a student, using ONLY the course material below as the source of truth (the syllabus is for context about scope).
+${testInfo()}
+
+${ctxBlocks(c)}
+Difficulty: ${LVTXT[lv]}
+Format: ${FMT[format]}
+Number of questions: exactly ${n}.
+${focus?'Focus: '+focus:'Cover the material broadly, weighted toward what is emphasized most.'}
+${guideConcepts.length?'Use these concept names in the "concept" field where they fit: '+guideConcepts.join('; '):''}
+${prior.length?'Do not repeat these earlier questions:\n- '+prior.join('\n- '):''}
+
+For every multiple choice option, explain specifically why it is right or why it is wrong (name the misconception a student who picks it probably has). Exactly one option is correct. Do not use "all of the above" or "none of the above".
+
+Return ONLY valid JSON, no other text:
+{"title":"short title","questions":[
+{"type":"mcq","concept":"concept tested","q":"question","options":[{"t":"option text","ok":true,"why":"why this is right / wrong"}],"explain":"the key idea, 1-3 sentences"},
+{"type":"short","concept":"...","q":"question","answer":"model answer","rubric":"the points a full-credit answer must include","explain":"the key idea"}
+]}`,
+    {modelTier:'complex',onText:({text})=>{const k=(text.match(/"q"\s*:/g)||[]).length;stat.textContent=k?`Writing… question ${Math.min(k,n)} of ${n}`:'Planning the questions…'}});
+    const t=parseJSON(r.text);
+    if(!t.questions?.length)throw new Error('The test came back empty. Try again.');
+    for(const q of t.questions)if(q.options){q.type='mcq';if(q.options.length>2)q.options.sort(()=>Math.random()-.5)}
+    const id=uid();
+    await save('tests',id,{setId:cur,classId:curC,level:lv,format,focus:focus||'',title:t.title||'Practice test',questions:t.questions,answers:{},created:Date.now(),done:false,missed:!!missed});
+    await touch();
+    stat.textContent='';renderTests();runTest(id,0);
+  }catch(e){console.error(e);stat.textContent=e.message;stat.classList.add('err')}
+  $$('#genTest,#genMissed').forEach(b=>b.disabled=false);
+}
+function scoreOf(t){const a=Object.values(t.answers||{});return {got:a.reduce((s,x)=>s+(x.correct?1:x.partial?.5:0),0),answered:a.length,total:t.questions.length}}
+const fmtN=x=>Number.isInteger(x)?x:x.toFixed(1);
+function renderTests(){
+  const ts=setTests(cur);
+  $('#genMissed').classList.toggle('hidden',!missedConcepts().length);
+  $('#testList').innerHTML=ts.map(t=>{const s=scoreOf(t);
+    return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(t.title)}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
+<button class="sm" data-run="${esc(t.id)}">${t.done?'Review':'Continue'}</button>${t.done?`<button class="sm" data-retake="${esc(t.id)}">Retake</button>`:''}<button class="sm ghost" data-deltest="${esc(t.id)}" aria-label="Delete practice test">✕</button></div>`}).join('')||'<p class="muted">None yet.</p>';
+}
+$('#testList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.run){const t=S.tests[b.dataset.run];runTest(b.dataset.run,t.done?-1:Object.keys(t.answers).length)}
+  if(b.dataset.retake){const t=S.tests[b.dataset.retake];t.answers={};t.done=false;await save('tests',b.dataset.retake,t);runTest(b.dataset.retake,0)}
+  if(b.dataset.deltest){await remove('tests',b.dataset.deltest);renderTests()}});
+
+let run=null;
+function backToTests(){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
+function runTest(id,i){
+  run={id,i};const t=S.tests[id];
+  $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
+  if(i<0||i>=t.questions.length)return results();
+  const q=t.questions[i];const a=t.answers[i];
+  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
+<div class="prog"><i style="width:${100*i/t.questions.length}%"></i></div>
+<p class="muted small ui">Question ${i+1} of ${t.questions.length}${q.concept?' · '+esc(q.concept):''}</p>
+<div class="qstem">${esc(q.q)}</div>
+<div id="qArea"></div><div id="after"></div>`;
+  $('#quit').onclick=backToTests;
+  const area=$('#qArea');
+  if(q.type==='mcq'){
+    area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;
+    area.querySelector('.opts').addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||t.answers[i])return;
+      const k=+b.dataset.k;t.answers[i]={pick:k,correct:!!q.options[k].ok};await save('tests',id,t);revealMcq(t,i)});
+    if(a)revealMcq(t,i);
+  }else{
+    area.innerHTML=`<label for="sa">Your answer</label><textarea id="sa" rows="5"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="saGo">Check my answer</button><button class="ghost" id="saSkip">I don't know, show me</button></div><div class="status" id="saStat"></div>`;
+    $('#saGo').onclick=()=>gradeShort(t,i,$('#sa').value);
+    $('#saSkip').onclick=()=>gradeShort(t,i,'');
+    if(a){$('#sa').value=a.text||'';revealShort(t,i)}
+  }
+}
+function revealMcq(t,i){
+  const q=t.questions[i],a=t.answers[i];
+  $$('#qArea .opt').forEach((b,k)=>{b.disabled=true;const o=q.options[k];
+    b.classList.add(o.ok?'right':(k===a.pick?'wrong':'x'));if(k===a.pick)b.classList.add('picked');
+    const w=document.createElement('span');w.className='why';w.innerHTML=`<b>${o.ok?'Right.':'Wrong.'}</b> `;w.append(document.createTextNode(o.why||''));b.children[1].appendChild(w)});
+  after(t,i,a.correct?'ok':'bad',a.correct?'Correct':'Not quite');
+}
+async function gradeShort(t,i,text){
+  const q=t.questions[i];const st=$('#saStat');$('#saGo').disabled=true;$('#saSkip').disabled=true;
+  if(!text.trim()){t.answers[i]={text:'',correct:false,feedback:'Skipped.'};await save('tests',run.id,t);return revealShort(t,i)}
+  st.textContent='Grading…';
+  try{
+    const r=await ask(`Grade a student's short answer on a practice test. Be fair but strict, like the real grader would be.
+Question: ${q.q}
+Model answer: ${q.answer}
+Rubric: ${q.rubric||''}
+Student answer: ${text}
+Return ONLY JSON: {"verdict":"correct|partial|incorrect","feedback":"2-4 sentences: what they got right, what is missing or wrong, and how to fix it"}`,{modelTier:'quick',cache:false});
+    const g=parseJSON(r.text);
+    t.answers[i]={text,correct:g.verdict==='correct',partial:g.verdict==='partial',feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);
+  }catch(e){st.textContent=e.message;st.classList.add('err');$('#saGo').disabled=false;$('#saSkip').disabled=false}
+}
+function revealShort(t,i){
+  const q=t.questions[i],a=t.answers[i];const area=$('#qArea');
+  area.querySelector('textarea').readOnly=true;area.querySelector('.row')?.remove();$('#saStat')?.remove();
+  const d=document.createElement('div');
+  d.innerHTML=`<div class="box" style="margin-top:12px"><b>Feedback.</b> <span class="fb"></span></div><div class="box"><b>Model answer.</b> <span class="ma"></span></div>`;
+  d.querySelector('.fb').textContent=a.feedback||'';d.querySelector('.ma').textContent=q.answer||'';area.appendChild(d);
+  after(t,i,a.correct?'ok':a.partial?'part':'bad',a.correct?'Correct':a.partial?'Partly right':(a.text?'Not quite':'Here is the answer'));
+}
+function after(t,i,cls,label){
+  const q=t.questions[i];const A=$('#after');
+  const yourAns=q.type==='mcq'?`The student picked: ${q.options[t.answers[i].pick].t} (${t.answers[i].correct?'correct':'wrong'})`:`The student wrote: ${t.answers[i].text||'(skipped)'}\nGrader feedback: ${t.answers[i].feedback||''}`;
+  const ctx=`The student just answered this practice test question.\nQuestion: ${q.q}\n${q.type==='mcq'?'Options:\n'+q.options.map((o,k)=>`${'ABCDEFGH'[k]}. ${o.t} ${o.ok?'(CORRECT)':''} — ${o.why}`).join('\n'):'Model answer: '+q.answer}\nExplanation: ${q.explain||''}\n${yourAns}`;
+  A.innerHTML=`<div class="verdict ${cls}">${label}</div><p class="ex"></p>
+<div class="row" style="margin-top:10px">${i>0?'<button id="prevQ">Previous</button>':''}<button class="pri" id="nextQ">${i+1<t.questions.length?'Next question':'See my score'}</button></div><div id="qChat"></div>`;
+  A.querySelector('.ex').textContent=q.explain||'';
+  mountChat($('#qChat'),ctx,['Why is that the answer?','Why is my answer wrong?','Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
+  $('#nextQ').onclick=async()=>{if(i+1>=t.questions.length){t.done=true;await save('tests',run.id,t)}runTest(run.id,i+1)};
+  if($('#prevQ'))$('#prevQ').onclick=()=>runTest(run.id,i-1);
+}
+function results(){
+  const t=S.tests[run.id];const s=scoreOf(t);const pct=Math.round(100*s.got/s.total);
+  const by={};t.questions.forEach((q,i)=>{const c=q.concept||'General';const a=t.answers[i];(by[c]=by[c]||{g:0,n:0}).n++;if(a)by[c].g+=a.correct?1:a.partial?.5:0});
+  const rows=Object.entries(by).sort((a,b)=>a[1].g/a[1].n-b[1].g/b[1].n);
+  const R=$('#testRun');
+  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
+<div class="hero" style="margin-top:16px"><div><div class="score">${pct}%</div><p class="ui">${fmtN(s.got)} of ${s.total} correct</p>
+<p>${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p>
+<div class="row" style="margin-top:12px">${t.level<3?`<button class="pri" id="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}<button id="missedT">Test me on what I missed</button><button id="review">Review answers</button></div></div>
+<div class="card"><h3 style="margin-bottom:8px">By concept</h3><div class="bars">${rows.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`).join('')}</div></div></div>`;
+  $('#quit').onclick=backToTests;
+  $('#review').onclick=()=>runTest(run.id,0);
+  if($('#harder'))$('#harder').onclick=()=>makeTest({from:t});
+  $('#missedT').onclick=()=>{backToTests();makeTest({missed:true})};
+  renderTests();
+}
+
+// ---------- canvas ----------
+const BM=`(async()=>{const m=location.pathname.match(/\\/courses\\/(\\d+)/);if(!m){alert('Open a Canvas course first (any page inside the course), then click this bookmark again.');return}const cid=m[1];
+const get=async u=>{const r=await fetch(u,{credentials:'same-origin',headers:{Accept:'application/json'}});if(!r.ok)throw new Error(r.status);return JSON.parse((await r.text()).replace(/^while\\(1\\);/,''))};
+const all=async u=>{let o=[];for(let p=1;p<30;p++){const a=await get(u+(u.includes('?')?'&':'?')+'per_page=100&page='+p);o=o.concat(a);if(a.length<100)break}return o};
+const B=document.createElement('div');B.style.cssText='position:fixed;inset:16px;z-index:2147483647;background:#fff;color:#16181d;border:2px solid #16181d;border-radius:14px;padding:18px;overflow:auto;font:15px/1.4 system-ui,sans-serif;box-shadow:0 12px 48px rgba(0,0,0,.35)';B.textContent='Finding course files…';document.body.appendChild(B);
+let mods=[],files=[],course={};try{course=await get('/api/v1/courses/'+cid)}catch(e){}try{mods=await all('/api/v1/courses/'+cid+'/modules?include[]=items')}catch(e){}try{files=await all('/api/v1/courses/'+cid+'/files')}catch(e){}
+const it=[],seen=new Set();for(const md of mods)for(const x of md.items||[]){if(x.type==='File'){seen.add(x.content_id);it.push({g:md.name,k:'file',id:x.content_id,n:x.title})}else if(x.type==='Page')it.push({g:md.name,k:'page',u:x.page_url,n:x.title})}
+for(const f of files)if(!seen.has(f.id))it.push({g:'Other course files',k:'file',id:f.id,n:f.display_name});
+const close='<button id="sgX" style="float:right;font:600 15px system-ui;padding:8px 14px;border:1.5px solid #16181d;border-radius:8px;background:#fff;cursor:pointer">Close</button>';
+if(!it.length){B.innerHTML=close+'<h2 style="margin:0 0 8px">Nothing found</h2><p>No files or pages in this course are visible to you through Canvas.</p>';B.querySelector('#sgX').onclick=()=>B.remove();return}
+const gs=[...new Set(it.map(x=>x.g))];const e=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+B.innerHTML=close+'<h2 style="margin:0 0 4px">'+e(course.name||'Course')+'</h2><p style="margin:0 0 12px;color:#555">Tick what the test covers, then download. Drop the files into Ace.TS.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:-18px;background:#fff;padding:8px 0"><button id="sgA">Select all</button><button id="sgN">Select none</button><button id="sgD" style="background:#1d47c9;color:#fff;border-color:#1d47c9">Download selected</button><span id="sgS" style="align-self:center;color:#1d47c9"></span></div>'+gs.map((g,gi)=>'<fieldset style="border:1px solid #ccc;border-radius:10px;margin:0 0 10px;padding:8px 12px"><legend><label><input type="checkbox" data-gi="'+gi+'"> <b>'+e(g)+'</b></label></legend>'+it.map((x,i)=>x.g===g?'<label style="display:block;padding:3px 0"><input type="checkbox" data-i="'+i+'" data-g="'+gi+'"> '+e(x.n)+(x.k==='page'?' <i style="color:#777">(page)</i>':'')+'</label>':'').join('')+'</fieldset>').join('');
+B.querySelectorAll('#sgA,#sgN,#sgD').forEach(b=>b.style.cssText+=';font:600 15px system-ui;padding:8px 14px;border:1.5px solid #16181d;border-radius:8px;cursor:pointer;'+(b.id==='sgD'?'':'background:#fff'));
+const boxes=()=>[...B.querySelectorAll('input[data-i]')];B.querySelector('#sgX').onclick=()=>B.remove();
+B.querySelector('#sgA').onclick=()=>B.querySelectorAll('input').forEach(c=>c.checked=true);B.querySelector('#sgN').onclick=()=>B.querySelectorAll('input').forEach(c=>c.checked=false);
+B.querySelectorAll('input[data-gi]').forEach(c=>c.onchange=()=>boxes().forEach(b=>{if(b.dataset.g===c.dataset.gi)b.checked=c.checked}));
+const S=B.querySelector('#sgS');const dl=(h,n)=>{const a=document.createElement('a');a.href=h;if(n)a.download=n;a.style.display='none';document.body.appendChild(a);a.click();a.remove()};const w=ms=>new Promise(r=>setTimeout(r,ms));
+B.querySelector('#sgD').onclick=async()=>{const sel=boxes().filter(b=>b.checked).map(b=>it[+b.dataset.i]);if(!sel.length){S.textContent='Tick something first.';return}let pages='',k=0;
+for(const x of sel){k++;S.textContent='Downloading '+k+' of '+sel.length+'…';try{if(x.k==='file'){const f=await get('/api/v1/courses/'+cid+'/files/'+x.id);dl(f.url,f.display_name);await w(900)}else{const p=await get('/api/v1/courses/'+cid+'/pages/'+x.u);const t=new DOMParser().parseFromString(p.body||'','text/html').body.innerText||new DOMParser().parseFromString(p.body||'','text/html').body.textContent;pages+='\\n\\n=== '+p.title+' ('+x.g+') ===\\n'+t}}catch(err){S.textContent='Could not get '+x.n+' ('+err.message+')';await w(1200)}}
+if(pages){const u=URL.createObjectURL(new Blob([pages.trim()],{type:'text/plain'}));dl(u,(course.course_code||'Canvas')+' pages.txt');setTimeout(()=>URL.revokeObjectURL(u),5000)}
+S.textContent='Done. If your browser asked, allow multiple downloads.'}})();`;
+
+function mountCanvas(){
+  const slot=$('#canvasSlot');
+  if(window.aceCanvasPanel){window.aceCanvasPanel(slot,{getClass:()=>curC,addText:async(name,text)=>{target='class';await addMaterial(name,text,'material');renderMats();renderClassTests()},addFiles:async(files)=>{target='class';await handleFiles(files,'material')}});return}
+  slot.appendChild($('#canvasBM').content.cloneNode(true));
+  const bmHref='javascript:'+encodeURIComponent(BM.replace(/\n/g,''));
+  $('#bmLink').setAttribute('href',bmHref);
+  $('#bmLink').addEventListener('click',e=>{e.preventDefault();target='class';mstat('Drag that button to your bookmarks bar, then click it while you are on your Canvas course.')});
+  $('#bmCopy').onclick=async()=>{try{await navigator.clipboard.writeText(bmHref);$('#bmCopy').textContent='Copied'}catch(e){$('#bmCopy').textContent='Copy blocked here'}};
+}
+mountCanvas();
+
+render();
+boot();
+}
+</script>
+</body>
+</html>

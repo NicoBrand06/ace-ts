@@ -1,0 +1,10 @@
+{
+  "name": "ace-ts",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "dependencies": {
+    "ai": "7.1.5",
+    "@ai-sdk/anthropic": "4.0.120"
+  }
+}
