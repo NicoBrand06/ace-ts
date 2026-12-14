@@ -1,14 +1,73 @@
 // Ace.TS on its own site: stands in for the Claude-hosted features.
-// sample -> /api/ask (Claude via the server), db -> IndexedDB in this browser, user -> one local user.
+// sample -> /api/ask (Claude via the server), db -> IndexedDB in this browser, synced to the user's
+// Ace.TS account (Vercel Blob) so it follows them to every device, assets -> IndexedDB + account files.
 window.ACE_SITE = true;
 (() => {
-  const pw = () => { try { return localStorage.getItem('ace_pw') || ''; } catch { return ''; } };
+  const ls = {
+    get: k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
+    set: (k, v) => { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch {} },
+  };
+  let session = (() => { try { return JSON.parse(ls.get('ace_session') || 'null'); } catch { return null; } })();
+  let localOnly = false; // true only while the server has no cloud store set up yet
+  const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const onReady = fn => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', fn) : fn();
 
-  // ---------- password gate ----------
+  // ---------- sign in / create account ----------
   let gate = null;
-  function askPassword(msg) {
+  function signIn(msg) {
     if (gate) return gate;
-    gate = new Promise(resolve => {
+    gate = new Promise(resolve => onReady(async () => {
+      // No cloud store yet? Keep working in this browser like before.
+      if (!session) {
+        try { const probe = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); if (probe.status === 503) { localOnly = true; gate = null; return resolve(); } } catch {}
+      }
+      const o = document.createElement('div');
+      o.className = 'overlay acctGate';
+      let mode = ls.get('ace_known') ? 'in' : 'up';
+      o.innerHTML = `<form class="card" style="max-width:420px;width:100%">
+<h3 style="margin:0 0 4px">Ace<span style="color:#ff6a3d">.TS</span></h3>
+<div class="seg fcseg" style="margin:10px 0 12px"><button type="button" data-m="in">Sign in</button><button type="button" data-m="up">Create account</button></div>
+<p class="small" id="acMsg" style="min-height:1em"></p>
+<label for="acU">Username</label><input id="acU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+<div style="height:8px"></div><label for="acP">Password</label><input id="acP" type="password" required>
+<div id="acCodeBox" class="hidden"><div style="height:8px"></div><label for="acC">Site password <span class="muted small">(only needed once, to make an account)</span></label><input id="acC" type="password" autocomplete="off"></div>
+<div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pri sm" id="acGo">Sign in</button></div>
+<p class="muted small" style="margin:10px 0 0">Your classes, tests and notes save to your account, so they're on every device you sign in on.</p></form>`;
+      document.body.appendChild(o);
+      const $ = s => o.querySelector(s);
+      const say = (t, bad) => { $('#acMsg').textContent = t || ''; $('#acMsg').className = 'small ' + (bad ? 'err' : 'muted'); };
+      const setMode = m => {
+        mode = m;
+        o.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
+        $('#acGo').textContent = m === 'up' ? 'Create account' : 'Sign in';
+        $('#acP').autocomplete = m === 'up' ? 'new-password' : 'current-password';
+        $('#acCodeBox').classList.toggle('hidden', !(m === 'up' && !ls.get('ace_pw')));
+      };
+      o.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { setMode(b.dataset.m); say(''); });
+      setMode(mode); say(msg || (mode === 'up' ? 'Pick any username and password. It can be simple.' : ''));
+      $('#acU').focus();
+      o.querySelector('form').addEventListener('submit', async e => {
+        e.preventDefault(); $('#acGo').disabled = true; say('One sec…');
+        try {
+          const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: mode === 'up' ? 'signup' : 'login', username: $('#acU').value, password: $('#acP').value, code: $('#acC').value || ls.get('ace_pw') }) });
+          const j = await r.json().catch(() => ({}));
+          if (r.status === 503) { localOnly = true; o.remove(); gate = null; return resolve(); }
+          if (!r.ok) { if (j.needCode) $('#acCodeBox').classList.remove('hidden'); say(j.error || 'Something went wrong (' + r.status + ').', true); return; }
+          session = { user: j.user, token: j.token }; ls.set('ace_session', JSON.stringify(session)); ls.set('ace_known', '1');
+          if ($('#acC').value) ls.set('ace_pw', $('#acC').value);
+          o.remove(); gate = null; resolve();
+        } catch (err) { say('Couldn\'t reach the server. Check your internet and try again.', true); }
+        finally { $('#acGo').disabled = false; }
+      });
+    }));
+    return gate;
+  }
+
+  // Old site-password prompt, used only while cloud saving isn't set up.
+  let pwGate = null;
+  function askPassword(msg) {
+    if (pwGate) return pwGate;
+    pwGate = new Promise(resolve => {
       const o = document.createElement('div');
       o.className = 'overlay';
       o.innerHTML = `<form class="card" style="max-width:420px;width:100%"><h3>Ace.TS password</h3>
@@ -20,19 +79,29 @@ window.ACE_SITE = true;
       o.querySelector('form').addEventListener('submit', async e => {
         e.preventDefault();
         const r = await fetch('/api/check', { method: 'POST', headers: { 'x-ace-key': inp.value } });
-        if (r.ok) { try { localStorage.setItem('ace_pw', inp.value); } catch {} o.remove(); gate = null; resolve(); }
+        if (r.ok) { ls.set('ace_pw', inp.value); o.remove(); pwGate = null; resolve(); }
         else o.querySelector('#pwMsg').textContent = r.status === 401 ? 'That password is wrong.' : 'The server is not set up yet (' + (await r.text()) + ').';
       });
     });
-    return gate;
+    return pwGate;
   }
-  async function api(path, body) {
+
+  // raw: send bytes instead of JSON ({ type, etag })
+  async function api(path, body, raw) {
     for (let i = 0; i < 5; i++) {
-      const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-ace-key': pw() }, body: JSON.stringify(body) });
-      if (r.status === 401 && !r.headers.get('x-canvas-error')) { await askPassword(pw() ? 'That password is wrong.' : null); continue; }
+      if (!session && !localOnly) await signIn();
+      const h = localOnly ? { 'x-ace-key': ls.get('ace_pw') } : { 'x-ace-session': session.token };
+      let b = body;
+      if (raw) { h['content-type'] = raw.type || 'application/octet-stream'; if (raw.etag != null) h['x-etag'] = raw.etag; }
+      else { h['content-type'] = 'application/json'; b = JSON.stringify(body); }
+      const r = await fetch(path, { method: 'POST', headers: h, body: b });
+      if (r.status === 401 && !r.headers.get('x-canvas-error')) {
+        if (localOnly) { await askPassword(ls.get('ace_pw') ? 'That password is wrong.' : null); continue; }
+        session = null; ls.set('ace_session', ''); await signIn('Please sign in again.'); continue;
+      }
       return r;
     }
-    throw new Error('Not unlocked');
+    throw new Error('Not signed in');
   }
   window.aceApi = api;
 
@@ -52,7 +121,7 @@ window.ACE_SITE = true;
   sample.limits = async () => ({ images: true });
   sample.json = async (input, opts) => { const r = await sample(input, opts); return JSON.parse(r.text.slice(r.text.indexOf('{'), r.text.lastIndexOf('}') + 1)); };
 
-  // ---------- db (IndexedDB) ----------
+  // ---------- local store (IndexedDB) ----------
   let dbp = null;
   const idb = () => dbp || (dbp = new Promise((ok, no) => {
     const r = indexedDB.open('ace-ts', 1);
@@ -61,24 +130,136 @@ window.ACE_SITE = true;
   }));
   const tx = async (mode, fn) => { const d = await idb(); return new Promise((ok, no) => { const t = d.transaction('docs', mode); const st = t.objectStore('docs'); let out; Promise.resolve(fn(st)).then(v => out = v); t.oncomplete = () => ok(out); t.onerror = () => no(t.error); }); };
   const req = r => new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+  const isDoc = k => !String(k).startsWith('blob/') && !String(k).startsWith('meta/');
+  const allEntries = () => tx('readonly', async st => { const [k, v] = await Promise.all([req(st.getAllKeys()), req(st.getAll())]); return k.map((key, i) => [key, v[i]]); });
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+
+  // ---------- sync with the account ----------
+  // mt[key] = when this browser last changed that doc (a delete is a change with no doc). Newer side wins per doc.
+  let mt = {}, etag = ls.get('ace_etag'), dirty = ls.get('ace_dirty') === '1', pushT = null, lastPush = 0, pushing = null, lastPull = 0, offline = false;
+  const PUSH_EVERY = 180000; // at most one upload every 3 minutes while editing (free plan: 2,000 uploads a month)
+  const saveMeta = () => tx('readwrite', st => req(st.put(mt, 'meta/mt')));
+  const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  const gunz = async buf => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  function setDirty(v) { dirty = v; ls.set('ace_dirty', v ? '1' : ''); status(); }
+  function mark(key) { mt[key] = Date.now(); saveMeta(); setDirty(true); schedule(); }
+  function schedule(soon) {
+    if (localOnly || !session) return;
+    if (soon) { clearTimeout(pushT); pushT = null; push(); return; }
+    if (pushT) return;
+    pushT = setTimeout(() => { pushT = null; push(); }, Math.max(20000, PUSH_EVERY - (Date.now() - lastPush)));
+  }
+  async function merge(remote) {
+    const rmt = remote.mt || {}, rdocs = remote.docs || {};
+    const local = new Set((await allEntries()).map(([k]) => k).filter(isDoc));
+    let changed = false;
+    await tx('readwrite', st => {
+      for (const k of new Set([...Object.keys(rdocs), ...Object.keys(rmt)])) {
+        const rt = rmt[k] || 1, lt = mt[k] || 0;
+        if (rt > lt || (!lt && !local.has(k))) {
+          if (k in rdocs) st.put(rdocs[k], k); else if (local.has(k)) st.delete(k); else continue;
+          mt[k] = rt; changed = true;
+        }
+      }
+    });
+    await saveMeta();
+    return changed;
+  }
+  async function pull() {
+    const r = await api('/api/sync?op=load', undefined, {});
+    lastPull = Date.now();
+    if (r.status === 204) return false;
+    if (!r.ok) throw new Error((await r.text()) || 'Sync failed');
+    etag = r.headers.get('x-etag') || ''; ls.set('ace_etag', etag);
+    return merge(JSON.parse(await gunz(await r.arrayBuffer())));
+  }
+  function push() {
+    if (pushing || localOnly || !session) return pushing;
+    pushing = (async () => {
+      try {
+        for (let i = 0; i < 3; i++) {
+          const started = Date.now();
+          const docs = {};
+          for (const [k, v] of await allEntries()) if (isDoc(k)) docs[k] = v;
+          const r = await api('/api/sync?op=save', await gz(JSON.stringify({ v: 1, docs, mt })), { etag });
+          if (r.status === 409) { await pull(); continue; }
+          if (!r.ok) throw new Error(await r.text());
+          etag = (await r.json()).etag || ''; ls.set('ace_etag', etag); lastPush = Date.now(); offline = false;
+          setDirty(Object.values(mt).some(t => t >= started));
+          if (dirty) schedule();
+          return true;
+        }
+      } catch (e) { console.error('sync', e); offline = true; status(); clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; push(); }, 60000); }
+      finally { pushing = null; }
+      return false;
+    })();
+    return pushing;
+  }
+  function status() {
+    const n = document.querySelector('#saveNote'); if (!n) return;
+    n.style.color = '';
+    if (localOnly) { n.textContent = 'Saved in this browser'; n.dataset.tip = 'Everything saves automatically in this browser. Cloud saving turns on once the site\'s storage is set up.'; return; }
+    if (!session) return;
+    n.textContent = offline ? 'Offline · saved here' : dirty ? 'Saved · syncing soon' : 'Synced to your account';
+    n.dataset.tip = `Signed in as ${session.user}. Changes save in this browser instantly and sync to your account every few minutes (and when you leave), so they're on every device you sign in on.` + (offline ? ' The last sync failed; it will retry.' : '');
+    const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent;
+  }
+  window.aceStatus = status;
+  async function clearLocal() { await tx('readwrite', st => req(st.clear())); mt = {}; etag = ''; ls.set('ace_etag', ''); setDirty(false); }
+
+  const ready = (async () => {
+    if (!session) await signIn();
+    if (localOnly) return;
+    mt = (await tx('readonly', st => req(st.get('meta/mt')))) || {};
+    const owner = ls.get('ace_owner');
+    if (owner !== session.user) {
+      if (owner) await clearLocal(); // leftovers from another account
+      else { // first sign-in in this browser: everything already here moves into the account
+        const now = Date.now(); let n = 0;
+        for (const [k] of await allEntries()) if (isDoc(k)) { if (!mt[k]) mt[k] = now; n++; }
+        await saveMeta(); if (n) setDirty(true);
+      }
+      ls.set('ace_owner', session.user);
+    }
+    try { await pull(); } catch (e) { console.error(e); offline = true; }
+    if (dirty) schedule(true);
+  })();
+
   const db = {
     collection: path => ({
-      get: () => tx('readonly', async st => {
+      get: async () => { await ready; return tx('readonly', async st => {
         const range = IDBKeyRange.bound(path + '/', path + '/￿');
         const [keys, vals] = await Promise.all([req(st.getAllKeys(range)), req(st.getAll(range))]);
         return { docs: keys.map((k, i) => ({ id: k.slice(path.length + 1), exists: true, data: () => vals[i] })), metadata: { fromCache: false } };
-      }),
+      }); },
       doc: id => ({
-        set: data => tx('readwrite', st => req(st.put(JSON.parse(JSON.stringify(data)), path + '/' + id))),
-        delete: () => tx('readwrite', st => req(st.delete(path + '/' + id))),
+        set: async data => { await ready; await tx('readwrite', st => req(st.put(JSON.parse(JSON.stringify(data)), path + '/' + id))); mark(path + '/' + id); },
+        delete: async () => { await ready; await tx('readwrite', st => req(st.delete(path + '/' + id))); mark(path + '/' + id); },
       }),
     }),
   };
-  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
 
-  // ---------- backup / restore ----------
+  // leaving the page: upload now
+  document.addEventListener('visibilitychange', async () => {
+    if (localOnly || !session) return;
+    if (document.visibilityState === 'hidden') { if (dirty) schedule(true); return; }
+    if (Date.now() - lastPull > 60000 && !dirty) {
+      try { if (await pull()) showReload(); } catch {}
+    }
+  });
+  window.addEventListener('beforeunload', e => { if (dirty && !localOnly && session) { schedule(true); e.preventDefault(); e.returnValue = ''; } });
+  function showReload() {
+    if (document.querySelector('#aceReload')) return;
+    const d = document.createElement('div'); d.id = 'aceReload';
+    d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:#16181d;color:#fff;padding:10px 14px;border-radius:999px;font:600 14px var(--sans,system-ui);box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center';
+    d.innerHTML = 'Updated from another device <button class="sm pri" style="min-height:0;padding:4px 12px">Reload</button>';
+    d.querySelector('button').onclick = () => location.reload();
+    document.body.appendChild(d);
+  }
+
+  // ---------- backup / restore / account (bottom of Settings) ----------
   async function backup() {
-    const all = await tx('readonly', async st => { const [k, v] = await Promise.all([req(st.getAllKeys()), req(st.getAll())]); return k.map((key, i) => [key, v[i]]).filter(([key]) => !String(key).startsWith('blob/')); });
+    const all = (await allEntries()).filter(([k]) => isDoc(k));
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ace-ts', v: 1, docs: all })], { type: 'application/json' }));
     a.download = 'ace-ts-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
@@ -86,27 +267,58 @@ window.ACE_SITE = true;
   async function restore(file) {
     const o = JSON.parse(await file.text());
     if (o.app !== 'ace-ts') throw new Error('Not an Ace.TS backup');
+    await ready;
     await tx('readwrite', st => Promise.all(o.docs.map(([k, v]) => req(st.put(v, k)))));
+    const now = Date.now(); for (const [k] of o.docs) mt[k] = now; await saveMeta(); setDirty(true);
+    if (!localOnly) await push();
     location.reload();
   }
-  window.addEventListener('DOMContentLoaded', () => {
-    const n = document.querySelector('#hdrR') || document.querySelector('header.top .brand');
-    if (!n) return;
-    const row = document.createElement('div');
-    row.className = 'row'; row.style.gap = '8px'; row.style.margin = '0'; row.style.maxWidth = 'none';
-    row.innerHTML = '<button class="sm" id="bkB" data-tip="Downloads a file with all your classes, tests, notes and progress. Keep it safe, or use it to move to another browser or computer. (Marked-up PDFs aren\'t included.)" style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)">Back up</button><button class="sm" id="bkR" data-tip="Loads a backup file you saved earlier. It adds everything from the file back into this browser, then reloads the page." style="background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)">Restore</button><input type="file" id="bkF" accept=".json" hidden>';
-    n.appendChild(row);
-    row.querySelector('#bkB').onclick = backup;
-    row.querySelector('#bkR').onclick = () => row.querySelector('#bkF').click();
-    row.querySelector('#bkF').onchange = e => e.target.files[0] && restore(e.target.files[0]).catch(err => alert(err.message));
+  async function signOut() {
+    if (dirty) { const ok = await push(); if (!ok && !confirm('Some changes haven\'t synced yet and will be lost on this device. Sign out anyway?')) return; }
+    await clearLocal(); ['ace_session', 'ace_owner', 'ace_etag', 'ace_dirty'].forEach(k => ls.set(k, '')); location.reload();
+  }
+  onReady(async () => {
+    const panel = document.querySelector('#setPanel');
+    if (!panel) return;
+    const box = document.createElement('div');
+    box.className = 'setAcct';
+    box.innerHTML = `<h4 style="margin:18px 0 6px">Your account</h4><p class="muted small" id="acWho" style="margin:0 0 8px"></p>
+<div class="row" style="gap:8px;margin:0"><button class="sm" id="acSyncNow">Sync now</button><button class="sm ghost" id="acOut">Sign out</button></div>
+<h4 style="margin:18px 0 6px">Backup file</h4><p class="muted small" style="margin:0 0 8px">Optional. <b>Back up</b> downloads a file with all your classes, tests, notes and progress. <b>Restore</b> loads one back in. Your account already keeps everything, so you only need this for an extra copy.</p>
+<div class="row" style="gap:8px;margin:0"><button class="sm" id="bkB">Back up</button><button class="sm" id="bkR">Restore</button><input type="file" id="bkF" accept=".json" hidden></div>`;
+    panel.appendChild(box);
+    const q = s => box.querySelector(s);
+    q('#bkB').onclick = backup;
+    q('#bkR').onclick = () => q('#bkF').click();
+    q('#bkF').onchange = e => e.target.files[0] && restore(e.target.files[0]).catch(err => alert(err.message));
+    await ready;
+    if (localOnly) { q('#acWho').textContent = 'Cloud saving isn\'t set up on this site yet, so everything stays in this browser.'; q('#acSyncNow').hidden = true; q('#acOut').hidden = true; }
+    else { q('#acWho').innerHTML = `Signed in as <b>${escH(session.user)}</b> · <span id="acSync"></span>`; status(); }
+    q('#acSyncNow').onclick = async () => { q('#acSyncNow').disabled = true; try { const ch = await pull(); await push(); if (ch) showReload(); } catch {} q('#acSyncNow').disabled = false; status(); };
+    q('#acOut').onclick = signOut;
   });
 
-  // ---------- assets (PDFs for notes, kept in this browser) ----------
+  // ---------- assets (PDFs for notes): this browser + the account ----------
   const assets = {
-    upload: async blob => { const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await tx('readwrite', st => req(st.put(blob, 'blob/' + id))); return { id, url: URL.createObjectURL(blob), sizeBytes: blob.size, contentType: blob.type }; },
-    blob: id => tx('readonly', st => req(st.get('blob/' + id))),
+    upload: async blob => {
+      const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      await tx('readwrite', st => req(st.put(blob, 'blob/' + id)));
+      // Files up to 4 MB also go to the account (bigger ones, like long recordings, stay on this device).
+      if (!localOnly && session && blob.size <= 4e6) api('/api/files?id=' + id, blob, { type: blob.type || 'application/octet-stream' }).catch(e => console.error(e));
+      return { id, url: URL.createObjectURL(blob), sizeBytes: blob.size, contentType: blob.type };
+    },
+    blob: async id => {
+      const have = await tx('readonly', st => req(st.get('blob/' + id)));
+      if (have || localOnly || !session) return have;
+      const r = await api('/api/files?op=get&id=' + encodeURIComponent(id), undefined, {});
+      if (!r.ok) return null;
+      const b = await r.blob();
+      await tx('readwrite', st => req(st.put(b, 'blob/' + id)));
+      return b;
+    },
     delete: id => tx('readwrite', st => req(st.delete('blob/' + id))),
   };
+
   // ---------- dictation (the browser's own speech recognition, where it exists) ----------
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const dictation = SR ? (() => {

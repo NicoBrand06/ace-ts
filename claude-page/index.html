@@ -881,7 +881,7 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}
+  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}if(window.aceStatus){window.aceStatus()}else{note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   if(S.prefs.me){Object.assign(PREFS,S.prefs.me);try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
