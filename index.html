@@ -353,6 +353,12 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 .timer.hidden{display:none}.timer .tm{font-variant-numeric:tabular-nums;min-width:52px}.timer.brk .tm{color:var(--ok)}
 .timer button{min-height:32px;padding:0 10px;font-size:13px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:80}
+header.top{position:relative}
+.hdrR{position:absolute;top:12px;right:clamp(16px,3vw,32px);z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.hdrR #saveNote{margin:0}
+header.top .row>svg{margin-top:34px}
+.hdrR .sm{min-height:32px}
+@media (max-width:700px){.hdrR{position:static;margin-bottom:8px;justify-content:flex-start}}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcTopics{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .fcTopics>button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}
@@ -389,12 +395,11 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
-<header class="top"><div class="row">
+<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button></div><div class="row">
 <div class="brand">
 <h1>Ace<mark>.TS</mark></h1>
 <span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
-<span id="saveNote">Connecting…</span>
-<button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button>
+
 </div>
 <svg viewBox="0 0 300 170" aria-hidden="true">
 <rect x="40" y="26" width="190" height="130" rx="18" fill="#fff" opacity=".12" transform="rotate(-6 135 91)"/>

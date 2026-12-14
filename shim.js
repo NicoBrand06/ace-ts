@@ -90,7 +90,7 @@ window.ACE_SITE = true;
     location.reload();
   }
   window.addEventListener('DOMContentLoaded', () => {
-    const n = document.querySelector('header.top .brand');
+    const n = document.querySelector('#hdrR') || document.querySelector('header.top .brand');
     if (!n) return;
     const row = document.createElement('div');
     row.className = 'row'; row.style.gap = '8px';
