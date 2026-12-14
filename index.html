@@ -362,6 +362,18 @@ header.top{position:relative}
 header.top .row>svg{margin-top:34px}
 .hdrR .sm{min-height:32px}
 @media (max-width:700px){.hdrR{position:static;margin-bottom:8px;justify-content:flex-start}}
+details.grp{position:relative}
+details.grp>summary .meter{background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 30%,transparent) var(--pct),var(--blueBg) var(--pct))}
+details.grp.learned{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 8%,var(--paper))}
+details.grp.learned>summary h3{color:var(--ok)}
+details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
+.learnedBox{margin-top:18px;border:1.5px dashed var(--ok);border-radius:20px;padding:4px 12px}
+.learnedBox>summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:baseline;padding:12px 6px;font:800 16px var(--sans);color:var(--ok)}
+.learnedBox>summary::-webkit-details-marker{display:none}
+.learnedBox>summary small{font:600 13px var(--sans);color:var(--mute)}
+.learnedBox[open]{padding-bottom:12px}
+.allLearned{padding:18px;border-radius:18px;background:var(--okBg);color:var(--ok);font:700 16px var(--sans);text-align:center}
+#guideStatus2:not(.err){color:var(--ok);font-weight:700}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcTopics{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .fcTopics>button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}
@@ -662,7 +674,6 @@ header.top .row>svg{margin-top:34px}
 <div class="gbar">
 <button class="sm" id="gOpen">Expand all</button>
 <button class="sm" id="gClose">Collapse all</button>
-<button class="sm" id="gHide" aria-pressed="false">Hide concepts I know</button>
 <input id="gSearch" placeholder="Search concepts" style="flex:1 1 180px;width:auto">
 <button class="sm ghost" id="regenGuide">Rebuild</button>
 </div>
@@ -1220,7 +1231,7 @@ function renderGuide(){
   $('#genGuide').textContent=gmode==='full'?'Make the full study guide':'Make the quick review';
   if(!g)return;
   const isMap=gview==='map';if(!isMap&&$('#mapWrap').classList.contains('full'))$('#mFull').click();$('#groups').classList.toggle('hidden',isMap);$('#mapWrap').classList.toggle('hidden',!isMap);
-  $$('#gOpen,#gClose,#gHide,#gSearch').forEach(x=>x.classList.toggle('hidden',isMap));
+  $$('#gOpen,#gClose,#gSearch').forEach(x=>x.classList.toggle('hidden',isMap));
   if(isMap){$('#gOverview').textContent=g.overview||'';try{renderMap(g)}catch(e){console.error(e);$('#mBoard').innerHTML=`<p class="err" style="padding:80px 20px">Couldn't draw the map (${esc(e.message)}).</p>`}return}
   try{drawGroups(g)}catch(e){console.error(e);$('#groups').innerHTML=`<p class="err">Couldn't show the topics (${esc(e.message)}). Try reloading the page.</p>`}
 }
@@ -1230,32 +1241,41 @@ function drawGroups(g){
   const q=($('#gSearch').value||'').trim().toLowerCase();
   const groups=(Array.isArray(g.groups)?g.groups:[]).filter(Boolean);
   groups.forEach((gr,i)=>{if(!gr.id)gr.id='g'+i;if(!Array.isArray(gr.concepts))gr.concepts=[];gr.concepts.forEach((c,j)=>{if(!c.id)c.id=`c${i}-${j}`;if(!Array.isArray(c.points))c.points=[]})});
-  $('#groups').innerHTML=groups.map(gr=>{
+  const done=gr=>(gr.concepts||[]).length>0&&gr.concepts.every(c=>st.known.includes(c.id));
+  const one=gr=>{
     const cs=(gr.concepts||[]).filter(c=>!q||(c.name+' '+c.explain+' '+(c.points||[]).join(' ')).toLowerCase().includes(q));
     if(q&&!cs.length)return '';
     const known=(gr.concepts||[]).filter(c=>st.known.includes(c.id)).length;
-    return `<details class="grp" data-g="${esc(gr.id)}" ${st.open.includes(gr.id)||q?'open':''}>
-<summary><h3>${esc(gr.name)}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${known}/${(gr.concepts||[]).length} known</span></summary>
+    const n=(gr.concepts||[]).length,full=done(gr);
+    return `<details class="grp ${full?'learned':''}" data-g="${esc(gr.id)}" ${st.open.includes(gr.id)||q?'open':''} style="--pct:${n?Math.round(100*known/n):0}%">
+<summary><h3>${full?'✓ ':''}${esc(gr.name)}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${full?'Learned':`${known}/${n} known`}</span></summary>
 <div class="concepts">${cs.map(c=>{const k=st.known.includes(c.id);if(k&&hideKnown)return '';
 return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
 <button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button></div>
 <div class="body"><p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
 ${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
-<button class="sm ghost" data-askc>Ask about this concept</button><div class="chatSlot"></div></div></div>`}).join('')}</div></details>`}).join('');
+<button class="sm ghost" data-askc>Ask about this concept</button><div class="chatSlot"></div></div></div>`}).join('')}</div></details>`};
+  const active=groups.filter(gr=>!done(gr)),learned=groups.filter(done);
+  $('#groups').innerHTML=active.map(one).join('')+(active.length?'':`<div class="allLearned">🎉 You've learned every topic in this guide. Review them below, or take a practice test.</div>`)+
+    (learned.length?`<details class="learnedBox" id="learnedBox" ${learnedOpen||q?'open':''}><summary><span>✓ Learned</span><small>${learned.length} topic${learned.length===1?'':'s'} · tap to review</small></summary>${learned.map(one).join('')}</details>`:'');
 }
+$('#groups').addEventListener('toggle',e=>{if(e.target.id==='learnedBox')learnedOpen=e.target.open},true);
 $('#groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.grp')||$('#gSearch').value)return;const st=gst();const id=d.dataset.g;
   if(d.open===st.open.includes(id))return;
   st.open=st.open.filter(x=>x!==id);if(d.open)st.open.push(id);touch()},true);
 $('#groups').addEventListener('click',e=>{
   const c=e.target.closest('.cpt');if(!c)return;const st=gst();const id=c.dataset.c;
-  if(e.target.closest('[data-known]')){if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderGuide()}
+  if(e.target.closest('[data-known]')){const adding=!st.known.includes(id);if(!adding)st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();
+    const gr=curGuide().groups.find(g=>(g.concepts||[]).some(x=>x.id===id));
+    if(adding&&gr&&gr.concepts.every(x=>st.known.includes(x.id))){const m=$('#guideStatus2');m.classList.remove('err');m.textContent=`✓ ${String(gr.name).replace(/^\d+\.\s*/,'')} learned! Moved to Learned at the bottom.`;setTimeout(()=>{if(m.textContent.startsWith('✓'))m.textContent=''},4000)}
+    renderGuide()}
   if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;const con=findConcept(id);
     mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
 });
 function findConcept(id){for(const g of curGuide().groups)for(const c of g.concepts||[])if(c.id===id)return c}
 $('#gOpen').onclick=()=>{gst().open=curGuide().groups.map(g=>g.id);touch();renderGuide()};
 $('#gClose').onclick=()=>{gst().open=[];touch();renderGuide()};
-$('#gHide').onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute('aria-pressed',hideKnown);e.target.textContent=hideKnown?'Show concepts I know':'Hide concepts I know';renderGuide()};
+let learnedOpen=false;
 $('#gSearch').oninput=renderGuide;
 
 // ---------- mind map ----------
