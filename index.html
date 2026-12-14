@@ -262,6 +262,16 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 .mPanel h4{font:800 19px/1.25 var(--sans);margin:0 30px 8px 0}
 .mPanel .x{position:absolute;right:10px;top:10px}
 .mPanel ul{padding-left:20px}
+.qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 4px}
+.qnav button:disabled{opacity:.35}
+.doneBar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
+.hero .doneBar{background:transparent;border:0;padding:0}
+.gcBtn{position:fixed;left:16px;bottom:16px;z-index:55;border-radius:999px;padding:12px 18px;font:700 14px var(--sans);background:var(--ink);color:var(--bg);border:0;box-shadow:0 10px 30px rgba(0,0,0,.25);cursor:pointer}
+.gcPanel{position:fixed;left:16px;bottom:72px;z-index:56;width:min(400px,calc(100vw - 32px));height:min(620px,calc(100vh - 100px));display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.3);overflow:hidden}
+.gcPanel.hidden{display:none}
+.gcHd{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--sans)}.gcHd b{flex:1}
+.gcPanel .msgs{flex:1;overflow:auto;padding:12px 14px}
+.gcPanel form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcProg{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin:6px 0 12px}.fcBar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.fcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
 .fcStage{}
@@ -378,7 +388,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <h2 id="cvName"></h2>
 <details class="infobox" id="cvBox"><summary><span>Class notes</span><span class="prev" id="cvPrev"></span></summary><div class="ib" id="cvInfo"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="cvEdit">Edit</button></div></details>
 </div>
-<div class="row"><button class="sm" id="editClass">Edit class</button><button class="sm ghost" id="delClass">Delete</button></div>
+<div class="row"><button class="sm pri" id="cvAdd">+ Add files</button><button class="sm" id="editClass">Edit class</button><button class="sm ghost" id="delClass">Delete</button></div>
 </div>
 <div class="tabs" id="cTabs">
 <button data-tab="ctests"><b>1</b>Quizzes &amp; exams</button>
@@ -405,6 +415,10 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div style="height:10px"></div>
 <label for="atInfo">What's on it and what's it like? <span class="muted">(optional)</span></label>
 <textarea id="atInfo" rows="3" placeholder="Chapters 1-5. 40 multiple choice + 2 short answer, 75 minutes."></textarea>
+<div style="height:10px"></div>
+<label>Files for this test <span class="muted">(optional: slides, PDFs, notes, old exams)</span></label>
+<div class="drop" id="atDrop" tabindex="0" role="button" style="padding:16px"><strong>+ Add files</strong><span class="small">They're saved to the class and included in this test.</span></div>
+<div class="small muted" id="atFiles" style="margin-top:6px"></div>
 <div class="row" style="margin-top:10px"><button class="pri sm" type="submit">Add test</button><button class="sm ghost" type="button" id="atCancel">Cancel</button></div>
 </form>
 <div id="cTestList"></div>
@@ -451,7 +465,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
 <details class="infobox" id="svBox"><summary><span>Test details</span><span class="prev" id="svPrev"></span></summary><div class="ib" id="svInfoShow"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="svEdit">Edit</button></div></details>
 </div>
-<div class="row"><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
+<div class="row"><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
 </div>
 <div class="tabs" id="sTabs">
 <button data-tab="mat"><b>1</b>What's on it</button>
@@ -584,6 +598,8 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </main>
 </div>
 
+<button id="gcBtn" class="gcBtn" aria-expanded="false">💬 Ask Claude anything</button>
+<aside id="gcPanel" class="gcPanel hidden" aria-label="Chat with Claude"><div class="gcHd"><b>Ask Claude anything</b><button class="sm ghost" id="gcNew">New chat</button><button class="sm ghost" id="gcX" aria-label="Close">✕</button></div><div class="msgs" id="gcMsgs"><p class="muted small">Ask about anything: other classes, homework, planning your week, how to study. This chat doesn't need any class material.</p></div><form id="gcForm"><input id="gcIn" placeholder="Type anything…" aria-label="Your message"><button class="sm pri">Send</button></form></aside>
 <input type="file" id="fileIn" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,.csv,.html,.htm,.rtf,image/*">
 
 <template id="canvasBM">
@@ -735,9 +751,18 @@ $('#addTestBtn').onclick=()=>{$('#addTest').classList.toggle('hidden');$('#atNam
 $('#atCancel').onclick=()=>$('#addTest').classList.add('hidden');
 async function createSet(o){const id=uid();
   await save('sets',id,{classId:curC,name:o.name,type:o.type||'Exam',date:o.date||'',info:o.info||'',include:o.include||matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id),created:Date.now(),updated:Date.now(),guide:null,gState:{closed:[],known:[]}});return id}
+let atStaged=[];
+function atShow(){$('#atFiles').textContent=atStaged.length?'Will add: '+atStaged.map(f=>f.name).join(', '):''}
+{const d=$('#atDrop'),pick=()=>{target='atest';fileIn.click()};d.onclick=pick;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=async e=>{e.preventDefault();d.classList.remove('over');try{atStaged.push(...await snapFiles([...e.dataTransfer.files]));atShow()}catch(err){$('#atFiles').textContent=err.message}}}
 $('#addTest').addEventListener('submit',async e=>{e.preventDefault();
   const id=await createSet({name:$('#atName').value.trim()||'Test',type:$('#atType').value,date:$('#atDate').value,info:$('#atInfo').value.trim()});
-  $('#addTest').reset();$('#addTest').classList.add('hidden');await touchC();openSet(id)});
+  const files=atStaged;atStaged=[];atShow();
+  $('#addTest').reset();$('#addTest').classList.add('hidden');await touchC();openSet(id,files.length?'mat':undefined);
+  if(files.length){target='set';await handleFiles(files)}});
+$('#cvAdd').onclick=()=>{tabs('#cTabs','cmat');target='class';fileIn.click()};
+$('#svAdd').onclick=()=>{tabs('#sTabs','mat');target='set';fileIn.click()};
 let sylFound=[];
 $('#sylGo').onclick=async()=>{
   const st=$('#sylStat');st.classList.remove('err');const syl=matGroups(curC).filter(g=>g.kind==='syllabus');if(!syl.length)return;
@@ -793,7 +818,7 @@ function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onke
   el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
   el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;const fs=[...e.dataTransfer.files];snapFiles(fs).then(x=>handleFiles(x)).catch(err=>mstat(err.message,true))}}
 wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
-fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='import')importClass(fs);else handleFiles(fs)};
+fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='import')importClass(fs);else if(target==='atest'){atStaged.push(...fs);atShow()}else handleFiles(fs)};
 $('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
   try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
 function mstat(t,bad){const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
@@ -1232,6 +1257,23 @@ ${testInfo()}
   if(focus)inp.focus();
 }
 
+// ---------- general chat ----------
+{let hist=[],busy=false;const P=$('#gcPanel'),M=$('#gcMsgs'),I=$('#gcIn'),intro=M.innerHTML;
+$('#gcBtn').onclick=()=>{const open=P.classList.toggle('hidden')===false;$('#gcBtn').setAttribute('aria-expanded',open);if(open)I.focus()};
+$('#gcX').onclick=()=>{P.classList.add('hidden');$('#gcBtn').setAttribute('aria-expanded','false')};
+$('#gcNew').onclick=()=>{if(busy)return;hist=[];M.innerHTML=intro;I.focus()};
+$('#gcForm').addEventListener('submit',async e=>{e.preventDefault();const q=I.value.trim();if(!q||busy)return;busy=true;I.value='';
+  const u=document.createElement('div');u.className='msg u';u.textContent=q;M.appendChild(u);
+  const a=document.createElement('div');a.className='msg a';a.textContent='Thinking…';M.appendChild(a);M.scrollTop=M.scrollHeight;
+  const where=cur&&S.sets[cur]?`They are currently looking at "${S.sets[cur].name}" in ${S.classes[S.sets[cur].classId]?.name||'a class'}.`:curC&&S.classes[curC]?`They are currently looking at the class ${S.classes[curC].name}.`:'';
+  const classes=Object.values(S.classes).map(c=>c.name).join(', ');
+  const sys=`You are Claude, a friendly, sharp assistant inside Ace.TS, a student's study app. The student can ask you anything, related to school or not. Be concise and concrete (aim for under 200 words unless asked for more), and use short lists where they help. Their classes: ${classes||'none yet'}. ${where}\n\n`;
+  hist.push({role:'user',content:q});
+  const input=hist.map((m,i)=>i===0?{role:'user',content:sys+m.content}:m);
+  try{const r=await ask(input,{cache:false,onText:({text})=>{a.innerHTML=fmt(text);M.scrollTop=M.scrollHeight}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
+  catch(err){a.textContent=err.message;a.classList.add('err');hist.pop()}
+  busy=false;M.scrollTop=M.scrollHeight;I.focus()});}
+
 // ---------- practice tests ----------
 let level=1;
 $('#lvlSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;level=+b.dataset.l;$$('#lvlSeg button').forEach(x=>x.classList.toggle('on',x===b))});
@@ -1322,8 +1364,18 @@ $('#testList').addEventListener('click',async e=>{const b=e.target.closest('butt
 
 let run=null;
 function backToTests(){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
-function runTest(id,i){
-  run={id,i,waitNext:false};const t=S.tests[id];
+function navStep(t,i,d){if(!run.only)return (i+d>=0)?i+d:null;const k=run.only.indexOf(i);const j=k<0?run.only.findIndex(x=>d>0?x>i:x>=i)+(d>0?0:-1):k+d;return (j>=0&&j<run.only.length)?run.only[j]:(d>0?'end':null)}
+function missedIdx(t){return t.questions.map((q,i)=>i).filter(i=>{const a=t.answers[i];return !a||!a.correct})}
+function doneBar(t){const m=missedIdx(t).length;return `<div class="doneBar"><button class="sm" data-db="score">📊 My score</button><button class="sm" data-db="all">Review all answers</button><button class="sm" data-db="miss" ${m?'':'disabled'}>Review what I missed (${m})</button><button class="sm" data-db="retest" ${m?'':'disabled'}>Test me on what I missed</button>${t.level<3?`<button class="sm pri" data-db="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}</div>`}
+function wireDoneBar(t){$$('#testRun [data-db]').forEach(b=>b.onclick=()=>{const k=b.dataset.db,id=run.id;
+  if(k==='score'){run.only=null;runTest(id,t.questions.length)}
+  else if(k==='all'){run.only=null;runTest(id,0)}
+  else if(k==='miss'){const m=missedIdx(t);if(!m.length)return;run.only=m;runTest(id,m[0],true)}
+  else if(k==='retest'){backToTests();makeTest({missed:true})}
+  else if(k==='harder')makeTest({from:t})})}
+function runTest(id,i,keep){
+  const only=keep?run?.only:null;
+  run={id,i,waitNext:false,only:only||null};const t=S.tests[id];
   $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
   if(i<0||i>=t.questions.length)return results();
   const q=t.questions[i];const a=t.answers[i];
@@ -1331,8 +1383,13 @@ function runTest(id,i){
 <div class="prog"><i style="width:${100*i/Math.max(t.questions.length,t.writing?t.expected||0:0)}%"></i></div>
 <p class="muted small ui"><span id="qOf">${qOf(t,i)}</span>${q.concept?' · '+esc(q.concept):''}</p>
 <div class="qstem">${esc(q.q)}</div>
-<div id="qArea"></div><div id="after"></div>`;
+<div id="qArea"></div>
+<div class="qnav"><button id="prevQ" ${i>0?'':'disabled'}>← Previous</button><span class="muted small ui">${t.done?'Reviewing':''}</span><button class="pri hidden" id="nextQ">Next question →</button></div>
+<div id="after"></div>`;
   $('#quit').onclick=backToTests;
+  if(t.done)R.querySelector('.row').insertAdjacentHTML('afterend',doneBar(t));wireDoneBar(t);
+  $('#prevQ').onclick=()=>{const j=navStep(t,i,-1);if(j!=null)runTest(id,j)};
+  if(run.only&&navStep(t,i,-1)==null)$('#prevQ').disabled=true;
   const area=$('#qArea');
   if(q.type==='mcq'){
     area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;
@@ -1381,14 +1438,17 @@ function after(t,i,cls,label){
   const yourAns=q.type==='mcq'?`The student picked: ${q.options[t.answers[i].pick].t} (${t.answers[i].correct?'correct':'wrong'})`:`The student wrote: ${t.answers[i].text||'(skipped)'}\nGrader feedback: ${t.answers[i].feedback||''}`;
   const ctx=`The student just answered this practice test question.\nQuestion: ${q.q}\n${q.type==='mcq'?'Options:\n'+q.options.map((o,k)=>`${'ABCDEFGH'[k]}. ${o.t} ${o.ok?'(CORRECT)':''} — ${o.why}`).join('\n'):'Model answer: '+q.answer}\nExplanation: ${q.explain||''}\n${yourAns}`;
   A.innerHTML=`<div class="verdict ${cls}">${label}</div><p class="ex"></p>
-<div class="row" style="margin-top:10px">${i>0?'<button id="prevQ">Previous</button>':''}<button class="pri" id="nextQ">${i+1<t.questions.length||t.writing?'Next question':'See my score'}</button></div><div id="qChat"></div>`;
+<div id="qChat"></div>`;
+  const nx=$('#nextQ');nx.classList.remove('hidden');const nstep=run.only?navStep(t,i,1):null;
+  nx.textContent=run.only?(nstep==='end'?'Done reviewing missed →':'Next missed →'):(i+1<t.questions.length||t.writing?'Next question →':(t.done?'Back to my score →':'See my score →'));
   A.querySelector('.ex').textContent=q.explain||'';
-  mountChat($('#qChat'),ctx,['Give me an easy way to remember it','Why is that the answer?','Why is my answer wrong?','Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
+  const wrong=!t.answers[i].correct;
+  mountChat($('#qChat'),ctx,['Give me an easy way to remember it','Why is that the answer?',...(wrong?['Why is my answer wrong?']:[]),'Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
   $('#nextQ').onclick=async()=>{
+    if(run.only){const j=navStep(t,i,1);run.only=j==='end'?null:run.only;return runTest(run.id,j==='end'?t.questions.length:j,true)}
     if(i+1<t.questions.length)return runTest(run.id,i+1);
     if(t.writing){run.waitNext=true;$('#nextQ').disabled=true;$('#nextQ').textContent='Writing the next question…';return}
     t.done=true;await save('tests',run.id,t);runTest(run.id,i+1)};
-  if($('#prevQ'))$('#prevQ').onclick=()=>runTest(run.id,i-1);
 }
 function results(){
   const t=S.tests[run.id];const s=scoreOf(t);const pct=Math.round(100*s.got/s.total);
@@ -1398,12 +1458,9 @@ function results(){
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 <div class="hero" style="margin-top:16px"><div><div class="score">${pct}%</div><p class="ui">${fmtN(s.got)} of ${s.total} correct</p>
 <p>${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p>
-<div class="row" style="margin-top:12px">${t.level<3?`<button class="pri" id="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}<button id="missedT">Test me on what I missed</button><button id="review">Review answers</button></div></div>
+${doneBar(t)}</div>
 <div class="card"><h3 style="margin-bottom:8px">By concept</h3><div class="bars">${rows.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`).join('')}</div></div></div>`;
-  $('#quit').onclick=backToTests;
-  $('#review').onclick=()=>runTest(run.id,0);
-  if($('#harder'))$('#harder').onclick=()=>makeTest({from:t});
-  $('#missedT').onclick=()=>{backToTests();makeTest({missed:true})};
+  $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);
   renderTests();
 }
 
