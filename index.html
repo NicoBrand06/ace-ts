@@ -321,29 +321,29 @@ body.sideMin .sideX{right:auto;left:0}
 .nvFilt button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}.nvFilt small{color:var(--mute)}
 .nvCards{flex:1;overflow:auto;padding:16px 10px 16px 4px}
 .ncEmpty{margin:40px auto;max-width:420px;text-align:center;color:var(--mute);font:500 14px/1.55 var(--sans)}.ncEmpty b{color:var(--ink);font-size:16px}
-.nsHead{padding:14px 0 4px 64px}.nsHead button{border:0;background:none;padding:0;min-height:0;font:800 16px var(--sans);color:var(--ink);cursor:pointer;text-align:left}.nsHead button:hover{color:var(--blue)}
-.nb{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:start;padding:6px 6px 6px 0;border-radius:12px;transition:background .15s}
-.nb:hover{background:color-mix(in srgb,var(--blueBg) 55%,transparent)}.nb.now{background:var(--blueBg)}.nb.dragging{opacity:.4}
+.nsHead{padding:16px 0 2px 64px}.nsHead button{border:0;background:none;padding:0;min-height:0;font:800 16px var(--sans);color:var(--ink);cursor:pointer;text-align:left}.nsHead button:hover{color:var(--blue)}
+.nb{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:8px;align-items:start;padding:1px 6px 1px 0;border-radius:8px;transition:background .15s}
+.nb:hover .nbGut .tchip{color:var(--blue)}.ncb[contenteditable]{cursor:text;outline:none}.nb.now{background:var(--blueBg)}.nb.dragging{opacity:.4}
 .nb.dropB{box-shadow:inset 0 3px 0 var(--blue)}.nb.dropA{box-shadow:inset 0 -3px 0 var(--blue)}
 .nbGut{text-align:right;padding-top:3px}
 .tchip{border:0;background:none;color:var(--mute);border-radius:999px;padding:1px 6px;font:600 11px var(--sans);min-height:0;cursor:pointer}.tchip:hover{background:var(--blueBg);color:var(--blue)}
 .nbMain{min-width:0}
-.nbLab{display:inline-block;font:700 11px var(--sans);border-radius:999px;padding:1px 8px;margin:2px 0 4px;background:var(--blueBg);color:var(--blue)}
+.nbLab{float:right;margin:3px 0 0 8px;font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:var(--blueBg);color:var(--blue)}
 .nb.lab-imp .nbLab{background:color-mix(in srgb,#e02d3c 14%,transparent);color:#e02d3c}.nb.lab-rev .nbLab{background:color-mix(in srgb,#f5b400 20%,transparent);color:#a77800}
-.nb.lab-imp{border-left:3px solid #e02d3c}.nb.lab-rev{border-left:3px solid #f5b400}.nb.lab-def{border-left:3px solid var(--blue)}
+
 .nbImg{display:block;max-width:100%;max-height:320px;border-radius:10px;margin:4px 0}
 .nbAct{display:flex;align-items:center;gap:2px;opacity:0;transition:opacity .15s}.nb:hover .nbAct,.nb.editing .nbAct{opacity:1}
 .nbAct button{border:0;background:none;color:var(--mute);font:800 18px var(--sans);padding:0 6px;min-height:0;cursor:pointer;border-radius:6px}.nbAct button:hover{background:var(--blueBg);color:var(--ink)}
 .nbAct .drag{cursor:grab;color:var(--mute);font:800 18px var(--sans);padding:0 4px;user-select:none}
-.nbMore{border:0;background:none;padding:2px 0;min-height:0;color:var(--blue);font:600 13px var(--sans);cursor:pointer}
+
 .nbDue{font:600 12px var(--sans);color:var(--blue);margin-top:2px}.nbDue.done{text-decoration:line-through;color:var(--mute)}
 .nbMenu{position:fixed;z-index:80;min-width:200px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
 .nbMenu button,.nbMenu label{border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font:600 14px var(--sans);color:var(--ink);min-height:0;cursor:pointer;display:flex;gap:8px;align-items:center}
 .nbMenu button:hover,.nbMenu label:hover{background:var(--blueBg)}.nbMenu button.on{color:var(--blue)}.nbMenu .danger{color:#e02d3c}.nbMenu input{width:auto;min-height:0;padding:2px 6px;font-size:13px}
 .ncb,.nvIn{font:15px/1.55 var(--sans);color:var(--ink);outline:none}.ncb>*:first-child,.nvIn>*:first-child{margin-top:0}.ncb>*:last-child{margin-bottom:0}
-.ncb.clamp{max-height:9.6em;overflow:hidden;-webkit-mask-image:linear-gradient(#000 70%,transparent)}.ncb.clamp.open{max-height:none;-webkit-mask-image:none}
+
 .ncb p,.nvIn p{margin:2px 0}
-.ncb h2,.ncb h3,.nvIn h3{font:800 17px/1.35 var(--sans);margin:2px 0 4px}
+.ncb h2,.ncb h3,.nvIn h3{font:800 17px/1.35 var(--sans);margin:10px 0 2px}
 .ncb ul,.ncb ol,.nvIn ul,.nvIn ol{margin:2px 0;padding-left:22px}
 .ncb ul,.nvIn ul{list-style:disc}.ncb ul ul,.nvIn ul ul{list-style:circle}.ncb ul ul ul,.nvIn ul ul ul{list-style:square}
 .ncb li,.nvIn li{margin:1px 0}
@@ -353,7 +353,7 @@ body.sideMin .sideX{right:auto;left:0}
 .ncb mark,.nvIn mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}
 .ncb code,.nvIn code{font:600 14px ui-monospace,Menlo,monospace;background:var(--blueBg);color:var(--blue);padding:0 4px;border-radius:5px}
 .ncb blockquote{margin:6px 0;padding:6px 12px;border-left:4px solid var(--blue);background:var(--blueBg);border-radius:0 10px 10px 0}
-.nb.editing .ncb{background:var(--paper);box-shadow:0 0 0 2px var(--blue);border-radius:8px;padding:4px 8px;max-height:none;-webkit-mask-image:none}
+.nb:focus-within .nbAct{opacity:1}
 .trList{font:15px/1.6 var(--sans);color:var(--ink);padding:0 10px}.trList p{margin:0 0 8px}
 .nvComp{border-top:1px solid var(--line);padding:10px 12px 12px;background:var(--paper)}
 .nvKinds{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
@@ -1513,7 +1513,7 @@ function htmlCards(h){// split AI html into one block per <h2> section (heading 
     cur2.push(el.nodeName==='H2'?'<h3>'+el.innerHTML+'</h3>':el.nodeType===1?el.outerHTML:'<p>'+esc(el.textContent)+'</p>')}
   return out.map((x,i)=>({id:'c'+i+uid(),h:x.join(''),at:Date.now()}))}
 const cardsText=n=>(n.cards||[]).map(c=>(c.lab&&LABS[c.lab]?`[${LABS[c.lab].n}] `:'')+(c.slide?`(slide ${c.slide}) `:'')+(c.due?`(due ${c.due}) `:'')+htmlToText(c.h||'')).join('\n\n')+((n.transcript||[]).length?'\n\nLecture transcript:\n'+n.transcript.map(x=>x.text).join(' '):'');
-function migrateCards(n){for(const c of n.cards||[]){if(c.lab==='conf')c.lab='rev';if(c.lab==='todo'){delete c.lab;if(!/class="chk"/.test(c.h))c.h=`<ul class="chk"><li>${esc(htmlToText(c.h))}</li></ul>`}}}
+function migrateCards(n){for(const c of n.cards||[]){if(c.h&&!/<(ul|ol|h[1-6]|blockquote)\b/i.test(c.h)){const lines=htmlToText(c.h).split(/\n+/).map(x=>x.replace(/^\s*[-*•]\s*/,'').trim()).filter(Boolean);if(lines.length)c.h='<ul>'+lines.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>'}if(c.lab==='conf')c.lab='rev';if(c.lab==='todo'){delete c.lab;if(!/class="chk"/.test(c.h))c.h=`<ul class="chk"><li>${esc(htmlToText(c.h))}</li></ul>`}}}
 function openDoc(n){
   if(!n.cards){n.cards=n.html&&htmlToText(n.html).trim()?[{id:uid(),h:cleanHtml(n.html),at:n.updated||Date.now()}]:[];}
   migrateCards(n);
@@ -1539,11 +1539,10 @@ function renderNCards(toEnd){const n=S.notes[curN];if(!n)return;const box=$('#nv
     if(c.slide&&c.slide!==last&&!nFilter)html+=`<div class="nsHead"><button type="button" data-slide="${c.slide}">${esc(slideName(c.slide))}</button></div>`;if(c.slide)last=c.slide;
     const lab=c.lab&&LABS[c.lab];
     html+=`<div class="nb ${lab?'lab-'+c.lab:''}" data-k="${esc(c.id)}"><div class="nbGut">${c.t!=null&&c.r!=null?`<button type="button" class="tchip" data-play="${c.r}|${c.t}" title="Hear this moment">${fmtT(c.t)}</button>`:''}</div>
-<div class="nbMain">${lab?`<span class="nbLab">${lab.i} ${lab.n}</span>`:''}${c.img?`<img class="nbImg" data-asset="${esc(c.img)}" alt="">`:''}<div class="ncb clamp">${cleanHtml(c.h||'')}</div><button type="button" class="nbMore hidden">Show more</button>${c.due?`<div class="nbDue ${isTodo(c)&&!/<li(?![^>]*done)/.test(c.h)?'':'done'}">Due: ${esc(new Date(c.due+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}))}</div>`:''}</div>
+<div class="nbMain">${lab?`<span class="nbLab">${lab.i} ${lab.n}</span>`:''}${c.img?`<img class="nbImg" data-asset="${esc(c.img)}" alt="">`:''}<div class="ncb" contenteditable="true" spellcheck="true">${cleanHtml(c.h||'')}</div>${c.due?`<div class="nbDue ${isTodo(c)&&!/<li(?![^>]*done)/.test(c.h)?'':'done'}">Due: ${esc(new Date(c.due+'T12:00').toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'}))}</div>`:''}</div>
 <div class="nbAct"><button type="button" data-menu title="More">⋮</button><span class="drag" data-drag title="Drag to move">≡</span></div></div>`}
   box.innerHTML=html||`<div class="ncEmpty"><b>${nFilter?'Nothing here yet.':'Your notes will show up here.'}</b>${nFilter?'':'<br>Type in the box below. Every line is a bullet: Enter for the next one, Tab to indent, Shift+Tab to go back. Hit Heading for a title line. Shift+Enter (or Add) puts the block into your notes, linked to the slide you\'re on and, while recording, to that moment in the audio.'}</div>`;
-  requestAnimationFrame(()=>{for(const b of $$('#nvCards .ncb.clamp'))if(b.scrollHeight>b.clientHeight+6)b.nextElementSibling.classList.remove('hidden')});
-  for(const im of $$('#nvCards img[data-asset]'))imgUrl(im.dataset.asset).then(u=>{if(u)im.src=u});
+    for(const im of $$('#nvCards img[data-asset]'))imgUrl(im.dataset.asset).then(u=>{if(u)im.src=u});
   if(toEnd)box.scrollTop=box.scrollHeight}
 const imgUrls={};async function imgUrl(a){if(imgUrls[a])return imgUrls[a];try{return imgUrls[a]=URL.createObjectURL(new Blob([await assetBytes(a)]))}catch(e){return ''}}
 function nCtx(){const bits=[];if(curSlide)bits.push('Slide '+curSlide);if(rec&&rec.note===curN)bits.push('⏺ '+fmtT((Date.now()-rec.t0)/1000));
@@ -1558,7 +1557,7 @@ function sendNote(){const n=S.notes[curN];const ed=$('#nvIn');if(!n)return;
   n.cards=n.cards||[];n.cards.push(c);composeT=null;nKind='';nTodo=false;renderKinds();resetIn();nCtx();nFilter='';renderNCards(true);nTouch();focusIn()}
 $('#nvSend').onclick=()=>sendNote();
 // --- composer editing: bullets by default, Tab / Shift+Tab to indent, Heading lines ---
-const curEl=sel=>{const s2=getSelection();if(!s2.rangeCount)return null;let x=s2.anchorNode;if(x?.nodeType===3)x=x.parentElement;return x&&$('#nvIn').contains(x)?x.closest(sel):null};
+const curEl=sel=>{const s2=getSelection();if(!s2.rangeCount)return null;let x=s2.anchorNode;if(x?.nodeType===3)x=x.parentElement;return x&&($('#nvIn').contains(x)||x.closest('#nvCards .ncb'))?x.closest(sel):null};
 const depth=li=>{let d=0,x=li;while(x&&x!==$('#nvIn')){if(x.tagName==='UL'||x.tagName==='OL')d++;x=x.parentElement}return d};
 function caretTo(el,end){const r=document.createRange();r.selectNodeContents(el);r.collapse(!end);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}
 function toHeading(){const ed=$('#nvIn');const h3=curEl('h3');
@@ -1590,7 +1589,7 @@ $('#nvIn').addEventListener('input',()=>{const ed=$('#nvIn');
 $('#nvIn').addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');const lines=t.split(/\r?\n/).filter(x=>x.trim());
   lines.forEach((l,i)=>{if(i)document.execCommand('insertParagraph');document.execCommand('insertText',false,l.replace(/^\s*[-*•]\s+/,''))})});
 $('#nvFmt').addEventListener('mousedown',e=>{if(e.target.closest('[data-f]'))e.preventDefault()});
-$('#nvFmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;$('#nvIn').focus();
+$('#nvFmt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;const f=b.dataset.f;const ae=document.activeElement;if(!ae?.classList?.contains('ncb'))$('#nvIn').focus();
   if(f==='hl'||f==='fx'){const s2=getSelection();if(!s2.rangeCount||s2.isCollapsed){$('#nvSaved').textContent='Select some text first.';return}const tag=f==='hl'?'mark':'code';
     const pe=s2.anchorNode.nodeType===3?s2.anchorNode.parentElement:s2.anchorNode;const ex=pe.closest(tag);if(ex){ex.replaceWith(...ex.childNodes);return}
     const r=s2.getRangeAt(0);const m=document.createElement(tag);try{r.surroundContents(m)}catch(err){m.appendChild(r.extractContents());r.insertNode(m)}return}
@@ -1612,17 +1611,27 @@ $('#nvCC').onclick=()=>{nFilter=nFilter==='tr'?'':'tr';renderNCards(!nFilter)};
 $('#nvCards').addEventListener('click',e=>{const n=S.notes[curN];if(!n)return;
   const pl=e.target.closest('[data-play]');if(pl){const [r,t]=pl.dataset.play.split('|');seekRec(+r,+t);return}
   const sl=e.target.closest('[data-slide]');if(sl){goSlide(+sl.dataset.slide);return}
-  const more=e.target.closest('.nbMore');if(more){const b=more.previousElementSibling;b.classList.toggle('open');more.textContent=b.classList.contains('open')?'Show less':'Show more';return}
   const blk=e.target.closest('.nb');if(!blk)return;const c=n.cards.find(x=>x.id===blk.dataset.k);if(!c)return;
-  const li=e.target.closest('ul.chk>li');if(li&&!blk.classList.contains('editing')){const r=li.getBoundingClientRect();if(e.clientX-r.left<28){li.classList.toggle('done');c.h=cleanHtml(blk.querySelector('.ncb').innerHTML);renderNCards();nTouch();return}}
+  const li=e.target.closest('ul.chk>li');if(li){const r=li.getBoundingClientRect();if(e.clientX-r.left<28){li.classList.toggle('done');c.h=cleanHtml(blk.querySelector('.ncb').innerHTML);renderNCards();nTouch();return}}
   if(e.target.closest('[data-menu]'))openBlockMenu(e.target.closest('[data-menu]'),n,c)});
-function editBlock(c){const blk=$(`#nvCards .nb[data-k="${CSS.escape(c.id)}"]`);if(!blk)return;const b=blk.querySelector('.ncb');b.classList.remove('clamp');b.contentEditable='true';blk.classList.add('editing');b.focus();caretTo(b,true);
-  b.onblur=()=>{b.contentEditable='false';const n=S.notes[curN];const h=cleanHtml(b.innerHTML);if(!htmlToText(h).trim()&&!c.img)n.cards=n.cards.filter(x=>x!==c);else c.h=h;renderNCards();nTouch()};
-  b.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.shiftKey||ev.metaKey||ev.ctrlKey))){ev.preventDefault();b.blur()}
-    if(ev.key==='Tab'){ev.preventDefault();document.execCommand(ev.shiftKey?'outdent':'indent')}}}
+function editBlock(c){const b=$(`#nvCards .nb[data-k="${CSS.escape(c.id)}"] .ncb`);if(b){b.focus();caretTo(b,true)}}
+// every block is editable in place, like a doc
+const blkOf=el=>{const nb=el.closest?.('.nb');const n=S.notes[curN];return nb&&n?[nb,n.cards.find(x=>x.id===nb.dataset.k)]:[]};
+let blkT=null;
+$('#nvCards').addEventListener('input',e=>{const [nb,c]=blkOf(e.target);if(!c)return;clearTimeout(blkT);blkT=setTimeout(()=>{c.h=cleanHtml(nb.querySelector('.ncb').innerHTML);nTouch()},500)});
+$('#nvCards').addEventListener('focusout',e=>{if(!e.target.classList?.contains('ncb'))return;const [nb,c]=blkOf(e.target);if(!c)return;clearTimeout(blkT);const n=S.notes[curN];
+  const h=cleanHtml(e.target.innerHTML);if(!htmlToText(h).trim()&&!c.img){n.cards=n.cards.filter(x=>x!==c);nTouch();renderNCards();return}if(h!==c.h){c.h=h;nTouch()}});
+$('#nvCards').addEventListener('keydown',e=>{if(!e.target.classList?.contains('ncb'))return;
+  if(e.key==='Escape'||(e.key==='Enter'&&(e.shiftKey||e.metaKey||e.ctrlKey))){e.preventDefault();e.target.blur();return}
+  if(e.key==='Tab'){e.preventDefault();let x=getSelection().anchorNode;if(x?.nodeType===3)x=x.parentElement;const li=x?.closest('li');if(!li)return;let d=0,y=li;while(y&&y!==e.target){if(/^(UL|OL)$/.test(y.tagName))d++;y=y.parentElement}
+    if(e.shiftKey){if(d>1)document.execCommand('outdent')}else if(d<4&&li.previousElementSibling)document.execCommand('indent');return}
+  if(e.key==='Enter'){let x=getSelection().anchorNode;if(x?.nodeType===3)x=x.parentElement;const li=x?.closest('li');if(li&&!li.textContent.trim()&&li.parentElement.parentElement.closest('li')){e.preventDefault();document.execCommand('outdent')}}
+  if((e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()])}});
+$('#nvCards').addEventListener('paste',e=>{if(!e.target.closest?.('.ncb'))return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+// the B/I/U bar works on whatever you're editing: composer or a block
 function openBlockMenu(btn,n,c){$('#nbMenu')?.remove();const isTodo=/class="chk"/.test(c.h||'');
   const m=document.createElement('div');m.id='nbMenu';m.className='nbMenu';
-  m.innerHTML=`<button data-a="edit">✎ Edit</button>${Object.entries(LABS).map(([k,l])=>`<button data-a="lab:${k}" class="${c.lab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}${c.lab?'<button data-a="lab:">Remove label</button>':''}
+  m.innerHTML=`${Object.entries(LABS).map(([k,l])=>`<button data-a="lab:${k}" class="${c.lab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}${c.lab?'<button data-a="lab:">Remove label</button>':''}
 <button data-a="todo">${isTodo?'• Turn into bullets':'☑ Turn into to-do'}</button><label class="nbDueIn">📅 Due <input type="date" value="${esc(c.due||'')}"></label><button data-a="del" class="danger">🗑 Delete</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(innerHeight-m.offsetHeight-8,r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';
   const close=()=>{m.remove();document.removeEventListener('mousedown',out,true)};const out=ev=>{if(!m.contains(ev.target))close()};setTimeout(()=>document.addEventListener('mousedown',out,true));
