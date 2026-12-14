@@ -540,6 +540,7 @@ async function boot(){
   note('Loading…');
   try{for(const k of ['classes','sets','mats','tests']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=d.data()}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
   catch(e){console.error(e);note('Could not load saved classes',true)}
+  for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
   const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
   if(first)openClass(first);else render();
@@ -565,6 +566,19 @@ async function ask(input,opts={}){
   catch(e){if(e.code==='rate_limited')throw new Error('Claude is busy right now (rate limited). Wait a minute and try again.');
     if(e.code==='not_granted')throw new Error('Permission to ask Claude was not granted.');throw new Error(e.message||String(e))}
 }
+// Pull each finished {...} out of a JSON array that is still being streamed: "key":[ {...}, {...}, {...partial
+function streamItems(text,key){
+  const k=text.indexOf('"'+key+'"');if(k<0)return [];
+  let i=text.indexOf('[',k);if(i<0)return [];
+  const out=[];let depth=0,start=-1,inStr=false,esc2=false;
+  for(i=i+1;i<text.length;i++){const c=text[i];
+    if(inStr){if(esc2)esc2=false;else if(c==='\\')esc2=true;else if(c==='"')inStr=false;continue}
+    if(c==='"'){inStr=true;continue}
+    if(c==='{'){if(depth===0)start=i;depth++}
+    else if(c==='}'){depth--;if(depth===0&&start>=0){try{out.push(JSON.parse(text.slice(start,i+1)))}catch(e){}start=-1}}
+    else if(c===']'&&depth===0)break}
+  return out}
+function streamStr(text,key){const m=text.match(new RegExp('"'+key+'"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"'));if(!m)return '';try{return JSON.parse('"'+m[1]+'"')}catch(e){return ''}}
 function parseJSON(t){t=t.replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('Claude did not return the expected format. Try again.');return JSON.parse(t.slice(a,b+1))}
 
 // ---------- lookups ----------
@@ -838,6 +852,7 @@ async function buildGuide(st){
   if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=true);
   stat.textContent='Reading your material…';
+  let shown=0,kept=false;const setId=cur;const old=s.guide;
   try{
     const r=await ask(`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
 ${testInfo()}
@@ -847,13 +862,16 @@ Write a study guide that covers EVERY concept that could be tested in this mater
 
 Return ONLY valid JSON, no other text, in this shape:
 {"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"2-5 sentence explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
-    {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;stat.textContent=n?`Writing… ${n} concept${n===1?'':'s'} so far`:'Thinking it through…'}});
-    const g=parseJSON(r.text);
+    {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;stat.textContent=n?`Writing… ${n} concept${n===1?'':'s'} so far. Sections appear as they're done.`:'Thinking it through…';
+      const gs=streamItems(text,'groups');
+      if(gs.length>shown&&cur===setId){shown=gs.length;gs.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
+        s.guide={overview:streamStr(text,'overview'),groups:gs,partial:true};if(!kept)s.gState={closed:[],known:[]};kept=true;renderGuide();$(st==='#guideStatus'?'#guideStatus2':st).textContent=stat.textContent}}});
+    let g;try{g=parseJSON(r.text)}catch(e){const gs=streamItems(r.text,'groups');if(!gs.length)throw e;g={overview:streamStr(r.text,'overview'),groups:gs}}
     if(!g.groups?.length)throw new Error('The guide came back empty. Try again.');
     g.groups.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
-    s.guide=g;s.gState={closed:[],known:[]};await touch();
-    stat.textContent='';renderGuide();renderSide();
-  }catch(e){console.error(e);stat.textContent=e.message;stat.classList.add('err')}
+    s.guide=g;if(!kept)s.gState={closed:[],known:[]};await touch();
+    stat.textContent='';if(cur===setId){$('#guideStatus2').textContent='';renderGuide()}renderSide();
+  }catch(e){console.error(e);if(s.guide?.partial){if(shown){delete s.guide.partial;await touch()}else s.guide=old}if(cur===setId)renderGuide();const st2=(cur===setId&&s.guide)?$('#guideStatus2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
 }
 let hideKnown=false;
@@ -884,7 +902,7 @@ $('#groups').addEventListener('click',e=>{
   const c=e.target.closest('.cpt');if(!c)return;const st=S.sets[cur].gState;const id=c.dataset.c;
   if(e.target.closest('[data-known]')){if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderGuide()}
   if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;const con=findConcept(id);
-    mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
+    mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
 });
 function findConcept(id){for(const g of S.sets[cur].guide.groups)for(const c of g.concepts||[])if(c.id===id)return c}
 $('#gOpen').onclick=()=>{S.sets[cur].gState.closed=[];touch();renderGuide()};
@@ -899,7 +917,7 @@ function mountChat(slot,context,chips,title,focus=true){
   slot.appendChild(el);
   const hist=[];const msgs=el.querySelector('.msgs');const inp=el.querySelector('input');let busy=false;
   const {mat}=corpus(150000);
-  const sys=`You are a patient, sharp tutor helping a student master material for a test. Use the course material as the source of truth; if you go beyond it, say so. Be concise and concrete (aim for under 180 words unless asked for more), use short bullet lists where they help, and end with a quick check question only when useful.
+  const sys=`You are a patient, sharp tutor helping a student master material for a test. Use the course material as the source of truth; if you go beyond it, say so. Be concise and concrete (aim for under 180 words unless asked for more), use short bullet lists where they help, and end with a quick check question only when useful. When asked for an easy way to remember something, give one short, vivid memory trick (a mnemonic, acronym, rhyme, analogy or story) tied to the exact fact, then one line on how it maps back.
 ${testInfo()}
 <material>\n${mat}\n</material>\n\n${context}\n\n`;
   async function send(q){
@@ -942,6 +960,8 @@ async function makeTest({missed,from}){
   $$('#genTest,#genMissed').forEach(b=>b.disabled=true);
   if(from){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden')}
   stat.textContent='Writing your test…';
+  const id=uid(),setId=cur;let started=false;
+  const test={setId:cur,classId:curC,level:lv,format,focus:focus||'',title:'Practice test',questions:[],answers:{},created:Date.now(),done:false,missed:!!missed,writing:true,expected:n};
   const guideConcepts=S.sets[cur].guide?S.sets[cur].guide.groups.flatMap(g=>(g.concepts||[]).map(c=>c.name)):[];
   try{
     const r=await ask(`You are writing a practice test for a student, using ONLY the course material below as the source of truth (the syllabus is for context about scope).
@@ -962,24 +982,40 @@ Return ONLY valid JSON, no other text:
 {"type":"mcq","concept":"concept tested","q":"question","options":[{"t":"option text","ok":true,"why":"why this is right / wrong"}],"explain":"the key idea, 1-3 sentences"},
 {"type":"short","concept":"...","q":"question","answer":"model answer","rubric":"the points a full-credit answer must include","explain":"the key idea"}
 ]}`,
-    {modelTier:'complex',onText:({text})=>{const k=(text.match(/"q"\s*:/g)||[]).length;stat.textContent=k?`Writing… question ${Math.min(k,n)} of ${n}`:'Planning the questions…'}});
-    const t=parseJSON(r.text);
-    if(!t.questions?.length)throw new Error('The test came back empty. Try again.');
-    for(const q of t.questions)if(q.options){q.type='mcq';if(q.options.length>2)q.options.sort(()=>Math.random()-.5)}
-    const id=uid();
-    await save('tests',id,{setId:cur,classId:curC,level:lv,format,focus:focus||'',title:t.title||'Practice test',questions:t.questions,answers:{},created:Date.now(),done:false,missed:!!missed});
-    await touch();
-    stat.textContent='';renderTests();runTest(id,0);
-  }catch(e){console.error(e);stat.textContent=e.message;stat.classList.add('err')}
+    {modelTier:'complex',onText:({text})=>{
+      const qs=streamItems(text,'questions');
+      stat.textContent=qs.length?`Writing… ${qs.length} of ${n} questions ready`:'Planning the questions…';
+      if(qs.length>test.questions.length){
+        for(const q of qs.slice(test.questions.length))test.questions.push(prepQ(q));
+        test.title=streamStr(text,'title')||test.title;S.tests[id]=test;
+        if(!started&&cur===setId){started=true;renderTests();runTest(id,0)}
+        else if(run&&run.id===id){if(run.waitNext&&test.questions.length>run.i+1){run.waitNext=false;runTest(id,run.i+1)}else updWriting()}
+      }}});
+    let t;try{t=parseJSON(r.text)}catch(e){t={questions:streamItems(r.text,'questions')}}
+    const fin=t.questions||[];
+    for(const q of fin.slice(test.questions.length))test.questions.push(prepQ(q));
+    if(!test.questions.length)throw new Error('The test came back empty. Try again.');
+    test.title=t.title||test.title;test.writing=false;
+    await save('tests',id,test);await touch();
+    stat.textContent='';renderTests();
+    if(!started&&cur===setId)runTest(id,0);
+    else if(run&&run.id===id){if(run.waitNext&&test.questions.length>run.i+1){run.waitNext=false;runTest(id,run.i+1)}else updWriting()}
+  }catch(e){console.error(e);test.writing=false;
+    if(test.questions.length){await save('tests',id,test);stat.textContent='Stopped after '+test.questions.length+' questions: '+e.message;if(run&&run.id===id)updWriting()}
+    else{delete S.tests[id];stat.textContent=e.message}
+    stat.classList.add('err')}
   $$('#genTest,#genMissed').forEach(b=>b.disabled=false);
 }
+function prepQ(q){if(q.options){q.type='mcq';if(q.options.length>2)q.options.sort(()=>Math.random()-.5)}return q}
+function updWriting(){const t=run&&S.tests[run.id];if(!t)return;const b=$('#nextQ');if(b&&run.waitNext===false&&!t.writing&&run.i+1>=t.questions.length)b.textContent='See my score';const p=$('#qOf');if(p)p.textContent=qOf(t,run.i)}
+function qOf(t,i){return `Question ${i+1} of ${t.writing?Math.max(t.expected||0,t.questions.length):t.questions.length}`+(t.writing?` · ${t.questions.length} written so far`:'')}
 function scoreOf(t){const a=Object.values(t.answers||{});return {got:a.reduce((s,x)=>s+(x.correct?1:x.partial?.5:0),0),answered:a.length,total:t.questions.length}}
 const fmtN=x=>Number.isInteger(x)?x:x.toFixed(1);
 function renderTests(){
   const ts=setTests(cur);
   $('#genMissed').classList.toggle('hidden',!missedConcepts().length);
   $('#testList').innerHTML=ts.map(t=>{const s=scoreOf(t);
-    return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(t.title)}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
+    return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(t.title)}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.writing?'Still being written · ':''}${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
 <button class="sm" data-run="${esc(t.id)}">${t.done?'Review':'Continue'}</button>${t.done?`<button class="sm" data-retake="${esc(t.id)}">Retake</button>`:''}<button class="sm ghost" data-deltest="${esc(t.id)}" aria-label="Delete practice test">✕</button></div>`}).join('')||'<p class="muted">None yet.</p>';
 }
 $('#testList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -990,13 +1026,13 @@ $('#testList').addEventListener('click',async e=>{const b=e.target.closest('butt
 let run=null;
 function backToTests(){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
 function runTest(id,i){
-  run={id,i};const t=S.tests[id];
+  run={id,i,waitNext:false};const t=S.tests[id];
   $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
   if(i<0||i>=t.questions.length)return results();
   const q=t.questions[i];const a=t.answers[i];
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
-<div class="prog"><i style="width:${100*i/t.questions.length}%"></i></div>
-<p class="muted small ui">Question ${i+1} of ${t.questions.length}${q.concept?' · '+esc(q.concept):''}</p>
+<div class="prog"><i style="width:${100*i/Math.max(t.questions.length,t.writing?t.expected||0:0)}%"></i></div>
+<p class="muted small ui"><span id="qOf">${qOf(t,i)}</span>${q.concept?' · '+esc(q.concept):''}</p>
 <div class="qstem">${esc(q.q)}</div>
 <div id="qArea"></div><div id="after"></div>`;
   $('#quit').onclick=backToTests;
@@ -1048,10 +1084,13 @@ function after(t,i,cls,label){
   const yourAns=q.type==='mcq'?`The student picked: ${q.options[t.answers[i].pick].t} (${t.answers[i].correct?'correct':'wrong'})`:`The student wrote: ${t.answers[i].text||'(skipped)'}\nGrader feedback: ${t.answers[i].feedback||''}`;
   const ctx=`The student just answered this practice test question.\nQuestion: ${q.q}\n${q.type==='mcq'?'Options:\n'+q.options.map((o,k)=>`${'ABCDEFGH'[k]}. ${o.t} ${o.ok?'(CORRECT)':''} — ${o.why}`).join('\n'):'Model answer: '+q.answer}\nExplanation: ${q.explain||''}\n${yourAns}`;
   A.innerHTML=`<div class="verdict ${cls}">${label}</div><p class="ex"></p>
-<div class="row" style="margin-top:10px">${i>0?'<button id="prevQ">Previous</button>':''}<button class="pri" id="nextQ">${i+1<t.questions.length?'Next question':'See my score'}</button></div><div id="qChat"></div>`;
+<div class="row" style="margin-top:10px">${i>0?'<button id="prevQ">Previous</button>':''}<button class="pri" id="nextQ">${i+1<t.questions.length||t.writing?'Next question':'See my score'}</button></div><div id="qChat"></div>`;
   A.querySelector('.ex').textContent=q.explain||'';
-  mountChat($('#qChat'),ctx,['Why is that the answer?','Why is my answer wrong?','Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
-  $('#nextQ').onclick=async()=>{if(i+1>=t.questions.length){t.done=true;await save('tests',run.id,t)}runTest(run.id,i+1)};
+  mountChat($('#qChat'),ctx,['Give me an easy way to remember it','Why is that the answer?','Why is my answer wrong?','Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
+  $('#nextQ').onclick=async()=>{
+    if(i+1<t.questions.length)return runTest(run.id,i+1);
+    if(t.writing){run.waitNext=true;$('#nextQ').disabled=true;$('#nextQ').textContent='Writing the next question…';return}
+    t.done=true;await save('tests',run.id,t);runTest(run.id,i+1)};
   if($('#prevQ'))$('#prevQ').onclick=()=>runTest(run.id,i-1);
 }
 function results(){
