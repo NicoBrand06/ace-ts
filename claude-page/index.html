@@ -261,6 +261,10 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 .mPanel h4{font:800 19px/1.25 var(--sans);margin:0 30px 8px 0}
 .mPanel .x{position:absolute;right:10px;top:10px}
 .mPanel ul{padding-left:20px}
+.resTop{display:flex;gap:22px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:18px 22px;border-radius:22px;background:var(--paper);border:1px solid var(--line)}
+.resTop .score{margin:0;line-height:1}.resTxt{flex:1 1 260px;font-size:17px}
+.resBars{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:6px 28px;margin-top:10px}
+.resMore summary{cursor:pointer;font-weight:700;margin-top:10px;color:var(--blue)}
 .qnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 4px}
 .qnav button:disabled{opacity:.35}
 .doneBar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
@@ -287,6 +291,32 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 details.fold{border-top:1px solid var(--line)}details.fold>summary{cursor:pointer;padding:10px 2px;font:700 14px var(--sans);display:flex;gap:6px;align-items:center}
 details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 .mat select.mv{width:auto;flex:none;font-size:12px;padding:4px 6px;min-height:0}
+.nrow{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);padding:12px 4px;cursor:pointer;font-family:var(--sans)}
+.nrow:hover{background:var(--blueBg)}.nrow .nic{font-size:22px}.nrow b{display:block}.nrow small{color:var(--mute)}
+.nvTitle{font:800 28px var(--sans);border:0;background:transparent;color:var(--ink);padding:8px 0;margin:6px 0 4px;width:100%}
+.nvTitle:focus{outline:none;border-bottom:2px solid var(--blue)}
+.ntb{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin-bottom:12px}
+.ntb button{border:0;background:transparent;color:var(--ink);border-radius:8px;padding:6px 10px;font:600 14px var(--sans);cursor:pointer;min-height:0}
+.ntb button:hover,.ntb button.on{background:var(--blueBg);color:var(--blue)}
+.ntb .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
+.ntb .nvBeside{margin-left:auto;display:flex;gap:6px;align-items:center}.ntb select{width:auto;min-height:0;padding:4px 8px;font-size:13px}
+.ntb button.rec{background:var(--hi);color:#fff}
+.ntb .pc{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line)}.ntb .pc.on{box-shadow:0 0 0 2px var(--ink)}
+.nvSplit{display:block}.nvSplit.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.nvRef{max-height:75vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}.nvRef canvas{display:block;margin:0 auto 10px;border-radius:6px;box-shadow:var(--shadow)}
+.nvEd{min-height:60vh;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font:16px/1.65 var(--sans);color:var(--ink);outline:none}
+.nvSplit.two .nvEd{max-height:75vh;overflow:auto}
+.nvEd h1{font-size:26px;margin:14px 0 6px}.nvEd h2{font-size:20px;margin:12px 0 4px}.nvEd mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}
+.nvEd ul.chk{list-style:none;padding-left:4px}.nvEd ul.chk>li{position:relative;padding-left:28px}
+.nvEd ul.chk>li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--blue);border-radius:5px;cursor:pointer}
+.nvEd ul.chk>li.done{text-decoration:line-through;color:var(--mute)}.nvEd ul.chk>li.done::before{background:var(--blue);content:"✓";color:#fff;font-size:12px;line-height:16px;text-align:center}
+.pdfPages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 40px}
+.ppage{position:relative;box-shadow:var(--shadow);background:#fff}.ppage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.ppage .ov{touch-action:none;cursor:crosshair}.pdfPages[data-tool=pan] .ov{touch-action:auto;cursor:default}.pdfPages[data-tool=text] .ov{cursor:text}.pdfPages[data-tool=erase] .ov{cursor:cell}
+.ppage .tl{position:absolute;inset:0;pointer-events:none}
+.ptext{position:absolute;pointer-events:auto;min-width:40px;padding:2px 4px;font-family:var(--sans);font-weight:600;line-height:1.25;white-space:pre-wrap;outline:1px dashed transparent;background:rgba(255,255,255,.6);border-radius:4px}
+.ptext:focus{outline-color:var(--blue)}
+@media (max-width:800px){.nvSplit.two{grid-template-columns:1fr}}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcTopics{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 .fcTopics>button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}
@@ -389,6 +419,33 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 <div class="cgrid" id="cgrid"></div>
 </section>
 
+<!-- NOTE EDITOR -->
+<section id="noteView" class="hidden">
+<div class="row" style="justify-content:space-between;align-items:center">
+<button class="crumb" id="nvBack">← Class</button>
+<div class="row"><span class="muted small ui" id="nvSaved"></span><button class="sm" id="nvToMat" title="Save this note's text as class material so study guides, flashcards and practice tests use it">Use in study guides</button><button class="sm ghost" id="nvDel">Delete</button></div>
+</div>
+<input id="nvTitle" class="nvTitle" aria-label="Note title" placeholder="Untitled note">
+<div id="nvDoc" class="hidden">
+<div class="ntb" id="ntb">
+<button data-cmd="h1" title="Heading">H1</button><button data-cmd="h2" title="Subheading">H2</button><button data-cmd="p" title="Normal text">¶</button>
+<span class="sep"></span><button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="underline" title="Underline"><u>U</u></button><button data-cmd="hilite" title="Highlight"><mark>H</mark></button>
+<span class="sep"></span><button data-cmd="ul" title="Bullet list">• List</button><button data-cmd="ol" title="Numbered list">1. List</button><button data-cmd="chk" title="Checklist">☑ Checklist</button>
+<span class="sep"></span><button id="nvMic" class="hidden" title="Type by talking">🎤 Dictate</button>
+<label class="ui small nvBeside">Slides beside: <select id="nvRef"><option value="">None</option></select></label>
+</div>
+<div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div><div class="nvEd" id="nvEd" contenteditable="true" spellcheck="true" aria-label="Note"></div></div>
+</div>
+<div id="nvPdf" class="hidden">
+<div class="ntb" id="ptb">
+<button data-tool="pen" class="on">✏️ Pen</button><button data-tool="hl">🖍 Highlighter</button><button data-tool="text">T Text</button><button data-tool="erase">⌫ Eraser</button><button data-tool="pan">✋ Scroll</button>
+<span class="sep"></span><span id="pCols"></span>
+<span class="sep"></span><button id="pUndo">↶ Undo</button><span class="muted small ui" id="pStat"></span>
+</div>
+<div class="pdfPages" id="pdfPages"></div>
+</div>
+</section>
+
 <!-- IMPORT -->
 <section id="importView" class="hidden">
 <h2>Import a class</h2>
@@ -421,6 +478,7 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 <div class="tabs" id="cTabs">
 <button data-tab="ctests"><b>1</b>Quizzes &amp; exams</button>
 <button data-tab="cmat"><b>2</b>Class material</button>
+<button data-tab="cnotes"><b>3</b>Notes</button>
 </div>
 
 <div id="tab-ctests" class="tab">
@@ -450,6 +508,14 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 <div class="row" style="margin-top:10px"><button class="pri sm" type="submit">Add test</button><button class="sm ghost" type="button" id="atCancel">Cancel</button></div>
 </form>
 <div id="cTestList"></div>
+</div>
+</div>
+
+<div id="tab-cnotes" class="tab hidden">
+<div class="card">
+<div class="row" style="justify-content:space-between"><h3>Notes</h3><div class="row"><button class="sm pri" id="nNew">+ Typed note</button><button class="sm" id="nPdf">🖍 Mark up a PDF</button></div></div>
+<p class="muted small">Type notes like a doc (with your slides beside them, and dictation), or write, draw and highlight right on a PDF. Tap "Use in study guides" in a note to feed it into your guides, flashcards and tests.</p>
+<div id="noteList"></div>
 </div>
 </div>
 
@@ -677,7 +743,7 @@ function dueText(date){if(!date)return '';const [y,m,d]=date.split('-').map(Numb
 
 // ---------- storage ----------
 let db=null, me=null;
-const S={classes:{},sets:{},mats:{},tests:{}};
+const S={classes:{},sets:{},mats:{},tests:{},notes:{}};
 const col=n=>db.collection('data/users/'+me+'/lists/'+n);
 async function save(kind,id,data){S[kind][id]=data;if(!db)return;try{await col(kind).doc(id).set(data)}catch(e){console.error(e);note('Could not save: '+(e.message||e.code),true)}}
 async function remove(kind,id){delete S[kind][id];if(!db)return;try{await col(kind).doc(id).delete()}catch(e){console.error(e)}}
@@ -689,7 +755,7 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
+  try{for(const k of ['classes','sets','mats','tests','notes']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
@@ -735,7 +801,7 @@ function parseJSON(t){t=t.replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t
 // ---------- lookups ----------
 const classSets=cid=>Object.entries(S.sets).filter(([,s])=>s.classId===cid).map(([k,s])=>({id:k,...s})).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.created-b.created);
 const classMats=cid=>Object.entries(S.mats).filter(([,m])=>m.classId===cid).map(([k,m])=>({id:k,...m}));
-function matGroups(cid){const g={};for(const m of classMats(cid).sort((a,b)=>a.added-b.added||a.part-b.part)){const k=m.group||m.id;(g[k]=g[k]||{id:k,name:m.name,kind:m.kind,folder:m.folder||'',t:'',added:m.added}).t+=m.text}return Object.values(g)}
+function matGroups(cid){const g={};for(const m of classMats(cid).sort((a,b)=>a.added-b.added||a.part-b.part)){const k=m.group||m.id;(g[k]=g[k]||{id:k,name:m.name,kind:m.kind,folder:m.folder||'',t:'',added:m.added}).t+=m.text;if(m.asset)g[k].asset=m.asset}return Object.values(g)}
 const setTests=id=>Object.entries(S.tests).filter(([,t])=>t.setId===id).map(([k,t])=>({id:k,...t})).sort((a,b)=>b.created-a.created);
 const KIND={syllabus:'Syllabus',material:'Material',example:'Old exam'};
 
@@ -748,7 +814,7 @@ function renderSide(){$('#homeBtn')?.classList.remove('on');
 ${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
 }
 $('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
-function show(v){for(const x of ['empty','homeView','importView','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
+function show(v){for(const x of ['empty','homeView','importView','classView','setView','noteView'])$('#'+x).classList.toggle('hidden',x!==v)}
 function relTime(t){if(!t)return '';const d=Math.round((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString()}
 function openHome(){curC=null;cur=null;renderSide();show('homeView');$('#homeBtn').classList.add('on');
   const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0));
@@ -771,7 +837,7 @@ $('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 function openClass(id,tab){
   if(!S.classes[id])return;curC=id;cur=null;renderSide();show('classView');
   const c=S.classes[id];$('#cvName').textContent=c.name;showCInfo();$('#cvBox').open=false;
-  tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();$('#sylOut').innerHTML='';$('#sylStat').textContent='';
+  tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();try{renderNotes()}catch(e){console.error(e)}$('#sylOut').innerHTML='';$('#sylStat').textContent='';
 }
 async function touchC(){const c=S.classes[curC];c.updated=Date.now();await save('classes',curC,c)}
 $('#editClass').onclick=()=>{const c=S.classes[curC];
@@ -867,12 +933,12 @@ async function addMaterial(name,text,kind,folder){
   await touchC();return group;
 }
 let target=null; // where the file picker drops into: 'class' or 'set'
-const fileIn=$('#fileIn');
+const fileIn=$('#fileIn');const FILE_ACCEPT=fileIn.accept;
 function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target=which;fileIn.click()}};
   el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
   el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;const fs=[...e.dataTransfer.files];snapFiles(fs).then(x=>handleFiles(x)).catch(err=>mstat(err.message,true))}}
 wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
-fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='import')importClass(fs);else if(target==='atest'){atStaged.push(...fs);atShow()}else handleFiles(fs)};
+fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='notepdf')addNotePdf(fs);else if(target==='import')importClass(fs);else if(target==='atest'){atStaged.push(...fs);atShow()}else handleFiles(fs)};
 $('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
   try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
 function mstat(t,bad){const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
@@ -886,6 +952,7 @@ async function handleFiles(files,forceKind){
     try{
       const text=await fileToText(f);
       const g=await addMaterial(f.name,text,kind);
+      if(/\.pdf$/i.test(f.name)){const aid=await uploadAsset(f);const m=S.mats[g+'-0'];if(aid&&m){m.asset=aid;await save('mats',g+'-0',m)}}
       if(target==='set'&&cur){const s=S.sets[cur];s.include=[...new Set([...(s.include||[]),g])];await save('sets',cur,s);renderInc()}
       renderMats();renderClassTests();
       mstat('Added '+f.name+'.');
@@ -1198,6 +1265,120 @@ function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k
   p.querySelector('[data-known]').onclick=()=>{if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderMap(curGuide());mOpen(id)};
   p.querySelector('[data-ask]').onclick=()=>{const slot=p.querySelector('.chatSlot');if(slot.firstChild)return;mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${c.name}\nExplanation: ${c.explain}\nKey points: ${(c.points||[]).join('; ')}\n${c.example?'Example: '+c.example:''}\n${c.trap?'Common trap: '+c.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?'],'Ask about this concept')};
 }
+
+// ---------- notes ----------
+let assetsNs=null;
+async function getAssets(){if(assetsNs!==null)return assetsNs;try{assetsNs=(await claude.use('assets'))||false}catch(e){assetsNs=false}return assetsNs}
+async function uploadAsset(file){const a=await getAssets();if(!a)return null;try{const r=await a.upload(file);return r?.id||null}catch(e){console.error(e);return null}}
+async function assetBytes(id){const a=await getAssets();if(a&&a.blob){const b=await a.blob(id);if(b)return await b.arrayBuffer()}const r=await fetch('/_blob/'+id);if(!r.ok)throw new Error('Could not open the saved PDF');return await r.arrayBuffer()}
+const classPdfs=cid=>matGroups(cid).filter(g=>g.asset);
+const classNotes=cid=>Object.entries(S.notes).filter(([,n])=>n.classId===cid).map(([id,n])=>({id,...n})).sort((a,b)=>(b.updated||0)-(a.updated||0));
+function renderNotes(){const ns=classNotes(curC);
+  $('#noteList').innerHTML=ns.map(n=>`<button class="nrow" data-n="${esc(n.id)}"><span class="nic">${n.type==='pdf'?'🖍':'📝'}</span><span><b>${esc(n.title||'Untitled note')}</b><small>${n.type==='pdf'?'Marked-up PDF · '+esc(n.pdfName||''):'Typed note'} · ${relTime(n.updated)}</small></span></button>`).join('')||'<p class="muted">No notes yet. Start a typed note, or mark up one of your PDFs.</p>';}
+$('#noteList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openNote(b.dataset.n)});
+async function newNote(o){const id=uid();await save('notes',id,{classId:curC,title:'',created:Date.now(),updated:Date.now(),...o});openNote(id)}
+$('#nNew').onclick=()=>newNote({type:'doc',html:''});
+$('#nPdf').onclick=()=>{const ps=classPdfs(curC);
+  dialog('Mark up a PDF',`<p class="small">Pick a PDF from this class, or add a new one.</p>${ps.map(g=>`<button class="sm" style="display:block;margin:6px 0;text-align:left" data-pick="${esc(g.id)}">📄 ${esc(g.name)}</button>`).join('')||'<p class="muted small">No saved PDFs in this class yet. PDFs you add from now on can be marked up.</p>'}<button class="sm pri" data-pick="__new" style="margin-top:8px">+ Add a PDF</button>`,'Cancel',()=>{});
+  $('#dlgB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('#dlg').classList.add('hidden');
+    if(b.dataset.pick==='__new'){target='notepdf';fileIn.accept='.pdf';fileIn.click();return}
+    const g=classPdfs(curC).find(x=>x.id===b.dataset.pick);newNote({type:'pdf',asset:g.asset,pdfName:g.name,title:g.name.replace(/\.pdf$/i,'')+' (notes)',ann:{}})}};
+async function addNotePdf(files){const f=files.find(x=>/\.pdf$/i.test(x.name));fileIn.accept=FILE_ACCEPT;if(!f)return;
+  const id=await uploadAsset(f);if(!id){alert('Saving PDFs is not available here.');return}
+  target='class';try{const text=await fileToText(f);const g=await addMaterial(f.name,text,'f:Lectures');const m=S.mats[g+'-0'];if(m){m.asset=id;await save('mats',g+'-0',m)}renderMats()}catch(e){console.error(e)}
+  newNote({type:'pdf',asset:id,pdfName:f.name,title:f.name.replace(/\.pdf$/i,'')+' (notes)',ann:{}})}
+
+let curN=null,nSaveT=null;
+function nTouch(){const n=S.notes[curN];if(!n)return;n.updated=Date.now();$('#nvSaved').textContent='Saving…';clearTimeout(nSaveT);nSaveT=setTimeout(async()=>{await save('notes',curN,n);$('#nvSaved').textContent='Saved'},700)}
+async function nFlush(){if(nSaveT&&curN&&S.notes[curN]){clearTimeout(nSaveT);nSaveT=null;await save('notes',curN,S.notes[curN])}}
+$('#nvBack').onclick=async()=>{await nFlush();stopMic();const c=S.notes[curN]?.classId;curN=null;openClass(c,'cnotes')};
+$('#nvTitle').oninput=()=>{S.notes[curN].title=$('#nvTitle').value;nTouch()};
+$('#nvDel').onclick=()=>dialog('Delete this note?','<p>This can\'t be undone.</p>','Delete',async()=>{const c=S.notes[curN].classId;await remove('notes',curN);curN=null;openClass(c,'cnotes')});
+$('#nvToMat').onclick=async()=>{const n=S.notes[curN];let text=n.type==='doc'?htmlToText(n.html||''):Object.entries(n.ann||{}).map(([p,a])=>(a.texts||[]).map(t=>`Page ${+p+1}: ${t.t}`).join('\n')).join('\n');
+  if(!text.trim()){$('#nvSaved').textContent='Nothing to add yet';return}
+  target='class';const prev=matGroups(n.classId).find(g=>g.id===n.matGroup);if(prev)for(const m of classMats(n.classId))if((m.group||m.id)===prev.id)await remove('mats',m.id);
+  n.matGroup=await addMaterial('Note: '+(n.title||'Untitled'),text,'f:Notes');nTouch();$('#nvSaved').textContent='Added to class material (Notes folder)'};
+function openNote(id){const n=S.notes[id];if(!n)return;curN=id;curC=n.classId;cur=null;renderSide();show('noteView');
+  $('#nvTitle').value=n.title||'';$('#nvSaved').textContent='';
+  $('#nvDoc').classList.toggle('hidden',n.type!=='doc');$('#nvPdf').classList.toggle('hidden',n.type!=='pdf');
+  if(n.type==='doc')openDoc(n);else openPdf(n)}
+
+// typed notes
+const OKTAG=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H1','H2','H3','UL','OL','LI','MARK','SPAN']);
+function cleanHtml(h){const d=new DOMParser().parseFromString('<body>'+h+'</body>','text/html');
+  const walk=el=>{for(const c of [...el.childNodes]){if(c.nodeType===3)continue;if(c.nodeType!==1||!OKTAG.has(c.tagName)){if(c.nodeType===1&&!['SCRIPT','STYLE','IFRAME','OBJECT','EMBED'].includes(c.tagName)){walk(c);c.replaceWith(...c.childNodes)}else c.remove();continue}
+    for(const a of [...c.attributes])if(!(a.name==='class'&&/^(chk|done)( done)?$/.test(a.value))&&a.name!=='data-done')c.removeAttribute(a.name);walk(c)}};
+  walk(d.body);return d.body.innerHTML}
+function htmlToText(h){const d=new DOMParser().parseFromString('<body>'+cleanHtml(h).replace(/<\/(p|div|h1|h2|h3|li)>/g,'$&\n').replace(/<br>/g,'\n')+'</body>','text/html');return d.body.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+function openDoc(n){const ed=$('#nvEd');ed.innerHTML=cleanHtml(n.html||'')||'<p><br></p>';
+  const sel=$('#nvRef');sel.innerHTML='<option value="">None</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>${esc(g.name)}</option>`).join('');
+  showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));if(!n.html)ed.focus()}
+$('#nvEd').addEventListener('input',()=>{S.notes[curN].html=$('#nvEd').innerHTML;nTouch()});
+$('#nvEd').addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
+$('#nvEd').addEventListener('click',e=>{const li=e.target.closest('ul.chk>li');if(!li)return;const r=li.getBoundingClientRect();if(e.clientX-r.left<28){li.classList.toggle('done');$('#nvEd').dispatchEvent(new Event('input'))}});
+$('#nvEd').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()])}});
+$('#ntb').addEventListener('mousedown',e=>{if(e.target.closest('[data-cmd]'))e.preventDefault()});
+$('#ntb').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(!b)return;const c=b.dataset.cmd;$('#nvEd').focus();
+  if(c==='h1'||c==='h2'||c==='p')document.execCommand('formatBlock',false,c==='p'?'P':c.toUpperCase());
+  else if(c==='ul')document.execCommand('insertUnorderedList');else if(c==='ol')document.execCommand('insertOrderedList');
+  else if(c==='hilite'){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const inMark=s.anchorNode?.parentElement?.closest('mark');if(inMark){inMark.replaceWith(...inMark.childNodes)}else{const r=s.getRangeAt(0);const m=document.createElement('mark');try{r.surroundContents(m)}catch(err){m.appendChild(r.extractContents());r.insertNode(m)}}}
+  else if(c==='chk'){document.execCommand('insertUnorderedList');const li=getSelection().anchorNode?.parentElement?.closest('ul')||getSelection().anchorNode?.closest?.('ul');if(li)li.classList.toggle('chk')}
+  else document.execCommand(c);
+  $('#nvEd').dispatchEvent(new Event('input'))});
+$('#nvRef').onchange=()=>{S.notes[curN].ref=$('#nvRef').value;nTouch();showRef(S.notes[curN].ref)};
+async function showRef(asset){const pane=$('#nvRefPane');$('#nvSplit').classList.toggle('two',!!asset);pane.classList.toggle('hidden',!asset);pane.innerHTML='';if(!asset)return;
+  pane.innerHTML='<p class="muted small" style="padding:10px">Loading slides…</p>';
+  try{const lib=await pdfLib();const pdf=await lib.getDocument({data:await assetBytes(asset)}).promise;pane.innerHTML='';
+    for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const w=Math.max(280,pane.clientWidth-20);const v0=pg.getViewport({scale:1});const sc=w/v0.width*(window.devicePixelRatio||1);const v=pg.getViewport({scale:sc});
+      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.width=w+'px';pane.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(!$('#nvRefPane').contains(cv))return}}
+  catch(e){console.error(e);pane.innerHTML=`<p class="err small" style="padding:10px">${esc(e.message)}</p>`}}
+// dictation
+let dict=null,micOn=false;
+async function getDictation(){if(dict!==null)return dict;try{dict=(await claude.use('dictation'))||false}catch(e){dict=false}
+  if(dict){dict.onFinal(({text})=>{if(!micOn||!text)return;$('#nvEd').focus();document.execCommand('insertText',false,text.trim()+' ');$('#nvEd').dispatchEvent(new Event('input'))});
+    dict.onState(({state})=>{micOn=state==='listening';$('#nvMic').textContent=micOn?'⏹ Stop dictating':'🎤 Dictate';$('#nvMic').classList.toggle('rec',micOn)})}return dict}
+$('#nvMic').onclick=()=>{if(!dict)return;if(micOn){dict.stop().catch(()=>{});return}dict.start().catch(e=>{$('#nvSaved').textContent=e?.code==='not_granted'?'Microphone not allowed':'Could not start dictation'})};
+function stopMic(){if(dict&&micOn)dict.stop().catch(()=>{})}
+
+// PDF markup
+const PCOL=['#e02d3c','#3b4bff','#12a368','#16181d','#ffd400','#ff6a3d'];let pTool='pen',pColor='#e02d3c',pHist=[],pPages=[];
+$('#pCols').innerHTML=PCOL.map(c=>`<button class="pc ${c===pColor?'on':''}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');
+$('#ptb').addEventListener('click',e=>{const t=e.target.closest('[data-tool]'),c=e.target.closest('[data-col]');
+  if(t){pTool=t.dataset.tool;$$('#ptb [data-tool]').forEach(x=>x.classList.toggle('on',x===t));if(pTool==='hl'&&!['#ffd400','#12a368','#3b4bff','#ff6a3d'].includes(pColor))setCol('#ffd400');$('#pdfPages').dataset.tool=pTool}
+  if(c)setCol(c.dataset.col)});
+function setCol(c){pColor=c;$$('#ptb [data-col]').forEach(x=>x.classList.toggle('on',x.dataset.col===c))}
+$('#pUndo').onclick=()=>{const h=pHist.pop();if(!h)return;const a=pAnn(h.p);const arr=a[h.k];const i=arr.indexOf(h.item);if(h.op==='add'&&i>=0)arr.splice(i,1);else if(h.op==='del')arr.push(h.item);drawPage(h.p);nTouch()};
+function pAnn(p){const n=S.notes[curN];if(!n.ann||typeof n.ann!=='object')n.ann={};const a=n.ann[p]||(n.ann[p]={});if(!Array.isArray(a.strokes))a.strokes=[];if(!Array.isArray(a.texts))a.texts=[];return a}
+async function openPdf(n){const box=$('#pdfPages');box.innerHTML='<p class="muted" style="padding:20px">Opening PDF…</p>';pHist=[];pPages=[];box.dataset.tool=pTool;const myN=curN;
+  try{const lib=await pdfLib();const pdf=await lib.getDocument({data:await assetBytes(n.asset)}).promise;if(curN!==myN)return;box.innerHTML='';
+    const W=Math.min(980,box.clientWidth-8),dpr=window.devicePixelRatio||1;
+    for(let i=0;i<pdf.numPages;i++){$('#pStat').textContent=`Page ${i+1} of ${pdf.numPages}`;const pg=await pdf.getPage(i+1);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:W/v0.width*dpr});
+      const wrap=document.createElement('div');wrap.className='ppage';wrap.style.width=W+'px';wrap.style.height=(v.height/dpr)+'px';wrap.dataset.p=i;
+      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;const ov=document.createElement('canvas');ov.width=v.width;ov.height=v.height;ov.className='ov';
+      const tl=document.createElement('div');tl.className='tl';wrap.append(cv,ov,tl);box.appendChild(wrap);
+      pPages[i]={wrap,ov,tl,W,H:v.height/dpr};await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(curN!==myN)return;drawPage(i);wirePage(i)}
+    $('#pStat').textContent=''}
+  catch(e){console.error(e);box.innerHTML=`<p class="err" style="padding:20px">${esc(e.message)}</p>`}}
+// coordinates stored as 0..1000 of page width
+function drawPage(i){const P=pPages[i];if(!P)return;const a=pAnn(i),ctx=P.ov.getContext('2d'),s=P.ov.width/1000;ctx.clearRect(0,0,P.ov.width,P.ov.height);
+  for(const st of a.strokes){if(!st.pts?.length)continue;ctx.save();ctx.globalAlpha=st.tool==='hl'?.35:1;ctx.globalCompositeOperation=st.tool==='hl'?'multiply':'source-over';ctx.strokeStyle=st.c;ctx.lineWidth=st.w*s;ctx.lineCap=st.tool==='hl'?'butt':'round';ctx.lineJoin='round';
+    ctx.beginPath();st.pts.forEach(([x,y],k)=>k?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));if(st.pts.length===1)ctx.lineTo(st.pts[0][0]*s+.1,st.pts[0][1]*s);ctx.stroke();ctx.restore()}
+  P.tl.innerHTML='';a.texts.forEach(t=>P.tl.appendChild(textBox(i,t)))}
+function textBox(i,t){const P=pPages[i],k=P.W/1000;const d=document.createElement('div');d.className='ptext';d.contentEditable='true';d.textContent=t.t||'';d.style.left=t.x*k+'px';d.style.top=t.y*k+'px';d.style.color=t.c;d.style.fontSize=(t.s||16)*k+'px';
+  d.oninput=()=>{t.t=d.textContent;nTouch()};d.onblur=()=>{if(!d.textContent.trim()){const a=pAnn(i);a.texts=a.texts.filter(x=>x!==t);nTouch();d.remove()}};
+  d.onpointerdown=e=>{if(pTool==='erase'){e.stopPropagation();const a=pAnn(i);a.texts=a.texts.filter(x=>x!==t);pHist.push({p:i,k:'texts',op:'del',item:t});nTouch();d.remove()}};return d}
+let pendText=null;function focusEnd(d){if(document.activeElement===d)return;d.focus();const r=document.createRange();r.selectNodeContents(d);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}
+function wirePage(i){const P=pPages[i];let st=null;
+  const pt=e=>{const r=P.ov.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*10000)/10,Math.round((e.clientY-r.top)/r.width*10000)/10]};
+  P.ov.addEventListener('pointerdown',e=>{if(pTool==='pan'||e.button>0)return;e.preventDefault();const p=pt(e);
+    if(pTool==='text'){const t={x:p[0],y:p[1]-10,t:'',c:pColor==='#ffd400'?'#16181d':pColor,s:16};pAnn(i).texts.push(t);pHist.push({p:i,k:'texts',op:'add',item:t});const d=textBox(i,t);P.tl.appendChild(d);pendText=d;setTimeout(()=>focusEnd(d),150);return}
+    if(pTool==='erase'){eraseAt(i,p);st={erase:true};P.ov.setPointerCapture(e.pointerId);return}
+    st={tool:pTool,c:pColor,w:pTool==='hl'?16:2.4,pts:[p]};pAnn(i).strokes.push(st);P.ov.setPointerCapture(e.pointerId);drawPage(i)});
+  P.ov.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);if(st.erase){eraseAt(i,p);return}const l=st.pts[st.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.2)return;
+    if(st.tool==='hl')p[1]=st.pts[0][1]+(Math.abs(p[1]-st.pts[0][1])<6?0:p[1]-st.pts[0][1]);st.pts.push(p);drawPage(i)});
+  const end=()=>{if(pendText){const d=pendText;pendText=null;setTimeout(()=>focusEnd(d),0)}if(st&&!st.erase){pHist.push({p:i,k:'strokes',op:'add',item:st});nTouch()}st=null};
+  P.ov.addEventListener('pointerup',end);P.ov.addEventListener('pointercancel',end)}
+function eraseAt(i,p){const a=pAnn(i);const hit=a.strokes.find(s=>s.pts.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<Math.max(8,s.w)));if(hit){a.strokes=a.strokes.filter(s=>s!==hit);pHist.push({p:i,k:'strokes',op:'del',item:hit});drawPage(i);nTouch()}}
 
 // ---------- flashcards ----------
 let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null,fcTopic='',fcKeyOnly=false;
@@ -1536,10 +1717,12 @@ function results(){
   const rows=Object.entries(by).sort((a,b)=>a[1].g/a[1].n-b[1].g/b[1].n);
   const R=$('#testRun');
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
-<div class="hero" style="margin-top:16px"><div><div class="score">${pct}%</div><p class="ui">${fmtN(s.got)} of ${s.total} correct</p>
-<p>${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p>
-${doneBar(t)}</div>
-<div class="card"><h3 style="margin-bottom:8px">By concept</h3><div class="bars">${rows.map(([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`).join('')}</div></div></div>`;
+<div class="resTop"><div class="score">${pct}%</div><div class="resTxt"><p class="ui" style="margin:0;font-weight:700">${fmtN(s.got)} of ${s.total} correct</p>
+<p style="margin:4px 0 0">${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p></div></div>
+${doneBar(t)}
+<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">By concept</h3><span class="muted small ui">Weakest first</span></div>
+${(()=>{const bar=([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`;const weak=rows.filter(([,v])=>v.g<v.n),strong=rows.filter(([,v])=>v.g>=v.n);
+return `<div class="bars resBars">${(weak.length?weak:rows).slice(0,8).map(bar).join('')}</div>${rows.length>8||(weak.length&&strong.length)?`<details class="resMore"><summary class="ui">Show all ${rows.length} concepts${weak.length?` (${strong.length} fully right)`:''}</summary><div class="bars resBars">${rows.slice(weak.length?Math.min(8,weak.length):8).filter(r=>!(weak.length?weak:rows).slice(0,8).includes(r)).map(bar).join('')}</div></details>`:''}`})()}</div>`;
   $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);
   renderTests();
 }

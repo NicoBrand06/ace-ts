@@ -78,7 +78,7 @@ window.ACE_SITE = true;
 
   // ---------- backup / restore ----------
   async function backup() {
-    const all = await tx('readonly', async st => { const [k, v] = await Promise.all([req(st.getAllKeys()), req(st.getAll())]); return k.map((key, i) => [key, v[i]]); });
+    const all = await tx('readonly', async st => { const [k, v] = await Promise.all([req(st.getAllKeys()), req(st.getAll())]); return k.map((key, i) => [key, v[i]]).filter(([key]) => !String(key).startsWith('blob/')); });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'ace-ts', v: 1, docs: all })], { type: 'application/json' }));
     a.download = 'ace-ts-backup-' + new Date().toISOString().slice(0, 10) + '.json'; a.click();
@@ -101,7 +101,13 @@ window.ACE_SITE = true;
     row.querySelector('#bkF').onchange = e => e.target.files[0] && restore(e.target.files[0]).catch(err => alert(err.message));
   });
 
-  const ns = { sample, db, user: { id: async () => 'local' } };
+  // ---------- assets (PDFs for notes, kept in this browser) ----------
+  const assets = {
+    upload: async blob => { const id = 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); await tx('readwrite', st => req(st.put(blob, 'blob/' + id))); return { id, url: URL.createObjectURL(blob), sizeBytes: blob.size, contentType: blob.type }; },
+    blob: id => tx('readonly', st => req(st.get('blob/' + id))),
+    delete: id => tx('readwrite', st => req(st.delete('blob/' + id))),
+  };
+  const ns = { sample, db, assets, user: { id: async () => 'local' } };
   window.claude = { use: async name => ns[name] || null };
 
   // ---------- Canvas import (real API, the student's own token) ----------
