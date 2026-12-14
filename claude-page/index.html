@@ -416,7 +416,7 @@ details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-mar
 .setPanel .opts2 button.on{border-color:var(--blue);color:var(--blue);box-shadow:0 0 0 2px var(--blueBg)}
 .swatch{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px!important;min-height:0!important}
 .swatch i{display:flex;width:44px;height:22px;border-radius:999px;overflow:hidden}.swatch i b{flex:1}
-.setRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.setRow{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .setRow span small{display:block;color:var(--mute);font-size:13px}
 .tog{width:46px;height:26px;min-height:0!important;padding:0!important;border-radius:999px!important;border:0!important;background:var(--line)!important;position:relative;flex:none}
 .tog::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s}
@@ -482,7 +482,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 </style>
 </head>
 <body>
-<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0" data-tip="Your classes, tests, notes and progress save automatically as you go. Nothing to click.">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings" data-tip="Light or dark mode, color schemes, fonts, text size, focus timer and other options.">⚙ Settings</button></div><div class="row">
+<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button></div><div class="row">
 <div class="brand">
 <h1>Ace<mark>.TS</mark></h1>
 <span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
@@ -1938,17 +1938,6 @@ ${testInfo()}
   if(focus)inp.focus();
 }
 
-// ---------- hover info (header) ----------
-{const tip=document.createElement('div');tip.className='ftip hidden';tip.setAttribute('role','tooltip');document.body.appendChild(tip);
-const showTip=el=>{const t=el.dataset.tip;if(!t)return;tip.textContent=t;tip.classList.remove('hidden');const r=el.getBoundingClientRect(),w=tip.offsetWidth;
-  tip.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';tip.style.top=(r.bottom+8)+'px'};
-const hideTip=()=>tip.classList.add('hidden');
-const hdr=document.querySelector('header.top');
-hdr.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el);else hideTip()});
-hdr.addEventListener('mouseleave',hideTip);
-hdr.addEventListener('focusin',e=>{const el=e.target.closest('[data-tip]');if(el)showTip(el)});hdr.addEventListener('focusout',hideTip);
-addEventListener('scroll',hideTip,{passive:true});}
-
 // ---------- settings ----------
 const ACC=[['','Electric','#3b4bff','#ff6a3d'],['ocean','Ocean','#0a7ea4','#00b39f'],['forest','Forest','#2f7d32','#e09a00'],['grape','Grape','#7b3fe4','#e0338a'],['sunset','Sunset','#e2541d','#d81b60'],['sakura','Sakura','#d14d8b','#8a5cf5'],['mono','Mono','#2b2f3a','#9aa0bd']];
 $('#accSet').innerHTML=ACC.map(([v,n,a,b])=>`<button class="swatch" data-v="${v}"><i><b style="background:${a}"></b><b style="background:${b}"></b></i>${n}</button>`).join('');
@@ -1966,7 +1955,7 @@ function applyPrefs(){const r=document.documentElement;
 let fcBackFirstTouched=false;
 function savePrefs(){try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();save('prefs','me',{...PREFS})}
 $('#setOpen').onclick=()=>$('#setPanel').classList.toggle('hidden');$('#setX').onclick=()=>$('#setPanel').classList.add('hidden');
-$('#setPanel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const g=b.closest('[data-set]');
+$('#setPanel').addEventListener('click',e=>{let b=e.target.closest('button');const row=e.target.closest('.setRow');if(!b&&row)b=row.querySelector('[data-tog]');if(!b)return;const g=b.closest('[data-set]');
   if(g){PREFS[g.dataset.set]=b.dataset.v;savePrefs()}else if(b.dataset.tog){PREFS[b.dataset.tog]=!PREFS[b.dataset.tog];savePrefs()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#setPanel').classList.add('hidden')});
 // focus timer

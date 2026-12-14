@@ -196,7 +196,7 @@ window.ACE_SITE = true;
   function status() {
     const n = document.querySelector('#saveNote'); if (!n) return;
     n.style.color = '';
-    if (localOnly) { n.textContent = 'Saved in this browser'; n.dataset.tip = 'Everything saves automatically in this browser. Cloud saving turns on once the site\'s storage is set up.'; return; }
+    if (localOnly) { n.textContent = 'Saved in this browser'; return; }
     if (!session) return;
     n.textContent = offline ? 'Offline · saved here' : dirty ? 'Saved · syncing soon' : 'Synced to your account';
     n.dataset.tip = `Signed in as ${session.user}. Changes save in this browser instantly and sync to your account every few minutes (and when you leave), so they're on every device you sign in on.` + (offline ? ' The last sync failed; it will retry.' : '');
