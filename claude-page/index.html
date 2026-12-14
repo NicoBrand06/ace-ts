@@ -849,6 +849,8 @@ async function getSample(){
   try{const l=await sample.limits();imagesOk=!!l?.images}catch(e){}
   return sample;
 }
+// On the website (paid per use), chats and flashcards use the lighter model. Study guides, tests and grading keep the strong one.
+const LITE=window.ACE_SITE?'quick':'';
 async function ask(input,opts={}){
   const s=await getSample();
   try{return await s(input,opts)}
@@ -1477,7 +1479,7 @@ Also mark the most important cards (the core facts most likely to be tested, abo
 Cards (number: front):
 ${cards.map((c,i)=>`${i}: ${c.front}`).join('\n')}
 
-Return ONLY JSON: {"topics":["Topic name"],"cards":[[topicIndex,1 or 0 for key]]} with exactly one entry per card, in the same order.`,{modelTier:'complex'});
+Return ONLY JSON: {"topics":["Topic name"],"cards":[[topicIndex,1 or 0 for key]]} with exactly one entry per card, in the same order.`,{modelTier:LITE||'complex'});
     const o=parseJSON(r.text);if(!Array.isArray(o.topics)||!Array.isArray(o.cards))throw new Error('Could not sort the cards. Try again.');
     cards.forEach((c,i)=>{const x=o.cards[i];if(!x)return;c.topic=String(o.topics[x[0]]||'Other');c.key=!!x[1]});
     await touch();st.textContent='';fcTopic='';fcBuildOrder();renderCards()}
@@ -1561,7 +1563,7 @@ Make a Quizlet-style flashcard deck covering EVERY term, definition, concept, fo
 
 Return ONLY valid JSON, no other text, in this shape:
 {"cards":[{"topic":"Topic name","front":"Term","back":"Definition","key":true}]}`,
-      {modelTier:'complex',onText:({text})=>{const items=streamItems(text,'cards');if(items.length>shown){shown=items.length;s.cards=fix(items);if(shown===items.length&&!s.__fcNew){s.__fcNew=1}
+      {modelTier:LITE||'complex',onText:({text})=>{const items=streamItems(text,'cards');if(items.length>shown){shown=items.length;s.cards=fix(items);if(shown===items.length&&!s.__fcNew){s.__fcNew=1}
         if(live()){stat.textContent=`Writing… ${shown} card${shown===1?'':'s'} so far. You can start flipping.`;if(s.__fcNew===1){s.__fcNew=2;s.fState={known:[]};fcReset()}renderCards();$('#fcStat2').textContent=stat.textContent}}}});
     let out;try{out=parseJSON(r.text).cards}catch(e){out=streamItems(r.text,'cards');if(!out.length)throw e}
     if(!out?.length)throw new Error('The deck came back empty. Try again.');
@@ -1587,7 +1589,7 @@ ${testInfo()}
     const a=document.createElement('div');a.className='msg a';a.textContent='Thinking…';msgs.appendChild(a);
     hist.push({role:'user',content:q});
     const input=hist.map((m,i)=>i===0?{role:'user',content:sys+'Student question: '+m.content}:m);
-    try{const r=await ask(input,{cache:false,onText:({text})=>{a.innerHTML=fmt(text)}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
+    try{const r=await ask(input,{cache:false,...(LITE?{modelTier:LITE}:{}),onText:({text})=>{a.innerHTML=fmt(text)}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
     catch(e){a.textContent=e.message;a.classList.add('err');hist.pop()}
     busy=false;inp.focus();
   }
@@ -1651,7 +1653,7 @@ $('#gcForm').addEventListener('submit',async e=>{e.preventDefault();const q=I.va
   const sys=`You are Claude, a friendly, sharp assistant inside Ace.TS, a student's study app. The student can ask you anything, related to school or not. Be concise and concrete (aim for under 200 words unless asked for more), and use short lists where they help. Their classes: ${classes||'none yet'}. ${where}\nIf they ask how Ace.TS itself works, answer from this app guide (it is accurate; don't invent features it doesn't list):\n<app_guide>\n${APP_KNOWLEDGE}\n</app_guide>\n\n`;
   hist.push({role:'user',content:q});
   const input=hist.map((m,i)=>i===0?{role:'user',content:sys+m.content}:m);
-  try{const r=await ask(input,{cache:false,onText:({text})=>{a.innerHTML=fmt(text);M.scrollTop=M.scrollHeight}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
+  try{const r=await ask(input,{cache:false,...(LITE?{modelTier:LITE}:{}),onText:({text})=>{a.innerHTML=fmt(text);M.scrollTop=M.scrollHeight}});a.innerHTML=fmt(r.text);hist.push({role:'assistant',content:r.text})}
   catch(err){a.textContent=err.message;a.classList.add('err');hist.pop()}
   busy=false;M.scrollTop=M.scrollHeight;I.focus()});}
 
