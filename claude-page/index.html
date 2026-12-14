@@ -553,7 +553,7 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=d.data()}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
+  try{for(const k of ['classes','sets','mats','tests']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
@@ -879,7 +879,7 @@ function ctxBlocks({mat,ex,syl}){return `<material>\n${mat}\n</material>\n${syl?
 let gmode='full';
 const GM={full:{key:'guide',st:'gState'},skim:{key:'skim',st:'sState'}};
 const curGuide=()=>S.sets[cur][GM[gmode].key];
-function gst(){const s=S.sets[cur];const k=GM[gmode].st;const o=s[k]||(s[k]={open:[],known:[]});if(!o.open)o.open=[];if(!o.known)o.known=[];return o}
+function gst(){const s=S.sets[cur];const k=GM[gmode].st;const o=s[k]||{};if(!Array.isArray(o.open)||!Array.isArray(o.known))s[k]={open:Array.isArray(o.open)?[...o.open]:[],known:Array.isArray(o.known)?[...o.known]:[]};return s[k]}
 $('#gMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gmode=b.dataset.m;$$('#gMode button').forEach(x=>x.classList.toggle('on',x===b));$('#guideStatus').textContent='';$('#guideStatus2').textContent='';renderGuide()});
 $('#genGuide').onclick=()=>buildGuide('#guideStatus');
 $('#regenGuide').onclick=()=>dialog(gmode==='full'?'Rebuild the full study guide?':'Rebuild the quick review?','<p>This replaces it (and what you marked as known in it) with a fresh one from the material on this test.</p>','Rebuild',()=>buildGuide('#guideStatus2'));
