@@ -677,9 +677,9 @@ let target=null; // where the file picker drops into: 'class' or 'set'
 const fileIn=$('#fileIn');
 function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target=which;fileIn.click()}};
   el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
-  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;handleFiles([...e.dataTransfer.files])}}
+  el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;const fs=[...e.dataTransfer.files];snapFiles(fs).then(x=>handleFiles(x)).catch(err=>mstat(err.message,true))}}
 wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
-fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(target==='import')importClass(fs);else handleFiles(fs)};
+fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='import')importClass(fs);else handleFiles(fs)};
 $('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
   try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
 function mstat(t,bad){const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
@@ -698,6 +698,11 @@ async function handleFiles(files,forceKind){
       mstat('Added '+f.name+'.');
     }catch(e){console.error(e);mstat(e.message||String(e),true);return}
   }
+}
+// Copy dropped files into memory right away: a file dragged from a download chip or preview can vanish before it's read.
+async function snapFiles(files){
+  try{return await Promise.all(files.map(async f=>new File([await f.arrayBuffer()],f.name,{type:f.type})))}
+  catch(e){throw new Error(e&&e.name==='NotFoundError'?'Could not read that file. Save it to your computer first (for example to Downloads), then drag it in from there, or click the box to choose it.':(e.message||String(e)))}
 }
 async function fileToText(f){
   mstat('Reading '+f.name+'…');
@@ -1087,7 +1092,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.tip'))$$('.tip.open
 const drop3=$('#drop3');
 drop3.onclick=()=>{target='import';fileIn.click()};drop3.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target='import';fileIn.click()}};
 drop3.ondragover=e=>{e.preventDefault();drop3.classList.add('over')};drop3.ondragleave=()=>drop3.classList.remove('over');
-drop3.ondrop=e=>{e.preventDefault();drop3.classList.remove('over');target='import';importClass([...e.dataTransfer.files])};
+drop3.ondrop=e=>{e.preventDefault();drop3.classList.remove('over');target='import';const fs=[...e.dataTransfer.files];snapFiles(fs).then(x=>importClass(x)).catch(err=>{$('#impStat').textContent=err.message;$('#impStat').classList.add('err')})};
 $('#impPasteGo').onclick=()=>{const t=$('#impPaste').value;if(!t.trim())return;target='import';importClass([],t)};
 async function importClass(files,pasted){
   const st=$('#impStat');st.classList.remove('err');
@@ -1118,7 +1123,7 @@ If no specific test is named, make one test entry from whatever the notes say th
     for(const t of tests){const id=await createSet({name:t.name||'Test',type:t.type||'Exam',date:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:'',info:[t.info,prog].filter(Boolean).join('\n'),include:groups});first=first||id}
     st.textContent='';$('#impPaste').value='';
     openClass(cid,'ctests');
-  }catch(e){console.error(e);st.textContent=e.message||String(e);st.classList.add('err')}
+  }catch(e){console.error(e);st.textContent=e&&e.name==='NotFoundError'?'Could not read that file. Save it to your computer first, then drag it in from there, or click the box to choose it.':(e.message||String(e));st.classList.add('err')}
 }
 
 // ---------- canvas ----------
