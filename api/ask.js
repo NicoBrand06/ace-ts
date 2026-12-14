@@ -1,5 +1,6 @@
 import { streamText } from 'ai';
-import { checkAuth } from './_auth.js';
+import { checkAuth, sessionInfo } from './_auth.js';
+import { spend } from './_usage.js';
 
 export const config = { maxDuration: 300 };
 
@@ -20,6 +21,8 @@ export async function POST(req) {
   let body;
   try { body = await req.json(); } catch { return new Response('Bad JSON', { status: 400 }); }
   const { input, modelTier, images = [] } = body;
+  const who = sessionInfo(req);
+  if (who?.open) { const no = await spend(who.u, modelTier === 'quick' ? 1 : 5); if (no) return no; }
   let messages = typeof input === 'string' ? [{ role: 'user', content: input }] : input;
   if (!Array.isArray(messages) || !messages.length) return new Response('No input', { status: 400 });
   messages = messages.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content) }));

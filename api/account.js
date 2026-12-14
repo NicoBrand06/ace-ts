@@ -23,20 +23,20 @@ export async function POST(req) {
   if (!pw) return Response.json({ error: 'Pick a password.' }, { status: 400 });
 
   if (b.action === 'signup') {
-    // A new account needs the site password once, so strangers can't spend the AI credits.
-    if (String(b.code || '') !== process.env.ACE_PASSWORD) return Response.json({ error: 'The site password is wrong. Ask whoever runs this Ace.TS for it.', needCode: true }, { status: 403 });
+    // Anyone can sign up. Accounts made without the site password are 'open' and get a daily AI limit (see _usage.js).
+    const open = String(b.code || '') !== process.env.ACE_PASSWORD;
     if (await readUser(u)) return Response.json({ error: 'That username is taken.' }, { status: 409 });
     const salt = crypto.randomBytes(16).toString('hex');
     try {
-      await put(userPath(u), JSON.stringify({ u, salt, hash: hash(pw, salt), created: Date.now() }), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false });
+      await put(userPath(u), JSON.stringify({ u, salt, hash: hash(pw, salt), created: Date.now(), ...(open ? { open: true } : {}) }), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false });
     } catch (e) {
       if (/exist/i.test(e.message)) return Response.json({ error: 'That username is taken.' }, { status: 409 });
       throw e;
     }
-    return Response.json({ user: u, token: signSession(u), created: true });
+    return Response.json({ user: u, token: signSession(u, open), created: true });
   }
 
   const rec = await readUser(u);
   if (!rec || !crypto.timingSafeEqual(Buffer.from(hash(pw, rec.salt), 'hex'), Buffer.from(rec.hash, 'hex'))) return Response.json({ error: 'Wrong username or password.' }, { status: 401 });
-  return Response.json({ user: u, token: signSession(u) });
+  return Response.json({ user: u, token: signSession(u, !!rec.open) });
 }

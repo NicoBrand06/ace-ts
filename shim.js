@@ -30,7 +30,6 @@ window.ACE_SITE = true;
 <p class="small" id="acMsg" style="min-height:1em"></p>
 <label for="acU">Username</label><input id="acU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <div style="height:8px"></div><label for="acP">Password</label><input id="acP" type="password" required>
-<div id="acCodeBox" class="hidden"><div style="height:8px"></div><label for="acC">Site password <span class="muted small">(only needed once, to make an account)</span></label><input id="acC" type="password" autocomplete="off"></div>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pri sm" id="acGo">Sign in</button></div>
 <p class="muted small" style="margin:10px 0 0">Your classes, tests and notes save to your account, so they're on every device you sign in on.</p></form>`;
       document.body.appendChild(o);
@@ -41,7 +40,6 @@ window.ACE_SITE = true;
         o.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
         $('#acGo').textContent = m === 'up' ? 'Create account' : 'Sign in';
         $('#acP').autocomplete = m === 'up' ? 'new-password' : 'current-password';
-        $('#acCodeBox').classList.toggle('hidden', !(m === 'up' && !ls.get('ace_pw')));
       };
       o.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { setMode(b.dataset.m); say(''); });
       setMode(mode); say(msg || (mode === 'up' ? 'Pick any username and password. It can be simple.' : ''));
@@ -49,12 +47,11 @@ window.ACE_SITE = true;
       o.querySelector('form').addEventListener('submit', async e => {
         e.preventDefault(); $('#acGo').disabled = true; say('One sec…');
         try {
-          const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: mode === 'up' ? 'signup' : 'login', username: $('#acU').value, password: $('#acP').value, code: $('#acC').value || ls.get('ace_pw') }) });
+          const r = await fetch('/api/account', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action: mode === 'up' ? 'signup' : 'login', username: $('#acU').value, password: $('#acP').value, code: ls.get('ace_pw') || '' }) });
           const j = await r.json().catch(() => ({}));
           if (r.status === 503) { localOnly = true; o.remove(); gate = null; return resolve(); }
-          if (!r.ok) { if (j.needCode) $('#acCodeBox').classList.remove('hidden'); say(j.error || 'Something went wrong (' + r.status + ').', true); return; }
+          if (!r.ok) { say(j.error || 'Something went wrong (' + r.status + ').', true); return; }
           session = { user: j.user, token: j.token }; ls.set('ace_session', JSON.stringify(session)); ls.set('ace_known', '1');
-          if ($('#acC').value) ls.set('ace_pw', $('#acC').value);
           o.remove(); gate = null; resolve();
         } catch (err) { say('Couldn\'t reach the server. Check your internet and try again.', true); }
         finally { $('#acGo').disabled = false; }
@@ -111,7 +108,7 @@ window.ACE_SITE = true;
     const images = opts.images ? await Promise.all(opts.images.map(toB64)) : [];
     const r = await api('/api/ask', { input, modelTier: opts.modelTier || 'default', images });
     if (r.ok) ready.then(() => bumpStats(st => { st.ai = (st.ai || 0) + 1; })).catch(() => {});
-    if (!r.ok) { const m = await r.text(); throw { code: r.status === 429 ? 'rate_limited' : 'error', message: m || ('Server error ' + r.status) }; }
+    if (!r.ok) { const m = await r.text(); throw { code: r.status === 429 && !m ? 'rate_limited' : 'error', message: m || ('Server error ' + r.status) }; }
     const rd = r.body.getReader(); const dec = new TextDecoder(); let text = '';
     for (;;) { const { done, value } = await rd.read(); if (done) break; const delta = dec.decode(value, { stream: true }); text += delta; opts.onText && opts.onText({ text, delta }); }
     const ei = text.indexOf('[[ACE_ERROR]]');

@@ -1,3 +1,4 @@
+import { sessionInfo } from './_auth.js';
 // Usage numbers for the site owner: who signed up, who keeps coming back, what they do, and their feedback.
 // Built from each user's synced snapshot, so tracking costs no extra uploads. Needs the site password.
 import { list, get } from '@vercel/blob';
@@ -15,7 +16,9 @@ async function all(prefix) {
 const isoWeek = d => { const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return t.getUTCFullYear() + '-W' + String(Math.ceil(((t - y) / DAY + 1) / 7)).padStart(2, '0'); };
 
 export async function POST(req) {
-  if (!process.env.ACE_PASSWORD || req.headers.get('x-ace-key') !== process.env.ACE_PASSWORD) return new Response('Wrong password', { status: 401 });
+  const who = sessionInfo(req);
+  const okKey = process.env.ACE_PASSWORD && req.headers.get('x-ace-key') === process.env.ACE_PASSWORD;
+  if (!okKey && !(who && !who.open)) return new Response('Wrong password', { status: 401 });
   if (!blobReady()) return noStore();
   const [users, snaps] = await Promise.all([all('users/'), all('data/')]);
   const snapOf = new Map(snaps.map(b => [b.pathname.split('/')[1], b]));
