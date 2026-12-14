@@ -302,22 +302,66 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 .ntb .sep{width:1px;height:22px;background:var(--line);margin:0 4px}
 .ntb .nvBeside{margin-left:auto;display:flex;gap:6px;align-items:center}.ntb select{width:auto;min-height:0;padding:4px 8px;font-size:13px}
 .ntb button.rec{background:var(--hi);color:#fff}
+body.noteMode .wrap{max-width:none}
+body.sideMin .wrap{grid-template-columns:36px minmax(0,1fr)}
+body.sideMin aside>*:not(#sideX){display:none!important}
+aside{position:relative}
+.sideX{position:absolute;right:-14px;top:0;z-index:3;width:28px;height:28px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:700 14px var(--sans);box-shadow:var(--shadow);cursor:pointer}
+body.sideMin .sideX{right:auto;left:0}
+@media(max-width:820px){.sideX{display:none}body.sideMin .wrap{grid-template-columns:minmax(0,1fr)}body.sideMin aside>*:not(#sideX){display:revert!important}}
+.nvSplit{display:block}.nvSplit.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(340px,1fr);gap:16px}
+.nvRef{max-height:calc(100vh - 200px);overflow:auto;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--paper)}
+.nvRef canvas{display:block;margin:0 auto 10px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer;outline:3px solid transparent;transition:outline-color .2s}
+.nvRef canvas.cur{outline-color:var(--blue)}
+.nvRef .ytf{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.nvTL{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:420px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.nvFilt{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--line)}
+.nvFilt:empty{display:none}
+.nvFilt button,.nvLabs button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font:600 12px var(--sans);min-height:0;cursor:pointer}
+.nvFilt button.on,.nvLabs button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}.nvFilt small{color:var(--mute)}
+.nvCards{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--bg) 60%,var(--paper))}
+.ncEmpty{margin:auto;max-width:380px;text-align:center;color:var(--mute);font:500 14px/1.5 var(--sans)}.ncEmpty b{color:var(--ink);font-size:16px}
+.nsDiv{display:flex;align-items:center;gap:8px;color:var(--mute);font:700 12px var(--sans)}.nsDiv::before,.nsDiv::after{content:"";flex:1;border-top:1px dashed var(--line)}
+.nsDiv button{border:0;background:var(--blueBg);color:var(--blue);border-radius:999px;padding:2px 10px;font:700 12px var(--sans);min-height:0;cursor:pointer}
+.ncard{align-self:flex-start;max-width:92%;background:var(--paper);border:1px solid var(--line);border-radius:18px 18px 18px 6px;padding:8px 14px 10px;box-shadow:var(--shadow);cursor:default;transition:box-shadow .2s,border-color .2s}
+.ncard.now{border-color:var(--blue);box-shadow:0 0 0 3px color-mix(in srgb,var(--blue) 25%,transparent)}
+.ncard.lab-imp{border-left:4px solid #f5b400}.ncard.lab-conf{border-left:4px solid #e02d3c}.ncard.lab-todo{border-left:4px solid #12a368}.ncard.lab-def{border-left:4px solid #3b4bff}
+.nchd{display:flex;align-items:center;gap:8px;font:600 11px var(--sans);color:var(--mute);margin-bottom:2px}
+.nclab{color:var(--ink)}.ncwhen{opacity:.8}
+.tchip{border:0;background:var(--blueBg);color:var(--blue);border-radius:999px;padding:1px 8px;font:700 11px var(--sans);min-height:0;cursor:pointer}
+.ncact{margin-left:auto;display:flex;gap:2px;opacity:0;transition:opacity .15s}.ncard:hover .ncact,.ncard.editing .ncact,.ncard:focus-within .ncact{opacity:1}
+.ncact button{border:0;background:transparent;color:var(--mute);padding:2px 6px;border-radius:6px;min-height:0;cursor:pointer;font-size:13px}.ncact button:hover{background:var(--blueBg);color:var(--ink)}
+.ncb{font:15px/1.55 var(--sans);color:var(--ink);outline:none}.ncb>*:first-child{margin-top:0}.ncb>*:last-child{margin-bottom:0}.ncb p{margin:4px 0}
+.ncb h2{font-size:17px;margin:2px 0 6px}.ncb h3{font-size:15px;margin:8px 0 4px}.ncb ul,.ncb ol{margin:4px 0;padding-left:20px}
+.ncb mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}.ncb blockquote{margin:6px 0;padding:6px 12px;border-left:4px solid var(--blue);background:var(--blueBg);border-radius:0 10px 10px 0}
+.ncard.editing .ncb{background:var(--blueBg);border-radius:8px;padding:4px 6px}
+.trList{font:15px/1.6 var(--sans);color:var(--ink)}.trList p{margin:0 0 8px}
+.nvComp{border-top:1px solid var(--line);padding:10px 12px;background:var(--paper)}
+.nvLabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.nvRow{display:flex;gap:8px;align-items:flex-end}.nvRow textarea{flex:1;resize:none;min-height:44px;max-height:220px;border-radius:14px;font:15px/1.45 var(--sans)}
+.nvRow button{width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;flex:none}
+#nvCtx{display:block;margin-top:6px}
+.nvPlay{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:-4px 0 12px}
+.nvPlay audio{height:36px;flex:1;min-width:240px}.nvPlay select{width:auto}
+@media(max-width:820px){.nvSplit.two{grid-template-columns:minmax(0,1fr)}.nvRef{max-height:45vh}.nvTL{height:70vh}}
+.nfOpts{display:flex;flex-direction:column;gap:10px}.nfOpt{display:block;text-align:left;border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--paper);color:var(--ink);font-family:var(--sans);cursor:pointer;width:100%}
+.nfOpt:hover{border-color:var(--blue)}.nfOpt b{display:block;font-size:16px}.nfOpt small{display:block;color:var(--mute);margin-top:2px;font-weight:500}
+details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-marker{display:none}
+.nfList{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:220px;overflow:auto}.nfList button{text-align:left}
+.cvCols{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.cvCols .pc{width:28px;height:28px;border-radius:50%;border:3px solid var(--paper);box-shadow:0 0 0 1px var(--line);padding:0;min-height:0}.cvCols .pc.on{box-shadow:0 0 0 3px var(--ink)}
+.cls .tree{margin:6px 0 4px 14px;padding-left:10px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.cls .tree summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:6px;padding:5px 10px;border-radius:10px;font:600 14px var(--sans);color:var(--ink)}
+.cls .tree summary::-webkit-details-marker{display:none}.cls .tree summary:hover{background:var(--blueBg)}.cls .tree summary span{color:var(--mute);font-weight:600;font-size:12px}
+.cls .tree button{box-shadow:none!important;border:0!important;background:transparent!important;padding:4px 10px 4px 22px!important;border-radius:10px!important;font-weight:500!important;font-size:13px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.cls .tree button:hover{color:var(--ink)}.cls .tree button.on{color:var(--blue)}
+.mat.flash{animation:matFlash 1.6s}@keyframes matFlash{0%,60%{background:var(--blueBg);box-shadow:0 0 0 2px var(--blue)}}
 .ntb .pc{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line)}.ntb .pc.on{box-shadow:0 0 0 2px var(--ink)}
-.nvSplit{display:block}.nvSplit.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
-.nvRef{max-height:75vh;overflow:auto;border:1px solid var(--line);border-radius:16px;padding:10px;background:var(--bg)}.nvRef canvas{display:block;margin:0 auto 10px;border-radius:6px;box-shadow:var(--shadow)}
-.nvEd{min-height:60vh;padding:22px 26px;border:1px solid var(--line);border-radius:16px;background:var(--paper);font:16px/1.65 var(--sans);color:var(--ink);outline:none}
-.nvSplit.two .nvEd{max-height:75vh;overflow:auto}
-.nvEd h1{font-size:26px;margin:14px 0 6px}.nvEd h2{font-size:20px;margin:12px 0 4px}.nvEd mark{background:#ffe55c;color:#16181d;border-radius:3px;padding:0 2px}
-.nvEd ul.chk{list-style:none;padding-left:4px}.nvEd ul.chk>li{position:relative;padding-left:28px}
-.nvEd ul.chk>li::before{content:"";position:absolute;left:0;top:4px;width:16px;height:16px;border:2px solid var(--blue);border-radius:5px;cursor:pointer}
-.nvEd ul.chk>li.done{text-decoration:line-through;color:var(--mute)}.nvEd ul.chk>li.done::before{background:var(--blue);content:"✓";color:#fff;font-size:12px;line-height:16px;text-align:center}
 .pdfPages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 40px}
 .ppage{position:relative;box-shadow:var(--shadow);background:#fff}.ppage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
 .ppage .ov{touch-action:none;cursor:crosshair}.pdfPages[data-tool=pan] .ov{touch-action:auto;cursor:default}.pdfPages[data-tool=text] .ov{cursor:text}.pdfPages[data-tool=erase] .ov{cursor:cell}
 .ppage .tl{position:absolute;inset:0;pointer-events:none}
 .ptext{position:absolute;pointer-events:auto;min-width:40px;padding:2px 4px;font-family:var(--sans);font-weight:600;line-height:1.25;white-space:pre-wrap;outline:1px dashed transparent;background:rgba(255,255,255,.6);border-radius:4px}
 .ptext:focus{outline-color:var(--blue)}
-@media (max-width:800px){.nvSplit.two{grid-template-columns:1fr}}
 :root[data-ace-theme=light]{color-scheme:light}:root[data-ace-theme=dark]{color-scheme:dark}
 :root[data-accent=ocean]{--blue:light-dark(#0a7ea4,#5cc8ee);--blueBg:light-dark(#e2f4fa,#0d2a36);--hi:light-dark(#00b39f,#3fe0c8)}
 :root[data-accent=forest]{--blue:light-dark(#2f7d32,#7fd483);--blueBg:light-dark(#e6f4e7,#13291a);--hi:light-dark(#e09a00,#ffc24d)}
@@ -432,6 +476,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 
 <div class="wrap">
 <aside>
+<button class="sideX" id="sideX" title="Hide the sidebar" aria-label="Hide the sidebar">⟨</button>
 <h3>Your classes</h3>
 <button class="homeBtn" id="homeBtn">▦ All classes</button>
 <div id="sets"></div>
@@ -484,13 +529,22 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 <input id="nvTitle" class="nvTitle" aria-label="Note title" placeholder="Untitled note">
 <div id="nvDoc" class="hidden">
 <div class="ntb" id="ntb">
-<button data-cmd="h1" title="Heading">H1</button><button data-cmd="h2" title="Subheading">H2</button><button data-cmd="p" title="Normal text">¶</button>
-<span class="sep"></span><button data-cmd="bold" title="Bold"><b>B</b></button><button data-cmd="italic" title="Italic"><i>I</i></button><button data-cmd="underline" title="Underline"><u>U</u></button><button data-cmd="hilite" title="Highlight"><mark>H</mark></button>
-<span class="sep"></span><button data-cmd="ul" title="Bullet list">• List</button><button data-cmd="ol" title="Numbered list">1. List</button><button data-cmd="chk" title="Checklist">☑ Checklist</button>
-<span class="sep"></span><button id="nvMic" class="hidden" title="Type by talking">🎤 Dictate</button>
-<label class="ui small nvBeside">Slides beside: <select id="nvRef"><option value="">None</option></select></label>
+<button id="nvRec" title="Record the lecture. Each note you send is linked to that moment in the audio.">⏺ Record lecture</button><button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">🎤 Dictate</button>
+<span class="sep"></span><button id="nvAI" title="Claude turns these notes (and the transcript, if there is one) into a clean, organized set of notes. This note stays as it is.">✨ Make clean notes</button>
+<label class="ui small nvBeside">Beside: <select id="nvRef"><option value="">Nothing</option></select></label>
 </div>
-<div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div><div class="nvEd" id="nvEd" contenteditable="true" spellcheck="true" aria-label="Note"></div></div>
+<div class="nvPlay hidden" id="nvPlay"><span aria-hidden="true">🎧</span><select id="nvRecSel" aria-label="Recording"></select><audio id="nvAudio" controls preload="metadata"></audio><span class="muted small ui">Tap ▶ on a note to hear that moment.</span></div>
+<div class="muted small ui hidden" id="nvVid" style="margin:-4px 0 10px"></div>
+<div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div>
+<div class="nvTL">
+<div class="nvFilt" id="nvFilt"></div>
+<div class="nvCards" id="nvCards"></div>
+<form class="nvComp" id="nvComp">
+<div class="nvLabs" id="nvLabs"></div>
+<div class="nvRow"><textarea id="nvIn" rows="2" placeholder="Type a note and press Enter to add it. Shift+Enter for a new line. Start a line with - for bullets, wrap **bold**." aria-label="New note"></textarea><button class="pri" id="nvSend" aria-label="Add note">↑</button></div>
+<small class="muted ui" id="nvCtx"></small>
+</form>
+</div></div>
 </div>
 <div id="nvPdf" class="hidden">
 <div class="ntb" id="ptb">
@@ -569,7 +623,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 
 <div id="tab-cnotes" class="tab hidden">
 <div class="card">
-<div class="row" style="justify-content:space-between"><h3>Notes</h3><div class="row"><button class="sm pri" id="nNew">+ Typed note</button><button class="sm" id="nPdf">🖍 Mark up a PDF</button></div></div>
+<div class="row" style="justify-content:space-between"><h3>Notes</h3><div class="row"><button class="sm pri" id="nNew">+ New notes</button><button class="sm" id="nFrom">✨ Notes from…</button><button class="sm" id="nPdf">🖍 Mark up a PDF</button></div></div>
 <p class="muted small">Type notes like a doc (with your slides beside them, and dictation), or write, draw and highlight right on a PDF. Tap "Use in study guides" in a note to feed it into your guides, flashcards and tests.</p>
 <div id="noteList"></div>
 </div>
@@ -806,6 +860,7 @@ const fmt=s=>{let h=esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]
     else{if(inL){out+='</ul>';inL=false}out+=l.trim()?('<p>'+l+'</p>'):''}}
   return out+(inL?'</ul>':'')};
 const MAX_CHARS=450000, CHUNK=180000;
+const unnum=x=>String(x??'').replace(/^\s*(?:#\s*)?\d{1,3}\s*[.):\-–_]\s*/,'');
 const COLORS=['#3b4bff','#ff6a3d','#0f8a52','#9b3bff','#e0a400','#e02d3c','#0aa2c0'];
 const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function dueText(date){if(!date)return '';const [y,m,d]=date.split('-').map(Number);const t=new Date(y,m-1,d);const n=new Date();n.setHours(0,0,0,0);const days=Math.round((t-n)/864e5);
@@ -884,18 +939,23 @@ function render(){renderSide()}
 function renderSide(){$('#homeBtn')?.classList.remove('on');
   const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[a].created||0)-(S.classes[b].created||0));
   $('#sets').innerHTML=ids.map(id=>{const c=S.classes[id];const ts=classSets(id);const on=id===curC;
-    return `<div class="cls"><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(c.name)}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
-${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
+    return `<div class="cls"><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(unnum(c.name))}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
+${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(unnum(t.name))}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}${on?sideTree(id):''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
 }
-$('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
-function show(v){for(const x of ['empty','homeView','importView','classView','setView','noteView'])$('#'+x).classList.toggle('hidden',x!==v)}
+$('#sets').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset?.tf)return;if(d.open)sideOpen.add(d.dataset.tf);else sideOpen.delete(d.dataset.tf)},true);
+$('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.nt){openNote(b.dataset.nt);return}
+  if(b.dataset.mf){const g=matGroups(curC).find(x=>x.id===b.dataset.mf);if(!g)return;(matOpen[curC]||(matOpen[curC]=new Set(FOLD_ORDER))).add(foldOf(g));openClass(curC,'cmat');
+    const row=$(`#matList [data-mg="${CSS.escape(g.id)}"]`);if(row){row.scrollIntoView({block:'center',behavior:'smooth'});row.classList.add('flash');setTimeout(()=>row.classList.remove('flash'),1600)}return}
+  if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
+function show(v){if(v!=='noteView'&&rec)stopRec();document.body.classList.toggle('noteMode',v==='noteView');for(const x of ['empty','homeView','importView','classView','setView','noteView'])$('#'+x).classList.toggle('hidden',x!==v)}
 function relTime(t){if(!t)return '';const d=Math.round((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString()}
 function openHome(){curC=null;cur=null;renderSide();show('homeView');$('#homeBtn').classList.add('on');
   const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0));
   $('#cgrid').innerHTML=ids.map(id=>{const c=S.classes[id],ts=classSets(id),gs=matGroups(id),col=COLORS[(c.color||0)%COLORS.length];
     const next=ts.map(t=>({t,d:dueText(t.date)})).filter(x=>x.d&&!/ago/.test(x.d.txt)).sort((a,b)=>(a.t.date>b.t.date?1:-1))[0];
-    return `<button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(c.name)}</b><small>${esc(c.term||'No term set')}</small>
-<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>📝 ${ts.length} test${ts.length===1?'':'s'}</span></span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(next.t.name)}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
+    return `<button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc(c.emoji||unnum(c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(unnum(c.name))}</b><small>${esc(c.term||'No term set')}</small>
+<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>🧪 ${ts.length} test${ts.length===1?'':'s'}</span>${classNotes(id).length?`<span>📝 ${classNotes(id).length} note${classNotes(id).length===1?'':'s'}</span>`:''}</span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(unnum(next.t.name))}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
 }
 $('#homeBtn').onclick=openHome;
 $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(!b)return;if(b.id==='cgAdd')$('#newClass').click();else openClass(b.dataset.c)});
@@ -910,14 +970,15 @@ $('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 
 function openClass(id,tab){
   if(!S.classes[id])return;curC=id;cur=null;renderSide();show('classView');
-  const c=S.classes[id];$('#cvName').textContent=c.name;showCInfo();$('#cvBox').open=false;
+  const c=S.classes[id];$('#cvName').textContent=unnum(c.name);showCInfo();$('#cvBox').open=false;
   tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();try{renderNotes()}catch(e){console.error(e)}$('#sylOut').innerHTML='';$('#sylStat').textContent='';
 }
 async function touchC(){const c=S.classes[curC];c.updated=Date.now();await save('classes',curC,c)}
 $('#editClass').onclick=()=>{const c=S.classes[curC];
-  dialog('Edit class',`<label for="eN">Class name</label><input id="eN" value="${esc(c.name)}"><div style="height:10px"></div><label for="eT">Term</label><input id="eT" value="${esc(c.term||'')}"><div style="height:10px"></div><label for="eI">About the class and professor</label><textarea id="eI" rows="5">${esc(c.info||'')}</textarea>`,'Save',async()=>{
-    c.name=$('#eN').value.trim()||c.name;c.term=$('#eT').value.trim();c.info=$('#eI').value.trim();await touchC();openClass(curC)})};
-$('#delClass').onclick=()=>dialog('Delete this class?',`<p>“${esc(S.classes[curC].name)}” and everything in it (material, tests, study guides, practice tests) will be removed.</p>`,'Delete',async()=>{
+  dialog('Edit class',`<label for="eN">Class name</label><input id="eN" value="${esc(c.name)}"><div style="height:10px"></div><label for="eT">Term</label><input id="eT" value="${esc(c.term||'')}" placeholder="Spring 2027"><div style="height:10px"></div><label>Cover</label><div class="cvCols" id="eCols">${COLORS.map((x,i)=>`<button type="button" class="pc ${i===(c.color||0)%COLORS.length?'on':''}" data-cc="${i}" style="background:${x}" aria-label="Cover color ${i+1}"></button>`).join('')}<input id="eE" maxlength="4" style="width:150px;margin-left:8px" placeholder="Emoji, like 🧬" value="${esc(c.emoji||'')}" aria-label="Cover emoji"></div><div style="height:10px"></div><label for="eI">About the class and professor</label><textarea id="eI" rows="5">${esc(c.info||'')}</textarea>`,'Save',async()=>{
+    c.name=$('#eN').value.trim()||c.name;c.term=$('#eT').value.trim();c.emoji=$('#eE').value.trim();const on=$('#eCols .pc.on');if(on)c.color=+on.dataset.cc;c.info=$('#eI').value.trim();await touchC();openClass(curC)})};
+$('#dlgB').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;$$('#eCols .pc').forEach(x=>x.classList.toggle('on',x===b))});
+$('#delClass').onclick=()=>dialog('Delete this class?',`<p>“${esc(unnum(S.classes[curC].name))}” and everything in it (material, tests, study guides, practice tests) will be removed.</p>`,'Delete',async()=>{
   const id=curC;for(const s of classSets(id)){for(const t of setTests(s.id))await remove('tests',t.id);await remove('sets',s.id)}for(const m of classMats(id))await remove('mats',m.id);await remove('classes',id);curC=null;cur=null;renderSide();show('empty')});
 function dialog(t,body,yes,fn){$('#dlgT').textContent=t;$('#dlgB').innerHTML=body;$('#dlgYes').textContent=yes;$('#dlg').classList.remove('hidden');
   $('#dlgYes').onclick=async()=>{$('#dlg').classList.add('hidden');await fn()};$('#dlgNo').onclick=()=>$('#dlg').classList.add('hidden')}
@@ -927,7 +988,7 @@ function bestScore(sid){let best=null;for(const t of setTests(sid))if(t.done){co
 function renderClassTests(){
   const ts=classSets(curC);
   $('#cTestList').innerHTML=ts.map(t=>{const d=dueText(t.date);const b=bestScore(t.id);const n=setTests(t.id).length;
-    return `<div class="tcard"><span class="type ${esc(t.type)}">${esc(t.type||'Test')}</span><span class="nm"><b>${esc(t.name)}</b><br><span class="muted small">${d?`<span class="${d.soon?'due soon':''}">${esc(d.txt)}</span> · `:''}${t.guide&&t.skim?'Guide + quick review ready':t.guide?'Study guide ready':t.skim?'Quick review ready':'No study guide yet'} · ${n} practice test${n===1?'':'s'}${b!==null?' · best '+b+'%':''}</span></span><button class="sm pri" data-open="${esc(t.id)}">Study</button></div>`}).join('')||'<p class="muted">No tests yet. Read the syllabus above or add one.</p>';
+    return `<div class="tcard"><span class="type ${esc(t.type)}">${esc(t.type||'Test')}</span><span class="nm"><b>${esc(unnum(t.name))}</b><br><span class="muted small">${d?`<span class="${d.soon?'due soon':''}">${esc(d.txt)}</span> · `:''}${t.guide&&t.skim?'Guide + quick review ready':t.guide?'Study guide ready':t.skim?'Quick review ready':'No study guide yet'} · ${n} practice test${n===1?'':'s'}${b!==null?' · best '+b+'%':''}</span></span><button class="sm pri" data-open="${esc(t.id)}">Study</button></div>`}).join('')||'<p class="muted">No tests yet. Read the syllabus above or add one.</p>';
   const syl=matGroups(curC).filter(g=>g.kind==='syllabus');
   $('#sylGo').disabled=!syl.length;
   $('#sylHint').textContent=syl.length?`Found: ${syl.map(g=>g.name).join(', ')}. Ace.TS will list every quiz and exam it mentions so you can add them in one go.`:'Add your syllabus under Class material and Ace.TS will create every quiz, midterm and final with its date and topics.';
@@ -969,7 +1030,7 @@ Return ONLY JSON:
     if(o.about){const c=S.classes[curC];if(!c.info||!c.info.includes(o.about.slice(0,40))){c.info=[c.info,o.about].filter(Boolean).join('\n');await touchC();showCInfo()}}
     const have=new Set(classSets(curC).map(s=>s.name.toLowerCase()));
     st.textContent=sylFound.length?`Found ${sylFound.length} test${sylFound.length===1?'':'s'}. Untick any you don't want, then add them.`:'No quizzes or exams found in the syllabus.';
-    $('#sylOut').innerHTML=sylFound.map((t,i)=>`<label class="sylrow"><input type="checkbox" data-i="${i}" ${have.has(String(t.name).toLowerCase())?'':'checked'}><span style="flex:1"><span class="type ${esc(t.type)}">${esc(t.type)}</span> <b class="ui">${esc(t.name)}</b> <span class="due">${esc(t.date?dueText(t.date).txt:'date not given')}</span>${have.has(String(t.name).toLowerCase())?' <span class="muted small">(already added)</span>':''}<br><span class="small">${esc(t.info||'')}</span></span></label>`).join('')+(sylFound.length?'<button class="pri" id="sylAdd" style="margin-top:12px">Add selected tests</button>':'');
+    $('#sylOut').innerHTML=sylFound.map((t,i)=>`<label class="sylrow"><input type="checkbox" data-i="${i}" ${have.has(String(t.name).toLowerCase())?'':'checked'}><span style="flex:1"><span class="type ${esc(t.type)}">${esc(t.type)}</span> <b class="ui">${esc(unnum(t.name))}</b> <span class="due">${esc(t.date?dueText(t.date).txt:'date not given')}</span>${have.has(String(t.name).toLowerCase())?' <span class="muted small">(already added)</span>':''}<br><span class="small">${esc(t.info||'')}</span></span></label>`).join('')+(sylFound.length?'<button class="pri" id="sylAdd" style="margin-top:12px">Add selected tests</button>':'');
     if($('#sylAdd'))$('#sylAdd').onclick=async()=>{
       const groups=matGroups(curC);
       for(const b of $$('#sylOut input:checked')){const t=sylFound[+b.dataset.i];
@@ -988,9 +1049,17 @@ function renderMats(){
   const order=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams'];const ICON={Syllabus:'📋',Lectures:'🎓',Readings:'📚',Assignments:'✏️',Notes:'🗒️','Old exams':'📝'};
   const open=matOpen[curC]||(matOpen[curC]=new Set(order));
   $('#matList').innerHTML=order.map(k=>{const xs=gs.filter(g=>fk(g)===k);if(!xs.length)return '';
-    return `<details class="fold" data-f="${k}" ${open.has(k)?'open':''}><summary>${ICON[k]} ${k}<span>${xs.length}</span></summary>`+xs.map(g=>`<div class="mat"><span class="nm">${esc(g.name)}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><select class="mv" data-mv="${esc(g.id)}" aria-label="Move ${esc(g.name)} to folder">${order.map(o=>`<option ${o===k?'selected':''}>${o}</option>`).join('')}</select><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join('')+'</details>'}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
+    return `<details class="fold" data-f="${k}" ${open.has(k)?'open':''}><summary>${ICON[k]} ${k}<span>${xs.length}</span></summary>`+xs.map(g=>`<div class="mat" data-mg="${esc(g.id)}"><span class="nm">${esc(unnum(g.name))}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><select class="mv" data-mv="${esc(g.id)}" aria-label="Move ${esc(unnum(g.name))} to folder">${order.map(o=>`<option ${o===k?'selected':''}>${o}</option>`).join('')}</select><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(unnum(g.name))}">✕</button></div>`).join('')+'</details>'}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
+  if(curC&&!cur)renderSide();
 }
 const matOpen={};
+const FOLD_ORDER=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams'],FOLD_ICON={Syllabus:'📋',Lectures:'🎓',Readings:'📚',Assignments:'✏️',Notes:'🗒️','Old exams':'📝'};
+const foldOf=g=>g.kind==='syllabus'?'Syllabus':g.kind==='example'?'Old exams':(g.folder||'Lectures');
+const sideOpen=new Set();
+function sideTree(id){const gs=matGroups(id),ns=classNotes(id);
+  const fs=FOLD_ORDER.map(k=>({k,xs:gs.filter(g=>foldOf(g)===k)})).filter(f=>f.xs.length);
+  const d=(key,label,n,inner)=>`<details data-tf="${esc(id+'|'+key)}" ${sideOpen.has(id+'|'+key)?'open':''}><summary>${label}<span>${n}</span></summary>${inner}</details>`;
+  return `<div class="tree">${fs.map(f=>d(f.k,FOLD_ICON[f.k]+' '+f.k,f.xs.length,f.xs.map(g=>`<button data-mf="${esc(g.id)}" title="${esc(g.name)}">${esc(unnum(g.name))}</button>`).join(''))).join('')}${d('__notes','📝 My notes',ns.length,ns.map(n=>`<button data-nt="${esc(n.id)}" class="${n.id===curN?'on':''}">${n.type==='pdf'?'🖍 ':''}${esc(unnum(n.title)||'Untitled note')}</button>`).join('')||'<small class="muted" style="padding:4px 10px;display:block">No notes yet</small>')}</div>`}
 $('#matList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.fold'))return;const o=matOpen[curC];if(!o)return;if(d.open)o.add(d.dataset.f);else o.delete(d.dataset.f)},true);
 $('#matList').addEventListener('change',async e=>{const sel=e.target.closest('[data-mv]');if(!sel)return;const g=sel.dataset.mv,v=sel.value;
   const kind=v==='Syllabus'?'syllabus':v==='Old exams'?'example':'material',folder=kind==='material'?v:'';
@@ -1125,7 +1194,7 @@ function showSInfo(){const s=S.sets[cur];
 function openSet(id,tab){
   const s=S.sets[id];if(!s)return;curC=s.classId;cur=id;renderSide();show('setView');
   const c=S.classes[curC];$('#crumb').textContent='← '+c.name;
-  $('#svName').textContent=s.name;$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
+  $('#svName').textContent=unnum(s.name);$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
   const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
   showSInfo();$('#svBox').open=false;
   tabs('#sTabs',tab||(s.guide||s.skim?'guide':'mat'));
@@ -1136,7 +1205,7 @@ async function touch(){const s=S.sets[cur];s.updated=Date.now();await save('sets
 $('#editSet').onclick=()=>{const s=S.sets[cur];
   dialog('Edit test',`<label for="eN">Name</label><input id="eN" value="${esc(s.name)}"><div style="height:10px"></div><div class="grid2"><div><label for="eTy">Type</label><select id="eTy">${['Quiz','Midterm','Final','Exam','Other'].map(t=>`<option ${t===s.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label for="eD">Date</label><input id="eD" type="date" value="${esc(s.date||'')}"></div></div><div style="height:10px"></div><label for="eI">What's on it and what's it like?</label><textarea id="eI" rows="5">${esc(s.info||'')}</textarea>`,'Save',async()=>{
     s.name=$('#eN').value.trim()||s.name;s.type=$('#eTy').value;s.date=$('#eD').value;s.info=$('#eI').value.trim();await touch();openSet(cur)})};
-$('#delSet').onclick=()=>dialog('Delete this test?',`<p>“${esc(S.sets[cur].name)}”, its study guide and practice tests will be removed. The class material stays.</p>`,'Delete',async()=>{
+$('#delSet').onclick=()=>dialog('Delete this test?',`<p>“${esc(unnum(S.sets[cur].name))}”, its study guide and practice tests will be removed. The class material stays.</p>`,'Delete',async()=>{
   const id=cur;for(const t of setTests(id))await remove('tests',t.id);await remove('sets',id);openClass(curC,'ctests')});
 function renderInc(){
   const s=S.sets[cur];const gs=matGroups(curC);const inc=new Set(s.include||[]);
@@ -1144,7 +1213,7 @@ function renderInc(){
   $('#incTotal').textContent=`${on.length} of ${gs.length} · ${chars<1000?"<1":Math.round(chars/1000)}k characters${chars>MAX_CHARS?' (over the limit: some will be cut)':''}`;
   const fk=g=>g.kind==='syllabus'?'Syllabus':g.kind==='example'?'Old exams & practice tests':(g.folder||'Lectures');
   $('#incList').innerHTML=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams & practice tests'].map(k=>{const xs=gs.filter(g=>fk(g)===k);if(!xs.length)return '';
-    return `<div class="kh">${k}</div>`+xs.map(g=>`<label class="inc"><input type="checkbox" data-g="${esc(g.id)}" ${g.kind==='syllabus'?'checked disabled':inc.has(g.id)?'checked':''}><span class="nm">${esc(g.name)}</span><span class="muted small">${Math.max(1,Math.round(g.t.length/1000))}k</span></label>`).join('')}).join('')||'<p class="muted">This class has no material yet. Add files here or under the class.</p>';
+    return `<div class="kh">${k}</div>`+xs.map(g=>`<label class="inc"><input type="checkbox" data-g="${esc(g.id)}" ${g.kind==='syllabus'?'checked disabled':inc.has(g.id)?'checked':''}><span class="nm">${esc(unnum(g.name))}</span><span class="muted small">${Math.max(1,Math.round(g.t.length/1000))}k</span></label>`).join('')}).join('')||'<p class="muted">This class has no material yet. Add files here or under the class.</p>';
 }
 $('#incList').addEventListener('change',async e=>{const b=e.target.closest('input[data-g]');if(!b)return;const s=S.sets[cur];const set=new Set(s.include||[]);b.checked?set.add(b.dataset.g):set.delete(b.dataset.g);s.include=[...set];await touch();renderInc()});
 $('#incAll').onclick=async()=>{S.sets[cur].include=matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id);await touch();renderInc()};
@@ -1209,7 +1278,7 @@ ${ctxBlocks(c)}
 ${GUIDE_ASK[mode]} Mark how likely each concept is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
 
 Return ONLY valid JSON, no other text, in this shape:
-{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
+{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name (no numbering)","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
     {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;const msg=n?`Writing… ${n} concept${n===1?'':'s'} so far. Sections appear as they're done.`:'Thinking it through…';if(live())stat.textContent=msg;
       const gs=streamItems(text,'groups');
       if(gs.length>shown){shown=gs.length;gs.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
@@ -1248,9 +1317,9 @@ function drawGroups(g){
     const known=(gr.concepts||[]).filter(c=>st.known.includes(c.id)).length;
     const n=(gr.concepts||[]).length,full=done(gr);
     return `<details class="grp ${full?'learned':''}" data-g="${esc(gr.id)}" ${st.open.includes(gr.id)||q?'open':''} style="--pct:${n?Math.round(100*known/n):0}%">
-<summary><h3>${full?'✓ ':''}${esc(gr.name)}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${full?'Learned':`${known}/${n} known`}</span></summary>
+<summary><h3>${full?'✓ ':''}${esc(unnum(gr.name))}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${full?'Learned':`${known}/${n} known`}</span></summary>
 <div class="concepts">${cs.map(c=>{const k=st.known.includes(c.id);if(k&&hideKnown)return '';
-return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
+return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(unnum(c.name))}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
 <button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button></div>
 <div class="body"><p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
 ${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
@@ -1288,7 +1357,7 @@ function renderMap(g){
   const st=gst(),board=$('#mBoard'),groups=(g.groups||[]).filter(Boolean);
   const total=groups.reduce((n,gr)=>n+(gr.concepts||[]).length,0);
   board.innerHTML=groups.map((gr,i)=>{const cs=gr.concepts||[];const kn=cs.filter(c=>st.known.includes(c.id)).length;
-    return `<div class="mFrame" data-g="${esc(gr.id)}" style="--gc:${MCOL[i%MCOL.length]}"><div class="mHd"><b>${i+1}</b>${esc(String(gr.name||'').replace(/^\d+\.\s*/,''))}<span>${kn}/${cs.length}</span></div>${gr.why?`<div class="mWhy">${esc(gr.why)}</div>`:''}<div class="mNotes">${cs.map(c=>`<button class="mNote w-${esc(c.weight||'medium')} ${st.known.includes(c.id)?'known':''} ${mSel===c.id?'sel':''}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
+    return `<div class="mFrame" data-g="${esc(gr.id)}" style="--gc:${MCOL[i%MCOL.length]}"><div class="mHd">${esc(unnum(gr.name))}<span>${kn}/${cs.length}</span></div>${gr.why?`<div class="mWhy">${esc(gr.why)}</div>`:''}<div class="mNotes">${cs.map(c=>`<button class="mNote w-${esc(c.weight||'medium')} ${st.known.includes(c.id)?'known':''} ${mSel===c.id?'sel':''}" data-c="${esc(c.id)}">${esc(unnum(c.name))}</button>`).join('')}</div></div>`}).join('');
   mLayout();
   const key=cur+'|'+gmode;if(key!==mKey){mKey=key;mSel=null;$('#mPanel').classList.add('hidden');requestAnimationFrame(mFit)}else mApply();
 }
@@ -1337,7 +1406,7 @@ $('#mapWrap').addEventListener('keydown',e=>{if(e.target.closest('.mPanel'))retu
 function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k=st.known.includes(id);
   $$('#mBoard .mNote').forEach(n=>n.classList.toggle('sel',n.dataset.c===id));
   const p=$('#mPanel');p.classList.remove('hidden');
-  p.innerHTML=`<button class="sm ghost x" data-x aria-label="Close">✕</button><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
+  p.innerHTML=`<button class="sm ghost x" data-x aria-label="Close">✕</button><h4>${esc(unnum(c.name))}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
 <p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
 <div class="row" style="margin-top:12px"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div><div class="chatSlot"></div>`;
   p.scrollTop=0;
@@ -1354,12 +1423,16 @@ async function assetBytes(id){const a=await getAssets();if(a&&a.blob){const b=aw
 const classPdfs=cid=>matGroups(cid).filter(g=>g.asset);
 const classNotes=cid=>Object.entries(S.notes).filter(([,n])=>n.classId===cid).map(([id,n])=>({id,...n})).sort((a,b)=>(b.updated||0)-(a.updated||0));
 function renderNotes(){const ns=classNotes(curC);
-  $('#noteList').innerHTML=ns.map(n=>`<button class="nrow" data-n="${esc(n.id)}"><span class="nic">${n.type==='pdf'?'🖍':'📝'}</span><span><b>${esc(n.title||'Untitled note')}</b><small>${n.type==='pdf'?'Marked-up PDF · '+esc(n.pdfName||''):'Typed note'} · ${relTime(n.updated)}</small></span></button>`).join('')||'<p class="muted">No notes yet. Start a typed note, or mark up one of your PDFs.</p>';}
+  $('#noteList').innerHTML=ns.map(n=>`<button class="nrow" data-n="${esc(n.id)}"><span class="nic">${n.type==='pdf'?'🖍':'📝'}</span><span><b>${esc(unnum(n.title)||'Untitled note')}</b><small>${n.type==='pdf'?'Marked-up PDF · '+esc(n.pdfName||''):'Typed note'} · ${relTime(n.updated)}</small></span></button>`).join('')||'<p class="muted">No notes yet. Start a typed note, or mark up one of your PDFs.</p>';}
 $('#noteList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b)openNote(b.dataset.n)});
 async function newNote(o){const id=uid();await save('notes',id,{classId:curC,title:'',created:Date.now(),updated:Date.now(),...o});openNote(id)}
-$('#nNew').onclick=()=>newNote({type:'doc',html:''});
+$('#nNew').onclick=()=>newNote({type:'doc',cards:[]});
+// collapsible sidebar
+const sideMin=v=>{document.body.classList.toggle('sideMin',v);$('#sideX').textContent=v?'⟩':'⟨';$('#sideX').title=v?'Show the sidebar':'Hide the sidebar';$('#sideX').setAttribute('aria-label',$('#sideX').title);try{localStorage.setItem('ace-side',v?'min':'')}catch(e){}};
+$('#sideX').onclick=()=>sideMin(!document.body.classList.contains('sideMin'));
+try{if(localStorage.getItem('ace-side')==='min')sideMin(true)}catch(e){}
 $('#nPdf').onclick=()=>{const ps=classPdfs(curC);
-  dialog('Mark up a PDF',`<p class="small">Pick a PDF from this class, or add a new one.</p>${ps.map(g=>`<button class="sm" style="display:block;margin:6px 0;text-align:left" data-pick="${esc(g.id)}">📄 ${esc(g.name)}</button>`).join('')||'<p class="muted small">No saved PDFs in this class yet. PDFs you add from now on can be marked up.</p>'}<button class="sm pri" data-pick="__new" style="margin-top:8px">+ Add a PDF</button>`,'Cancel',()=>{});
+  dialog('Mark up a PDF',`<p class="small">Pick a PDF from this class, or add a new one.</p>${ps.map(g=>`<button class="sm" style="display:block;margin:6px 0;text-align:left" data-pick="${esc(g.id)}">📄 ${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No saved PDFs in this class yet. PDFs you add from now on can be marked up.</p>'}<button class="sm pri" data-pick="__new" style="margin-top:8px">+ Add a PDF</button>`,'Cancel',()=>{});
   $('#dlgB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('#dlg').classList.add('hidden');
     if(b.dataset.pick==='__new'){target='notepdf';fileIn.accept='.pdf';fileIn.click();return}
     const g=classPdfs(curC).find(x=>x.id===b.dataset.pick);newNote({type:'pdf',asset:g.asset,pdfName:g.name,title:g.name.replace(/\.pdf$/i,'')+' (notes)',ann:{}})}};
@@ -1371,10 +1444,10 @@ async function addNotePdf(files){const f=files.find(x=>/\.pdf$/i.test(x.name));f
 let curN=null,nSaveT=null;
 function nTouch(){const n=S.notes[curN];if(!n)return;n.updated=Date.now();$('#nvSaved').textContent='Saving…';clearTimeout(nSaveT);nSaveT=setTimeout(async()=>{await save('notes',curN,n);$('#nvSaved').textContent='Saved'},700)}
 async function nFlush(){if(nSaveT&&curN&&S.notes[curN]){clearTimeout(nSaveT);nSaveT=null;await save('notes',curN,S.notes[curN])}}
-$('#nvBack').onclick=async()=>{await nFlush();stopMic();const c=S.notes[curN]?.classId;curN=null;openClass(c,'cnotes')};
+$('#nvBack').onclick=async()=>{await stopRec();await nFlush();stopMic();const c=S.notes[curN]?.classId;curN=null;openClass(c,'cnotes')};
 $('#nvTitle').oninput=()=>{S.notes[curN].title=$('#nvTitle').value;nTouch()};
 $('#nvDel').onclick=()=>dialog('Delete this note?','<p>This can\'t be undone.</p>','Delete',async()=>{const c=S.notes[curN].classId;await remove('notes',curN);curN=null;openClass(c,'cnotes')});
-$('#nvToMat').onclick=async()=>{const n=S.notes[curN];let text=n.type==='doc'?htmlToText(n.html||''):Object.entries(n.ann||{}).map(([p,a])=>(a.texts||[]).map(t=>`Page ${+p+1}: ${t.t}`).join('\n')).join('\n');
+$('#nvToMat').onclick=async()=>{const n=S.notes[curN];let text=n.type==='doc'?cardsText(n):Object.entries(n.ann||{}).map(([p,a])=>(a.texts||[]).map(t=>`Page ${+p+1}: ${t.t}`).join('\n')).join('\n');
   if(!text.trim()){$('#nvSaved').textContent='Nothing to add yet';return}
   target='class';const prev=matGroups(n.classId).find(g=>g.id===n.matGroup);if(prev)for(const m of classMats(n.classId))if((m.group||m.id)===prev.id)await remove('mats',m.id);
   n.matGroup=await addMaterial('Note: '+(n.title||'Untitled'),text,'f:Notes');nTouch();$('#nvSaved').textContent='Added to class material (Notes folder)'};
@@ -1384,40 +1457,159 @@ function openNote(id){const n=S.notes[id];if(!n)return;curN=id;curC=n.classId;cu
   if(n.type==='doc')openDoc(n);else openPdf(n)}
 
 // typed notes
-const OKTAG=new Set(['P','DIV','BR','B','STRONG','I','EM','U','H1','H2','H3','UL','OL','LI','MARK','SPAN']);
+const OKTAG=new Set(['P','DIV','BR','B','STRONG','I','EM','U','S','H1','H2','H3','UL','OL','LI','MARK','SPAN','BLOCKQUOTE','HR','CODE']);
 function cleanHtml(h){const d=new DOMParser().parseFromString('<body>'+h+'</body>','text/html');
   const walk=el=>{for(const c of [...el.childNodes]){if(c.nodeType===3)continue;if(c.nodeType!==1||!OKTAG.has(c.tagName)){if(c.nodeType===1&&!['SCRIPT','STYLE','IFRAME','OBJECT','EMBED'].includes(c.tagName)){walk(c);c.replaceWith(...c.childNodes)}else c.remove();continue}
     for(const a of [...c.attributes])if(!(a.name==='class'&&/^(chk|done)( done)?$/.test(a.value))&&a.name!=='data-done')c.removeAttribute(a.name);walk(c)}};
   walk(d.body);return d.body.innerHTML}
 function htmlToText(h){const d=new DOMParser().parseFromString('<body>'+cleanHtml(h).replace(/<\/(p|div|h1|h2|h3|li)>/g,'$&\n').replace(/<br>/g,'\n')+'</body>','text/html');return d.body.textContent.replace(/\n{3,}/g,'\n\n').trim()}
-function openDoc(n){const ed=$('#nvEd');ed.innerHTML=cleanHtml(n.html||'')||'<p><br></p>';
-  const sel=$('#nvRef');sel.innerHTML='<option value="">None</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>${esc(g.name)}</option>`).join('');
-  showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));if(!n.html)ed.focus()}
-$('#nvEd').addEventListener('input',()=>{S.notes[curN].html=$('#nvEd').innerHTML;nTouch()});
-$('#nvEd').addEventListener('paste',e=>{e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');document.execCommand('insertText',false,t)});
-$('#nvEd').addEventListener('click',e=>{const li=e.target.closest('ul.chk>li');if(!li)return;const r=li.getBoundingClientRect();if(e.clientX-r.left<28){li.classList.toggle('done');$('#nvEd').dispatchEvent(new Event('input'))}});
-$('#nvEd').addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&['b','i','u'].includes(e.key.toLowerCase())){e.preventDefault();document.execCommand({b:'bold',i:'italic',u:'underline'}[e.key.toLowerCase()])}});
-$('#ntb').addEventListener('mousedown',e=>{if(e.target.closest('[data-cmd]'))e.preventDefault()});
-$('#ntb').addEventListener('click',e=>{const b=e.target.closest('[data-cmd]');if(!b)return;const c=b.dataset.cmd;$('#nvEd').focus();
-  if(c==='h1'||c==='h2'||c==='p')document.execCommand('formatBlock',false,c==='p'?'P':c.toUpperCase());
-  else if(c==='ul')document.execCommand('insertUnorderedList');else if(c==='ol')document.execCommand('insertOrderedList');
-  else if(c==='hilite'){const s=getSelection();if(!s.rangeCount||s.isCollapsed)return;const inMark=s.anchorNode?.parentElement?.closest('mark');if(inMark){inMark.replaceWith(...inMark.childNodes)}else{const r=s.getRangeAt(0);const m=document.createElement('mark');try{r.surroundContents(m)}catch(err){m.appendChild(r.extractContents());r.insertNode(m)}}}
-  else if(c==='chk'){document.execCommand('insertUnorderedList');const li=getSelection().anchorNode?.parentElement?.closest('ul')||getSelection().anchorNode?.closest?.('ul');if(li)li.classList.toggle('chk')}
-  else document.execCommand(c);
-  $('#nvEd').dispatchEvent(new Event('input'))});
+// ---------- Genio-style notes: compose a note, send it into the timeline ----------
+const LABS={imp:{i:'⭐',n:'Important'},conf:{i:'❓',n:'Confusing'},todo:{i:'☑️',n:'To-do'},def:{i:'📘',n:'Definition'}};
+let nLab='',nFilter='',curSlide=0,composeT=null,slideObs=null;
+const inl=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/==(.+?)==/g,'<mark>$1</mark>');
+function txt2html(t){let out='',inL=false;for(const l of t.split('\n')){const m=l.match(/^\s*[-*•]\s+(.*)/);
+  if(m){if(!inL){out+='<ul>';inL=true}out+='<li>'+inl(m[1])+'</li>'}else{if(inL){out+='</ul>';inL=false}if(l.trim())out+='<p>'+inl(l)+'</p>'}}if(inL)out+='</ul>';return out}
+function htmlCards(h){// split AI html into one card per <h2> section
+  const d=new DOMParser().parseFromString('<body>'+cleanHtml(h)+'</body>','text/html');const out=[];let cur2=null;
+  for(const el of [...d.body.childNodes]){if(el.nodeType===3&&!el.textContent.trim())continue;if(el.nodeName==='H2'||!cur2){cur2=[];out.push(cur2)}cur2.push(el.nodeType===1?el.outerHTML:esc(el.textContent))}
+  return out.map((x,i)=>({id:'c'+i+uid(),h:x.join(''),at:Date.now()}))}
+const cardsText=n=>(n.cards||[]).map(c=>(c.lab?`[${LABS[c.lab]?.n}] `:'')+(c.slide?`(slide ${c.slide}) `:'')+htmlToText(c.h)).join('\n\n')+((n.transcript||[]).length?'\n\nLecture transcript:\n'+n.transcript.map(x=>x.text).join(' '):'');
+function openDoc(n){
+  if(!n.cards){n.cards=n.html&&htmlToText(n.html).trim()?[{id:uid(),h:cleanHtml(n.html),at:n.updated||Date.now()}]:[];}
+  const sel=$('#nvRef');sel.innerHTML='<option value="">Nothing</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>📄 ${esc(unnum(g.name))}</option>`).join('');
+  if(n.video&&window.ACE_SITE)sel.innerHTML+=`<option value="yt:${esc(n.video)}" ${n.ref==='yt:'+n.video?'selected':''}>▶️ The video</option>`;
+  $('#nvVid').classList.toggle('hidden',!n.video);$('#nvVid').innerHTML=n.video?`From <a href="https://www.youtube.com/watch?v=${esc(n.video)}" target="_blank" rel="noopener">this YouTube video</a>`:'';
+  nLab='';nFilter='';curSlide=0;composeT=null;$('#nvIn').value='';
+  renderLabs();renderNCards(true);renderPlayer();nCtx();
+  showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));setTimeout(()=>$('#nvIn').focus(),50)}
+function renderLabs(){$('#nvLabs').innerHTML=Object.entries(LABS).map(([k,l])=>`<button type="button" data-nl="${k}" class="${nLab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}
+function renderNCards(toEnd){const n=S.notes[curN];if(!n)return;const box=$('#nvCards');const cs=n.cards||[];
+  const nt=(n.transcript||[]).length;
+  $('#nvFilt').innerHTML=[['','All',cs.length],...Object.entries(LABS).map(([k,l])=>[k,l.i+' '+l.n,cs.filter(c=>c.lab===k).length]).filter(x=>x[2]),...(nt?[['tr','🗒 Transcript',nt]]:[])].map(([k,t,c])=>`<button type="button" data-nf="${k}" class="${nFilter===k?'on':''}">${t} <small>${c}</small></button>`).join('');
+  if(nFilter==='tr'){box.innerHTML=`<div class="trList">${n.transcript.map(x=>`<p>${x.t!=null&&x.r!=null?`<button type="button" class="tchip" data-play="${x.r}|${x.t}">▶ ${fmtT(x.t)}</button> `:''}${esc(x.text)}</p>`).join('')}</div>`;return}
+  let last=null,html='';
+  for(const c of cs){if(nFilter&&c.lab!==nFilter)continue;
+    if(c.slide&&c.slide!==last&&!nFilter)html+=`<div class="nsDiv"><button type="button" data-slide="${c.slide}">Slide ${c.slide}</button></div>`;if(c.slide)last=c.slide;
+    html+=`<div class="ncard ${c.lab?'lab-'+c.lab:''}" data-k="${esc(c.id)}"><div class="nchd">${c.lab?`<span class="nclab">${LABS[c.lab].i} ${LABS[c.lab].n}</span>`:''}${c.t!=null&&c.r!=null?`<button type="button" class="tchip" data-play="${c.r}|${c.t}">▶ ${fmtT(c.t)}</button>`:''}<span class="ncwhen">${new Date(c.at||Date.now()).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}</span>
+<span class="ncact"><button type="button" data-lab title="Label">🏷</button><button type="button" data-edit title="Edit">✎</button><button type="button" data-delc title="Delete">✕</button></span></div><div class="ncb">${cleanHtml(c.h)}</div></div>`}
+  box.innerHTML=html||`<div class="ncEmpty"><b>${nFilter?'No notes with this label yet.':'Your notes will show up here.'}</b>${nFilter?'':'<br>Type in the box below and press Enter. Each note becomes its own card. Pick a slide on the left and your note gets linked to it. Hit ⏺ Record lecture and every note is linked to that moment in the audio.'}</div>`;
+  if(toEnd)box.scrollTop=box.scrollHeight}
+function nCtx(){const bits=[];if(curSlide)bits.push('Slide '+curSlide);if(rec&&rec.note===curN)bits.push('⏺ '+fmtT((Date.now()-rec.t0)/1000));if(nLab)bits.push(LABS[nLab].i+' '+LABS[nLab].n);
+  $('#nvCtx').textContent=bits.length?'This note: '+bits.join(' · '):'Enter to add · Shift+Enter for a new line'}
+function sendNote(){const n=S.notes[curN];const v=$('#nvIn').value.replace(/\s+$/,'');if(!n||!v.trim())return;
+  const c={id:uid(),h:txt2html(v),at:Date.now()};if(nLab)c.lab=nLab;if(curSlide)c.slide=curSlide;
+  if(rec&&rec.note===curN){c.r=rec.idx;c.t=composeT!=null?composeT:Math.round((Date.now()-rec.t0)/100)/10}
+  n.cards=n.cards||[];n.cards.push(c);$('#nvIn').value='';composeT=null;nLab='';renderLabs();nCtx();nFilter='';renderNCards(true);nTouch()}
+$('#nvComp').addEventListener('submit',e=>{e.preventDefault();sendNote();$('#nvIn').focus()});
+$('#nvIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendNote()}});
+$('#nvIn').addEventListener('input',()=>{const v=$('#nvIn');if(rec&&rec.note===curN&&composeT==null&&v.value.trim())composeT=Math.round((Date.now()-rec.t0)/100)/10;if(!v.value.trim())composeT=null;
+  v.style.height='auto';v.style.height=Math.min(220,v.scrollHeight)+'px'});
+$('#nvLabs').addEventListener('click',e=>{const b=e.target.closest('[data-nl]');if(!b)return;nLab=nLab===b.dataset.nl?'':b.dataset.nl;renderLabs();nCtx();$('#nvIn').focus()});
+$('#nvFilt').addEventListener('click',e=>{const b=e.target.closest('[data-nf]');if(!b)return;nFilter=b.dataset.nf;renderNCards(!nFilter)});
+$('#nvCards').addEventListener('click',e=>{const n=S.notes[curN];if(!n)return;
+  const pl=e.target.closest('[data-play]');if(pl){const [r,t]=pl.dataset.play.split('|');seekRec(+r,+t);return}
+  const sl=e.target.closest('[data-slide]');if(sl){goSlide(+sl.dataset.slide);return}
+  const card=e.target.closest('.ncard');if(!card)return;const c=n.cards.find(x=>x.id===card.dataset.k);if(!c)return;
+  if(e.target.closest('[data-delc]')){n.cards=n.cards.filter(x=>x!==c);renderNCards();nTouch();return}
+  if(e.target.closest('[data-lab]')){const ks=['',...Object.keys(LABS)];c.lab=ks[(ks.indexOf(c.lab||'')+1)%ks.length]||undefined;if(!c.lab)delete c.lab;renderNCards();nTouch();return}
+  if(e.target.closest('[data-edit]')){const b=card.querySelector('.ncb');b.contentEditable='true';b.focus();card.classList.add('editing');
+    b.onblur=()=>{b.contentEditable='false';card.classList.remove('editing');const h=cleanHtml(b.innerHTML);if(!htmlToText(h).trim())n.cards=n.cards.filter(x=>x!==c);else c.h=h;renderNCards();nTouch()};
+    b.onkeydown=ev=>{if(ev.key==='Escape'||(ev.key==='Enter'&&(ev.metaKey||ev.ctrlKey)))b.blur()};return}
+  if(c.t!=null&&c.r!=null&&!e.target.closest('.ncb[contenteditable=true]'))seekRec(c.r,c.t);else if(c.slide)goSlide(c.slide)});
+function goSlide(i){const cv=$(`#nvRefPane canvas[data-p="${i}"]`);if(cv){cv.scrollIntoView({block:'start',behavior:'smooth'});setSlide(i)}}
+function setSlide(i){curSlide=i;$$('#nvRefPane canvas').forEach(c=>c.classList.toggle('cur',+c.dataset.p===i));nCtx()}
 $('#nvRef').onchange=()=>{S.notes[curN].ref=$('#nvRef').value;nTouch();showRef(S.notes[curN].ref)};
-async function showRef(asset){const pane=$('#nvRefPane');$('#nvSplit').classList.toggle('two',!!asset);pane.classList.toggle('hidden',!asset);pane.innerHTML='';if(!asset)return;
+async function showRef(asset){const pane=$('#nvRefPane');if(asset&&asset.startsWith('yt:')&&!window.ACE_SITE)asset='';$('#nvSplit').classList.toggle('two',!!asset);pane.classList.toggle('hidden',!asset);pane.innerHTML='';
+  if(slideObs)slideObs.disconnect();curSlide=0;nCtx();if(!asset)return;
+  if(asset.startsWith('yt:')){pane.innerHTML=`<iframe class="ytf" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(asset.slice(3))}" title="Video" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;return}
+  const vis=new Map();slideObs=new IntersectionObserver(es=>{for(const x of es)vis.set(+x.target.dataset.p,x.intersectionRatio);let best=0,bv=0;for(const [k,v] of vis)if(v>bv){bv=v;best=k}if(best&&best!==curSlide)setSlide(best)},{root:pane,threshold:[0,.25,.5,.75,1]});
   pane.innerHTML='<p class="muted small" style="padding:10px">Loading slides…</p>';
   try{const lib=await pdfLib();const pdf=await lib.getDocument({data:await assetBytes(asset)}).promise;pane.innerHTML='';
     for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const w=Math.max(280,pane.clientWidth-20);const v0=pg.getViewport({scale:1});const sc=w/v0.width*(window.devicePixelRatio||1);const v=pg.getViewport({scale:sc});
-      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.width=w+'px';pane.appendChild(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(!$('#nvRefPane').contains(cv))return}}
+      const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;cv.style.width=w+'px';cv.dataset.p=i;cv.title='Slide '+i+': click to link your next note to it';cv.onclick=()=>setSlide(i);pane.appendChild(cv);if(slideObs)slideObs.observe(cv);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(!$('#nvRefPane').contains(cv))return}}
   catch(e){console.error(e);pane.innerHTML=`<p class="err small" style="padding:10px">${esc(e.message)}</p>`}}
-// dictation
-let dict=null,micOn=false;
+// ---------- lecture recording synced to notes ----------
+let rec=null;const recUrls={};
+const fmtT=x=>{x=Math.max(0,Math.floor(x));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s2=String(x%60).padStart(2,'0');return h?`${h}:${String(m).padStart(2,'0')}:${s2}`:`${m}:${s2}`};
+async function startRec(){const n=S.notes[curN];if(!n||rec)return false;
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#nvSaved').textContent='Recording audio isn\'t supported in this browser.';return false}
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){$('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use 🎤 Dictate here, or record on your Ace.TS website.';return false}
+  const mr=new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  n.recs=n.recs||[];rec={mr,stream,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
+  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.textContent='⏹ Stop '+fmtT((Date.now()-rec.t0)/1000);nCtx()}};tick();rec.tick=setInterval(tick,1000);
+  $('#nvSaved').textContent='Recording. Every note you send now is linked to this moment.';
+  const d=await getDictation();if(d&&!micOn){dictMode='tr';d.start().catch(()=>{dictMode='in'})}
+  return true}
+async function stopRec(){if(!rec)return;const r=rec;rec=null;clearInterval(r.tick);if(dictMode==='tr'&&dict&&micOn)dict.stop().catch(()=>{});
+  await new Promise(ok=>{r.mr.onstop=ok;try{r.mr.stop()}catch(e){ok()}});r.stream.getTracks().forEach(t=>t.stop());
+  const btn=$('#nvRec');btn.classList.remove('rec');btn.textContent='⏺ Record lecture';nCtx();
+  const type=(r.mr.mimeType||'audio/webm').split(';')[0];const dur=(Date.now()-r.t0)/1000;const n=S.notes[r.note];if(!n)return;
+  const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
+  const id=await uploadAsset(new File([new Blob(r.chunks,{type})],`${(n.title||'lecture').replace(/[^\w -]/g,'').slice(0,40)||'lecture'}-${r.idx+1}.${ext}`,{type}));
+  if(!id){if(curN===r.note)$('#nvSaved').textContent='Couldn\'t save the recording here.';return}
+  n.recs[r.idx]={asset:id,type,dur,at:r.t0};n.updated=Date.now();await save('notes',r.note,n);
+  if(curN===r.note){renderPlayer(r.idx);renderNCards();$('#nvSaved').textContent='Recording saved. Tap ▶ on a note to hear that moment.'}}
+$('#nvRec').onclick=async()=>{if(rec){await stopRec();return}await startRec()};
+function renderPlayer(sel){const n=S.notes[curN];const rs=(n?.recs||[]).map((r,i)=>({r,i})).filter(x=>x.r&&x.r.asset);
+  $('#nvPlay').classList.toggle('hidden',!rs.length);if(!rs.length)return;
+  const pick=sel!=null&&rs.some(x=>x.i===sel)?sel:rs[rs.length-1].i;
+  $('#nvRecSel').innerHTML=rs.map(({r,i})=>`<option value="${i}" ${i===pick?'selected':''}>Recording ${i+1} · ${fmtT(r.dur||0)} · ${new Date(r.at).toLocaleDateString()}</option>`).join('');
+  $('#nvRecSel').classList.toggle('hidden',rs.length<2);loadRec(pick)}
+async function loadRec(i){const n=S.notes[curN];const r=n?.recs?.[i];if(!r)return false;const a=$('#nvAudio');a.dataset.r=i;
+  try{if(!recUrls[r.asset])recUrls[r.asset]=URL.createObjectURL(new Blob([await assetBytes(r.asset)],{type:r.type||'audio/webm'}));if(+a.dataset.r===i&&a.src!==recUrls[r.asset])a.src=recUrls[r.asset];return true}
+  catch(e){$('#nvSaved').textContent='Couldn\'t load that recording.';return false}}
+$('#nvRecSel').onchange=()=>loadRec(+$('#nvRecSel').value);
+async function seekRec(i,t){const n=S.notes[curN];if(!n?.recs?.[i]){$('#nvSaved').textContent=rec?'This recording is still going. Stop it to play it back.':'No saved audio for that note.';return}
+  const a=$('#nvAudio');if(+a.dataset.r!==i||!a.src){$('#nvRecSel').value=i;if(!await loadRec(i))return}
+  const go=()=>{a.currentTime=Math.max(0,t-2);a.play().catch(()=>{})};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true})}
+$('#nvAudio').addEventListener('timeupdate',()=>{const a=$('#nvAudio'),n=S.notes[curN];if(!n||a.paused)return;const i=+a.dataset.r,t=a.currentTime+2;let best=null;
+  for(const c of n.cards||[])if(c.r===i&&c.t<=t&&(!best||c.t>=best.t))best=c;
+  $$('#nvCards .ncard').forEach(el=>{const on=best&&el.dataset.k===best.id;if(on&&!el.classList.contains('now')){el.scrollIntoView({block:'nearest',behavior:'smooth'});if(best.slide&&best.slide!==curSlide)goSlide(best.slide)}el.classList.toggle('now',!!on)})});
+
+// ---------- AI-written notes ----------
+const NOTE_RULES=`Write excellent study notes a strong student would take. Output ONLY HTML using these tags: h2, h3, p, ul, ol, li, b, i, mark, blockquote. No other tags, no attributes, no markdown, no code fences, and no numbers in front of headings.
+Structure: start with <h2>Summary</h2> and a 2-3 sentence <p>. Then one <h2> section per topic, each short enough to read at a glance: tight bullets, <b>bold</b> key terms, <mark> the facts most likely to be tested, <blockquote> for formulas or definitions to memorize. End with <h2>Key terms</h2> (term: short definition) and <h2>Check yourself</h2> (3-5 questions). Cover everything important and don't invent facts that aren't in the source.`;
+const stripFence=t=>t.replace(/```(?:html)?/g,'');
+async function aiNotes(source,title,extra={}){const id=uid();const cls=S.classes[curC];
+  await save('notes',id,{classId:curC,type:'doc',title,cards:[],created:Date.now(),updated:Date.now(),...extra});openNote(id);
+  $('#nvSaved').textContent='Claude is writing your notes…';$('#nvCards').innerHTML='<div class="ncEmpty"><b>Writing your notes…</b><br>Sections appear as they\'re done.</div>';
+  try{const r=await ask(`${NOTE_RULES}\nClass: ${cls?.name||''}.\n<source>\n${source.slice(0,120000)}\n</source>`,{onText:({text})=>{const n=S.notes[id];if(n&&curN===id){n.cards=htmlCards(stripFence(text));renderNCards()}}});
+    const n=S.notes[id];if(!n)return;n.cards=htmlCards(stripFence(r.text));n.updated=Date.now();await save('notes',id,n);if(curN===id){renderNCards();$('#nvSaved').textContent='Notes ready. Add your own below, or edit any card.'}}
+  catch(e){if(curN===id)$('#nvSaved').textContent='Couldn\'t write notes: '+e.message}}
+$('#nvAI').onclick=async()=>{const n=S.notes[curN];if(!n)return;if(rec){$('#nvSaved').textContent='Stop the recording first.';return}const src=cardsText(n);
+  if(src.trim().length<80){$('#nvSaved').textContent='Add a few notes (or record with dictation on) first, then Claude can clean them up.';return}
+  await nFlush();curC=n.classId;aiNotes(`The student's own notes from ${n.title||'a lecture'} (each card is one note they sent, in order):\n${src}`,(unnum(n.title)||'Lecture')+' (clean)',n.ref?{ref:n.ref}:{})};
+const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u.trim())?u.trim():'')};
+$('#nFrom').onclick=()=>{const gs=matGroups(curC);
+  dialog('New notes from…',`<div class="nfOpts">
+<button type="button" class="nfOpt" data-from="rec"><b>🎙 A lecture, live</b><small>Starts recording right away. Type notes as you listen and send each one: it's linked to that moment in the audio and to the slide you're on.</small></button>
+<details class="nfOpt"><summary><b>📄 A file in this class</b><small>Claude writes clean notes from slides, a reading or a PDF.</small></summary><div class="nfList">${gs.map(g=>`<button type="button" class="sm" data-from="file" data-g="${esc(g.id)}">${FOLD_ICON[foldOf(g)]} ${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No files in this class yet. Add some under Materials first.</p>'}</div></details>
+<details class="nfOpt"><summary><b>▶️ A YouTube video</b><small>Paste a link. Claude turns the video's transcript into notes.</small></summary>
+<input id="nfYt" placeholder="https://www.youtube.com/watch?v=…" style="margin:8px 0"><textarea id="nfTr" rows="4" placeholder="${window.ACE_SITE?'Optional: paste the transcript yourself if the video has no captions.':'Paste the transcript here. On YouTube: click …more under the video, then Show transcript, and copy it.'}"></textarea>
+<p class="err small" id="nfErr"></p><button type="button" class="sm pri" data-from="yt">Make notes</button></details></div>`,'Cancel',()=>{});
+  const box=$('#dlgB');box.onclick=async e=>{const b=e.target.closest('[data-from]');if(!b)return;const k=b.dataset.from;
+    if(k==='rec'){$('#dlg').classList.add('hidden');box.onclick=null;const d=new Date();const ps=classPdfs(curC);
+      await newNote({type:'doc',cards:[],title:'Lecture '+d.toLocaleDateString(undefined,{month:'short',day:'numeric'}),...(ps.length?{ref:ps[ps.length-1].asset}:{})});await startRec();return}
+    if(k==='file'){const g=matGroups(curC).find(x=>x.id===b.dataset.g);if(!g)return;$('#dlg').classList.add('hidden');box.onclick=null;
+      aiNotes(g.t,unnum(g.name).replace(/\.(pdf|pptx?|docx?|txt|md)$/i,'')+' (notes)',g.asset?{ref:g.asset}:{});return}
+    if(k==='yt'){const url=$('#nfYt').value.trim(),id=ytId(url);let tr=$('#nfTr').value.trim(),title='';const err=$('#nfErr');
+      if(!id&&!tr){err.textContent='Paste a YouTube link (or a transcript).';return}
+      if(!tr&&window.ACE_SITE&&window.aceApi){b.disabled=true;err.textContent='Getting the transcript…';
+        try{const r=await window.aceApi('/api/youtube',{id});const j=await r.json().catch(()=>({}));if(r.ok&&j.text){tr=j.text;title=j.title||''}else err.textContent=(j.error||'Couldn\'t get captions for that video.')+' Paste the transcript instead.'}
+        catch(e2){err.textContent='Couldn\'t reach YouTube. Paste the transcript instead.'}b.disabled=false}
+      if(!tr){if(!window.ACE_SITE)err.textContent='Paste the transcript too: Claude can\'t open YouTube from here.';return}
+      $('#dlg').classList.add('hidden');box.onclick=null;aiNotes(tr,(title||'Video')+' (notes)',id?{video:id,ref:window.ACE_SITE?'yt:'+id:''}:{})}}};
+$('#dlgNo').addEventListener('click',()=>{$('#dlgB').onclick=null});
+
+// dictation: into the note box, or (while recording) into a transcript
+let dict=null,micOn=false,dictMode='in';
 async function getDictation(){if(dict!==null)return dict;try{dict=(await claude.use('dictation'))||false}catch(e){dict=false}
-  if(dict){dict.onFinal(({text})=>{if(!micOn||!text)return;$('#nvEd').focus();document.execCommand('insertText',false,text.trim()+' ');$('#nvEd').dispatchEvent(new Event('input'))});
-    dict.onState(({state})=>{micOn=state==='listening';$('#nvMic').textContent=micOn?'⏹ Stop dictating':'🎤 Dictate';$('#nvMic').classList.toggle('rec',micOn)})}return dict}
-$('#nvMic').onclick=()=>{if(!dict)return;if(micOn){dict.stop().catch(()=>{});return}dict.start().catch(e=>{$('#nvSaved').textContent=e?.code==='not_granted'?'Microphone not allowed':'Could not start dictation'})};
+  if(dict){dict.onFinal(({text})=>{if(!micOn||!text)return;
+    if(dictMode==='tr'){const n=rec&&S.notes[rec.note];if(!n)return;(n.transcript=n.transcript||[]).push({t:Math.round((Date.now()-rec.t0)/100)/10,r:rec.idx,text:text.trim()});nTouch();if(curN===rec.note&&nFilter==='tr')renderNCards();return}
+    const v=$('#nvIn');v.value=(v.value&&!/\s$/.test(v.value)?v.value+' ':v.value)+text.trim();v.dispatchEvent(new Event('input'));v.focus()});
+    dict.onState(({state})=>{micOn=state==='listening';if(!micOn)dictMode='in';const mine=micOn&&dictMode==='in';$('#nvMic').textContent=mine?'⏹ Stop dictating':'🎤 Dictate';$('#nvMic').classList.toggle('rec',mine)})}return dict}
+$('#nvMic').onclick=()=>{if(!dict)return;if(micOn&&dictMode==='tr'){$('#nvSaved').textContent='Dictation is busy writing the lecture transcript while you record.';return}if(micOn){dict.stop().catch(()=>{});return}dictMode='in';dict.start().catch(e=>{$('#nvSaved').textContent=e?.code==='not_granted'?'Microphone not allowed':'Could not start dictation'})};
 function stopMic(){if(dict&&micOn)dict.stop().catch(()=>{})}
 
 // PDF markup
@@ -1468,7 +1660,7 @@ function renderFcTopics(){const cards=fcCards(),m=fcTopicsOf(cards),hasT=[...m.k
   if(!hasT){$('#fcTopics').innerHTML=cards.length>=20?`<div class="fcSort"><span class="muted small">Big deck? Sort it into topics so you can study one at a time.</span><button class="sm" id="fcSortBtn">Sort into topics</button></div>`:'';const b=$('#fcSortBtn');if(b)b.onclick=sortCards;return}
   if(fcTopic&&!m.has(fcTopic))fcTopic='';
   const k=fst().known;
-  $('#fcTopics').innerHTML=`<button class="${fcTopic===''?'on':''}" data-t="">All topics <small>${cards.length}</small></button>`+[...m.entries()].filter(([t])=>t).map(([t,n])=>{const kn=cards.filter(c=>c.topic===t&&k.includes(c.id)).length;return `<button class="${fcTopic===t?'on':''}" data-t="${esc(t)}">${esc(t)} <small>${kn?kn+'/':''}${n}</small></button>`}).join('');}
+  $('#fcTopics').innerHTML=`<button class="${fcTopic===''?'on':''}" data-t="">All topics <small>${cards.length}</small></button>`+[...m.entries()].filter(([t])=>t).map(([t,n])=>{const kn=cards.filter(c=>c.topic===t&&k.includes(c.id)).length;return `<button class="${fcTopic===t?'on':''}" data-t="${esc(t)}">${esc(unnum(t))} <small>${kn?kn+'/':''}${n}</small></button>`}).join('');}
 $('#fcTopics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;fcTopic=b.dataset.t;renderFcTopics();fcBuildOrder();fcShow()});
 $('#fcKey').onclick=e=>{fcKeyOnly=!fcKeyOnly;e.target.setAttribute('aria-pressed',fcKeyOnly);e.target.textContent=fcKeyOnly?'★ Most important ✓':'★ Most important only';fcBuildOrder();fcShow()};
 async function sortCards(){const s=S.sets[cur],cards=s.cards||[];const st=$('#fcStat2');st.classList.remove('err');const b=$('#fcSortBtn');if(b)b.disabled=true;
@@ -1737,7 +1929,7 @@ function renderTests(){
   const ts=setTests(cur);
   $('#genMissed').classList.toggle('hidden',!missedConcepts().length);
   $('#testList').innerHTML=ts.map(t=>{const s=scoreOf(t);
-    return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(t.title)}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.writing?'Still being written · ':''}${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
+    return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(unnum(t.title))}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.writing?'Still being written · ':''}${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
 <button class="sm" data-run="${esc(t.id)}">${t.done?'Review':'Continue'}</button>${t.done?`<button class="sm" data-retake="${esc(t.id)}">Retake</button>`:''}<button class="sm ghost" data-deltest="${esc(t.id)}" aria-label="Delete practice test">✕</button></div>`}).join('')||'<p class="muted">None yet.</p>';
 }
 $('#testList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -1762,7 +1954,7 @@ function runTest(id,i,keep){
   $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
   if(i<0||i>=t.questions.length)return results();
   const q=t.questions[i];const a=t.answers[i];
-  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
+  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 <div class="prog"><i style="width:${100*i/Math.max(t.questions.length,t.writing?t.expected||0:0)}%"></i></div>
 <p class="muted small ui"><span id="qOf">${qOf(t,i)}</span>${q.concept?' · '+esc(q.concept):''}</p>
 <div class="qstem">${esc(q.q)}</div>
@@ -1838,7 +2030,7 @@ function results(){
   const by={};t.questions.forEach((q,i)=>{const c=q.concept||'General';const a=t.answers[i];(by[c]=by[c]||{g:0,n:0}).n++;if(a)by[c].g+=a.correct?1:a.partial?.5:0});
   const rows=Object.entries(by).sort((a,b)=>a[1].g/a[1].n-b[1].g/b[1].n);
   const R=$('#testRun');
-  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(t.title)}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
+  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 <div class="resTop"><div class="score">${pct}%</div><div class="resTxt"><p class="ui" style="margin:0;font-weight:700">${fmtN(s.got)} of ${s.total} correct</p>
 <p style="margin:4px 0 0">${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p></div></div>
 ${doneBar(t)}

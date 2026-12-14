@@ -107,7 +107,27 @@ window.ACE_SITE = true;
     blob: id => tx('readonly', st => req(st.get('blob/' + id))),
     delete: id => tx('readwrite', st => req(st.delete('blob/' + id))),
   };
-  const ns = { sample, db, assets, user: { id: async () => 'local' } };
+  // ---------- dictation (the browser's own speech recognition, where it exists) ----------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const dictation = SR ? (() => {
+    let r = null, keep = false; const fin = [], st = [];
+    const emit = (a, v) => a.forEach(f => { try { f(v); } catch (e) { console.error(e); } });
+    return {
+      onFinal: f => fin.push(f),
+      onState: f => st.push(f),
+      start: async () => {
+        if (r) return;
+        r = new SR(); r.continuous = true; r.interimResults = false; r.lang = navigator.language || 'en-US'; keep = true;
+        r.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) emit(fin, { text: e.results[i][0].transcript }); };
+        r.onerror = e => { if (e.error === 'not-allowed' || e.error === 'service-not-allowed') keep = false; };
+        r.onend = () => { if (keep) { try { r.start(); return; } catch {} } r = null; emit(st, { state: 'idle' }); };
+        r.start(); emit(st, { state: 'listening' });
+      },
+      stop: async () => { keep = false; if (r) r.stop(); },
+    };
+  })() : null;
+
+  const ns = { sample, db, assets, user: { id: async () => 'local' }, ...(dictation ? { dictation } : {}) };
   window.claude = { use: async name => ns[name] || null };
 
   // ---------- Canvas import (real API, the student's own token) ----------
