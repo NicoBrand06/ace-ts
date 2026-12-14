@@ -431,9 +431,13 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </div>
 
 <div id="tab-guide" class="tab hidden">
+<div class="seg" id="gMode" style="margin-bottom:16px">
+<button data-m="full" class="on">Full study guide<small>Everything, in depth. To lock it all in</small></button>
+<button data-m="skim">Quick review<small>Skim to start, or right before the test</small></button>
+</div>
 <div id="guideEmpty" class="card">
-<h3>No study guide yet</h3>
-<p class="muted">Builds from the material on this test, grouped by topic, with what's most likely to be tested flagged.</p>
+<h3 id="gEmptyT">No study guide yet</h3>
+<p class="muted" id="gEmptyP"></p>
 <button class="pri" id="genGuide">Make the study guide</button>
 <div class="status" id="guideStatus" aria-live="polite"></div>
 </div>
@@ -462,7 +466,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </div>
 <div class="grid2" style="margin-top:14px">
 <div><label for="tCount">Questions</label>
-<select id="tCount"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+<input id="tCount" type="number" min="1" max="100" step="1" value="10" list="tCountList" inputmode="numeric"><datalist id="tCountList"><option value="5"><option value="10"><option value="20"><option value="30"><option value="45"><option value="60"></datalist></div>
 <div><label for="tFormat">Format</label>
 <select id="tFormat"><option value="match">Match the real test</option><option value="mcq">Multiple choice only</option><option value="mixed">Mix of multiple choice, true/false and short answer</option><option value="short">Short answer only</option></select></div>
 </div>
@@ -625,7 +629,7 @@ function bestScore(sid){let best=null;for(const t of setTests(sid))if(t.done){co
 function renderClassTests(){
   const ts=classSets(curC);
   $('#cTestList').innerHTML=ts.map(t=>{const d=dueText(t.date);const b=bestScore(t.id);const n=setTests(t.id).length;
-    return `<div class="tcard"><span class="type ${esc(t.type)}">${esc(t.type||'Test')}</span><span class="nm"><b>${esc(t.name)}</b><br><span class="muted small">${d?`<span class="${d.soon?'due soon':''}">${esc(d.txt)}</span> · `:''}${t.guide?'Study guide ready':'No study guide yet'} · ${n} practice test${n===1?'':'s'}${b!==null?' · best '+b+'%':''}</span></span><button class="sm pri" data-open="${esc(t.id)}">Study</button></div>`}).join('')||'<p class="muted">No tests yet. Read the syllabus above or add one.</p>';
+    return `<div class="tcard"><span class="type ${esc(t.type)}">${esc(t.type||'Test')}</span><span class="nm"><b>${esc(t.name)}</b><br><span class="muted small">${d?`<span class="${d.soon?'due soon':''}">${esc(d.txt)}</span> · `:''}${t.guide&&t.skim?'Guide + quick review ready':t.guide?'Study guide ready':t.skim?'Quick review ready':'No study guide yet'} · ${n} practice test${n===1?'':'s'}${b!==null?' · best '+b+'%':''}</span></span><button class="sm pri" data-open="${esc(t.id)}">Study</button></div>`}).join('')||'<p class="muted">No tests yet. Read the syllabus above or add one.</p>';
   const syl=matGroups(curC).filter(g=>g.kind==='syllabus');
   $('#sylGo').disabled=!syl.length;
   $('#sylHint').textContent=syl.length?`Found: ${syl.map(g=>g.name).join(', ')}. Ace.TS will list every quiz and exam it mentions so you can add them in one go.`:'Add your syllabus under Class material and Ace.TS will create every quiz, midterm and final with its date and topics.';
@@ -791,7 +795,7 @@ function openSet(id,tab){
   $('#svName').textContent=s.name;$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
   const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
   $('#svInfoShow').textContent=s.info||'No details about this test yet. Add what it covers and its format under Edit test, so practice tests match it.';
-  tabs('#sTabs',tab||(s.guide?'guide':'mat'));
+  tabs('#sTabs',tab||(s.guide||s.skim?'guide':'mat'));
   renderInc();renderGuide();renderTests();$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
 }
 $('#crumb').onclick=()=>openClass(curC,'ctests');
@@ -843,50 +847,63 @@ function testInfo(){const s=S.sets[cur];const c=S.classes[curC];
 The test: ${s.name} (${s.type||'test'}${s.date?', on '+s.date:''}). ${s.info?'What the student knows about it: '+s.info:'The student did not describe this test.'}`}
 function ctxBlocks({mat,ex,syl}){return `<material>\n${mat}\n</material>\n${syl?`<syllabus>\n${syl}\n</syllabus>\n`:''}${ex?`<example_of_real_test>\n${ex}\n</example_of_real_test>\n`:''}`}
 
-// ---------- study guide ----------
+// ---------- study guide (full + quick review) ----------
+let gmode='full';
+const GM={full:{key:'guide',st:'gState'},skim:{key:'skim',st:'sState'}};
+const curGuide=()=>S.sets[cur][GM[gmode].key];
+function gst(){const s=S.sets[cur];const k=GM[gmode].st;const o=s[k]||(s[k]={open:[],known:[]});if(!o.open)o.open=[];if(!o.known)o.known=[];return o}
+$('#gMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gmode=b.dataset.m;$$('#gMode button').forEach(x=>x.classList.toggle('on',x===b));$('#guideStatus').textContent='';$('#guideStatus2').textContent='';renderGuide()});
 $('#genGuide').onclick=()=>buildGuide('#guideStatus');
-$('#regenGuide').onclick=()=>dialog('Rebuild the study guide?','<p>This replaces the current guide (and what you marked as known) with a fresh one from the material on this test.</p>','Rebuild',()=>buildGuide('#guideStatus2'));
+$('#regenGuide').onclick=()=>dialog(gmode==='full'?'Rebuild the full study guide?':'Rebuild the quick review?','<p>This replaces it (and what you marked as known in it) with a fresh one from the material on this test.</p>','Rebuild',()=>buildGuide('#guideStatus2'));
+const GUIDE_ASK={
+full:`Write a FULLY COMPREHENSIVE study guide: the thing the student studies to lock in everything. Cover EVERY concept, definition, term, formula, process, list, number, date, example and distinction in the material that could possibly be tested; leave nothing out. Group concepts into topic groups in a logical study order (as many groups as the material needs). For each concept give a thorough explanation in plain language (3-8 sentences), all the key facts to memorize, a worked example or problem where it helps, and the most common mistake or trap.`,
+skim:`Write a QUICK REVIEW sheet: something to skim when first starting to study or in the last minutes before the test. Keep only the essentials: the core idea of each concept in ONE short sentence, plus at most 2 must-know facts, formulas or terms. No examples. Add a trap only if students very often get it wrong. Cover every major concept, but be ruthless about length. Group concepts into topic groups in study order.`};
 async function buildGuide(st){
+  const mode=gmode,K=GM[mode].key,SK=GM[mode].st;
   const s=S.sets[cur];const c=corpus();
   const stat=$(st);stat.classList.remove('err');
   if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=true);
   stat.textContent='Reading your material…';
-  let shown=0,kept=false;const setId=cur;const old=s.guide;
+  let shown=0,kept=false;const setId=cur;const old=s[K];
+  const live=()=>cur===setId&&gmode===mode;
   try{
     const r=await ask(`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
 ${testInfo()}
 
 ${ctxBlocks(c)}
-Write a study guide that covers EVERY concept that could be tested in this material. Group concepts into 4 to 10 topic groups in a logical study order. For each concept give a clear explanation in plain language, the key facts to memorize, a short example or worked problem where it helps, and the most common mistake or trap. Mark how likely it is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
+${GUIDE_ASK[mode]} Mark how likely each concept is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
 
 Return ONLY valid JSON, no other text, in this shape:
-{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"2-5 sentence explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
-    {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;stat.textContent=n?`Writing… ${n} concept${n===1?'':'s'} so far. Sections appear as they're done.`:'Thinking it through…';
+{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
+    {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;const msg=n?`Writing… ${n} concept${n===1?'':'s'} so far. Sections appear as they're done.`:'Thinking it through…';if(live())stat.textContent=msg;
       const gs=streamItems(text,'groups');
-      if(gs.length>shown&&cur===setId){shown=gs.length;gs.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
-        s.guide={overview:streamStr(text,'overview'),groups:gs,partial:true};if(!kept)s.gState={closed:[],known:[]};kept=true;renderGuide();$(st==='#guideStatus'?'#guideStatus2':st).textContent=stat.textContent}}});
+      if(gs.length>shown){shown=gs.length;gs.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
+        s[K]={overview:streamStr(text,'overview'),groups:gs,partial:true};if(!kept)s[SK]={open:[],known:[]};kept=true;if(live()){renderGuide();$('#guideStatus2').textContent=msg}}}});
     let g;try{g=parseJSON(r.text)}catch(e){const gs=streamItems(r.text,'groups');if(!gs.length)throw e;g={overview:streamStr(r.text,'overview'),groups:gs}}
     if(!g.groups?.length)throw new Error('The guide came back empty. Try again.');
     g.groups.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
-    s.guide=g;if(!kept)s.gState={closed:[],known:[]};await touch();
-    stat.textContent='';if(cur===setId){$('#guideStatus2').textContent='';renderGuide()}renderSide();
-  }catch(e){console.error(e);if(s.guide?.partial){if(shown){delete s.guide.partial;await touch()}else s.guide=old}if(cur===setId)renderGuide();const st2=(cur===setId&&s.guide)?$('#guideStatus2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
+    s[K]=g;if(!kept)s[SK]={open:[],known:[]};await touch();
+    stat.textContent='';if(live()){$('#guideStatus2').textContent='';renderGuide()}renderSide();
+  }catch(e){console.error(e);if(s[K]?.partial){if(shown){delete s[K].partial;await touch()}else s[K]=old}if(live())renderGuide();const st2=(live()&&s[K])?$('#guideStatus2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
 }
 let hideKnown=false;
 function renderGuide(){
-  const s=S.sets[cur];const g=s.guide;
+  const g=curGuide();
   $('#guideEmpty').classList.toggle('hidden',!!g);$('#guideBody').classList.toggle('hidden',!g);
+  $('#gEmptyT').textContent=gmode==='full'?'No full study guide yet':'No quick review yet';
+  $('#gEmptyP').textContent=gmode==='full'?'Everything on this test, in depth, grouped by topic: the one to really lock it all in.':'Just the essentials of each concept in a line or two. Skim it when you start studying or right before the test.';
+  $('#genGuide').textContent=gmode==='full'?'Make the full study guide':'Make the quick review';
   if(!g)return;
-  const st=s.gState||(s.gState={closed:[],known:[]});
+  const st=gst();
   $('#gOverview').textContent=g.overview||'';
   const q=$('#gSearch').value.trim().toLowerCase();
   $('#groups').innerHTML=g.groups.map(gr=>{
     const cs=(gr.concepts||[]).filter(c=>!q||(c.name+' '+c.explain+' '+(c.points||[]).join(' ')).toLowerCase().includes(q));
     if(q&&!cs.length)return '';
     const known=(gr.concepts||[]).filter(c=>st.known.includes(c.id)).length;
-    return `<details class="grp" data-g="${esc(gr.id)}" ${st.closed.includes(gr.id)&&!q?'':'open'}>
+    return `<details class="grp" data-g="${esc(gr.id)}" ${st.open.includes(gr.id)||q?'open':''}>
 <summary><h3>${esc(gr.name)}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${known}/${(gr.concepts||[]).length} known</span></summary>
 <div class="concepts">${cs.map(c=>{const k=st.known.includes(c.id);if(k&&hideKnown)return '';
 return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
@@ -895,18 +912,18 @@ return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><
 ${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
 <button class="sm ghost" data-askc>Ask about this concept</button><div class="chatSlot"></div></div></div>`}).join('')}</div></details>`}).join('');
 }
-$('#groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.grp')||$('#gSearch').value)return;const st=S.sets[cur].gState;const id=d.dataset.g;
-  if(d.open===!st.closed.includes(id))return;
-  st.closed=st.closed.filter(x=>x!==id);if(!d.open)st.closed.push(id);touch()},true);
+$('#groups').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.grp')||$('#gSearch').value)return;const st=gst();const id=d.dataset.g;
+  if(d.open===st.open.includes(id))return;
+  st.open=st.open.filter(x=>x!==id);if(d.open)st.open.push(id);touch()},true);
 $('#groups').addEventListener('click',e=>{
-  const c=e.target.closest('.cpt');if(!c)return;const st=S.sets[cur].gState;const id=c.dataset.c;
+  const c=e.target.closest('.cpt');if(!c)return;const st=gst();const id=c.dataset.c;
   if(e.target.closest('[data-known]')){if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderGuide()}
   if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;const con=findConcept(id);
     mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
 });
-function findConcept(id){for(const g of S.sets[cur].guide.groups)for(const c of g.concepts||[])if(c.id===id)return c}
-$('#gOpen').onclick=()=>{S.sets[cur].gState.closed=[];touch();renderGuide()};
-$('#gClose').onclick=()=>{S.sets[cur].gState.closed=S.sets[cur].guide.groups.map(g=>g.id);touch();renderGuide()};
+function findConcept(id){for(const g of curGuide().groups)for(const c of g.concepts||[])if(c.id===id)return c}
+$('#gOpen').onclick=()=>{gst().open=curGuide().groups.map(g=>g.id);touch();renderGuide()};
+$('#gClose').onclick=()=>{gst().open=[];touch();renderGuide()};
 $('#gHide').onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute('aria-pressed',hideKnown);e.target.textContent=hideKnown?'Show concepts I know':'Hide concepts I know';renderGuide()};
 $('#gSearch').oninput=renderGuide;
 
@@ -951,7 +968,7 @@ async function makeTest({missed,from}){
   const stat=$('#testStatus');stat.classList.remove('err');
   const c=corpus();if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   const lv=from?Math.min(3,from.level+1):level;
-  const n=from?from.questions.length:+$('#tCount').value;
+  const n=from?from.questions.length:Math.max(1,Math.min(100,Math.round(+$('#tCount').value||10)));
   const format=from?from.format:$('#tFormat').value;
   let focus=from?from.focus:$('#tFocus').value.trim();
   const miss=missed?missedConcepts():[];
@@ -962,7 +979,7 @@ async function makeTest({missed,from}){
   stat.textContent='Writing your test…';
   const id=uid(),setId=cur;let started=false;
   const test={setId:cur,classId:curC,level:lv,format,focus:focus||'',title:'Practice test',questions:[],answers:{},created:Date.now(),done:false,missed:!!missed,writing:true,expected:n};
-  const guideConcepts=S.sets[cur].guide?S.sets[cur].guide.groups.flatMap(g=>(g.concepts||[]).map(c=>c.name)):[];
+  const gsrc=S.sets[cur].guide||S.sets[cur].skim;const guideConcepts=gsrc?gsrc.groups.flatMap(g=>(g.concepts||[]).map(c=>c.name)):[];
   try{
     const r=await ask(`You are writing a practice test for a student, using ONLY the course material below as the source of truth (the syllabus is for context about scope).
 ${testInfo()}
