@@ -225,6 +225,14 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 .inc .nm{flex:1;overflow-wrap:anywhere;font-weight:600}
 .kh{font:800 13px var(--sans);color:var(--mute);margin:14px 0 2px}
 .sylrow{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.imp{display:flex;gap:8px;align-items:center;margin-top:8px}
+.imp>button:first-child{flex:1}
+.tip{position:relative;display:inline-flex}
+.tip>button{width:36px;min-height:36px;padding:0;border-radius:50%;font:800 15px var(--sans);background:var(--blueBg);color:var(--blue);border-color:transparent}
+.tip .bubble{display:none;position:absolute;z-index:5;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:min(280px,80vw);background:var(--ink);color:var(--bg);padding:12px 14px;border-radius:14px;font:500 14px/1.45 var(--sans);box-shadow:var(--shadow)}
+.tip:hover .bubble,.tip:focus-within .bubble,.tip.open .bubble{display:block}
+@media(max-width:820px){.tip .bubble{left:auto;right:0;transform:none}}
+pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;margin:10px 0}
 .sylrow input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:3px}
 </style>
 </head>
@@ -255,6 +263,7 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 <h3>Your classes</h3>
 <div id="sets"></div>
 <button class="pri" id="newClass" style="width:100%">+ New class</button>
+<div class="imp"><button id="impClass">Import a class</button><span class="tip"><button type="button" id="impTipBtn" aria-label="What does Import a class do?" aria-describedby="impTip">i</button><span class="bubble" role="tooltip" id="impTip">Already studied for this class in a Claude chat? Ask that chat to compile everything (class, tests, topics, slides, old questions, what you got wrong) into one file, then import it. Ace.TS turns it into a class with its tests, material and weak spots ready to go.</span></span></div>
 </aside>
 
 <main id="main">
@@ -282,7 +291,28 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 <textarea id="nfInfo" placeholder="Prof. Lee. Exams are mostly multiple choice, loves 'which is NOT' questions, tests lean on lecture slides more than the textbook."></textarea>
 <div style="height:12px"></div>
 <button class="pri" type="submit">Create class</button>
+<p class="muted small" style="margin:12px 0 0">Already studying this class in a Claude chat? <a href="#" id="impLink">Import it instead</a>.</p>
 </form>
+</div>
+</section>
+
+<!-- IMPORT -->
+<section id="importView" class="hidden">
+<h2>Import a class</h2>
+<p class="muted">Bring over a class you've already been studying in another Claude chat. Ace.TS reads the file and sets up the class, its quizzes and exams, the material, and what you've been getting wrong.</p>
+<div class="grid2" style="margin-top:14px">
+<div class="card">
+<h3><span class="type" style="margin-right:6px">Step 1</span>Have Claude compile it</h3>
+<p class="small">Paste this into the chat where you've been studying. It gives you a file with everything in it.</p>
+<pre class="prompt" id="impPrompt"></pre>
+<button class="sm" id="impCopy">Copy prompt</button>
+</div>
+<div class="card">
+<h3><span class="type" style="margin-right:6px">Step 2</span>Drop the file here</h3>
+<div class="drop" id="drop3" tabindex="0" role="button" style="margin-top:10px"><strong>Drop study-export.md</strong><span class="small">Or any notes file: .md, .txt, PDF, Word. Several files are fine.</span></div>
+<details style="margin-top:10px"><summary class="ui" style="cursor:pointer;font-weight:700">Or paste it</summary><textarea id="impPaste" rows="6" style="margin-top:8px" placeholder="Paste the whole export here"></textarea><button class="sm pri" id="impPasteGo" style="margin-top:8px">Import pasted text</button></details>
+<div class="status" id="impStat" aria-live="polite" style="margin-top:10px"></div>
+</div>
 </div>
 </section>
 
@@ -553,7 +583,7 @@ function renderSide(){
 ${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
 }
 $('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
-function show(v){for(const x of ['empty','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
+function show(v){for(const x of ['empty','importView','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
 $('#newClass').onclick=()=>{curC=null;cur=null;renderSide();show('empty');$('#nfName').focus()};
 $('#newForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid();
   await save('classes',id,{name:$('#nfName').value.trim()||'Untitled class',term:$('#nfTerm').value.trim(),info:$('#nfInfo').value.trim(),color:Object.keys(S.classes).length,created:Date.now(),updated:Date.now()});
@@ -649,10 +679,10 @@ function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onke
   el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
   el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;handleFiles([...e.dataTransfer.files])}}
 wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
-fileIn.onchange=()=>{handleFiles([...fileIn.files]);fileIn.value=''};
+fileIn.onchange=()=>{const fs=[...fileIn.files];fileIn.value='';if(target==='import')importClass(fs);else handleFiles(fs)};
 $('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
   try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
-function mstat(t,bad){const s=target==='set'?$('#matStatus2'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
+function mstat(t,bad){const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
 const libs={};
 function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load a reader library'));document.head.appendChild(s)}))}
 async function pdfLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');return window.pdfjsLib}
@@ -661,16 +691,7 @@ async function handleFiles(files,forceKind){
   const kind=forceKind||(target==='set'?$('#kind2').value:$('#kind').value);
   for(const f of files){
     try{
-      mstat('Reading '+f.name+'…');
-      const ext=(f.name.split('.').pop()||'').toLowerCase();
-      let text='';
-      if(ext==='pdf')text=await readPdf(f);
-      else if(ext==='pptx')text=await readPptx(f);
-      else if(ext==='docx')text=await readDocx(f);
-      else if(f.type.startsWith('image/'))text=await transcribe([f],f.name);
-      else if(['html','htm'].includes(ext))text=new DOMParser().parseFromString(await f.text(),'text/html').body.textContent;
-      else if(['ppt','doc','key','pages'].includes(ext))throw new Error(f.name+': save it as .pptx, .docx or PDF first');
-      else text=await f.text();
+      const text=await fileToText(f);
       const g=await addMaterial(f.name,text,kind);
       if(target==='set'&&cur){const s=S.sets[cur];s.include=[...new Set([...(s.include||[]),g])];await save('sets',cur,s);renderInc()}
       renderMats();renderClassTests();
@@ -678,7 +699,17 @@ async function handleFiles(files,forceKind){
     }catch(e){console.error(e);mstat(e.message||String(e),true);return}
   }
 }
-window.aceHandleFiles=handleFiles;
+async function fileToText(f){
+  mstat('Reading '+f.name+'…');
+  const ext=(f.name.split('.').pop()||'').toLowerCase();
+  if(ext==='pdf')return await readPdf(f);
+  if(ext==='pptx')return await readPptx(f);
+  if(ext==='docx')return await readDocx(f);
+  if(f.type.startsWith('image/'))return await transcribe([f],f.name);
+  if(['html','htm'].includes(ext))return new DOMParser().parseFromString(await f.text(),'text/html').body.textContent;
+  if(['ppt','doc','key','pages'].includes(ext))throw new Error(f.name+': save it as .pptx, .docx or PDF first');
+  return await f.text();
+}
 async function readPdf(f){
   const lib=await pdfLib();
   const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;
@@ -1033,6 +1064,61 @@ function results(){
   if($('#harder'))$('#harder').onclick=()=>makeTest({from:t});
   $('#missedT').onclick=()=>{backToTests();makeTest({missed:true})};
   renderTests();
+}
+
+// ---------- import a class ----------
+const IMPORT_PROMPT=`Make me one downloadable Markdown file called study-export.md with everything you know about this class and its tests, so another study tool (Ace.TS) can rebuild it. Include:
+
+1. Class: course name/code, professor, school and term, and anything about how the professor tests and grades.
+2. Tests: every quiz, midterm, final or exam we've talked about, each with its name, date, format (number and types of questions, time limit, open/closed book, point weights) and what it covers.
+3. Topics: every concept, grouped by unit or lecture, each with a short explanation, key terms, formulas and examples. Mark how likely each is to show up.
+4. Source material: for every file or slide deck I gave you, its title and a thorough summary of the content (as close to the full text as you can, including definitions, lists, numbers, and diagrams described in words).
+5. Past exam and practice questions: copy any I shared, with answers and explanations.
+6. My progress: what I've gotten wrong or struggled with, and what I already know well.
+7. Anything else that would help someone write a realistic practice test.
+
+Don't shorten or skip anything to save space. If it's too long for one file, split it into study-export-1.md, study-export-2.md, and so on.`;
+$('#impPrompt').textContent=IMPORT_PROMPT;
+$('#impCopy').onclick=async()=>{try{await navigator.clipboard.writeText(IMPORT_PROMPT);$('#impCopy').textContent='Copied'}catch(e){$('#impCopy').textContent='Select the text above to copy it'}};
+$('#impClass').onclick=()=>{curC=null;cur=null;renderSide();show('importView');$('#impStat').textContent=''};
+$('#impLink').onclick=e=>{e.preventDefault();$('#impClass').click()};
+$('#impTipBtn').onclick=()=>$('#impTipBtn').parentElement.classList.toggle('open');
+document.addEventListener('click',e=>{if(!e.target.closest('.tip'))$$('.tip.open').forEach(t=>t.classList.remove('open'))});
+const drop3=$('#drop3');
+drop3.onclick=()=>{target='import';fileIn.click()};drop3.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target='import';fileIn.click()}};
+drop3.ondragover=e=>{e.preventDefault();drop3.classList.add('over')};drop3.ondragleave=()=>drop3.classList.remove('over');
+drop3.ondrop=e=>{e.preventDefault();drop3.classList.remove('over');target='import';importClass([...e.dataTransfer.files])};
+$('#impPasteGo').onclick=()=>{const t=$('#impPaste').value;if(!t.trim())return;target='import';importClass([],t)};
+async function importClass(files,pasted){
+  const st=$('#impStat');st.classList.remove('err');
+  const docs=[];
+  try{
+    for(const f of files)docs.push({name:f.name,text:await fileToText(f)});
+    if(pasted)docs.push({name:'Imported class notes',text:pasted});
+    if(!docs.length||!docs.some(d=>d.text.trim()))throw new Error('That file has no text in it.');
+    st.textContent='Reading the export…';
+    const all=docs.map(d=>`<file name="${d.name.replace(/"/g,"'")}">\n${d.text}\n</file>`).join('\n').slice(0,400000);
+    const r=await ask(`A student is importing a class into their study app from notes another AI compiled. Today is ${todayStr()}.
+${all}
+
+Pull out the structure. Return ONLY JSON:
+{"class":{"name":"course name and code","term":"term or empty","info":"professor and everything about how they test and grade, 1-4 sentences"},
+"tests":[{"name":"Midterm 1","type":"Quiz|Midterm|Final|Exam|Other","date":"YYYY-MM-DD or empty","info":"what it covers, format, length, weights"}],
+"weak":["concepts the student got wrong or struggled with"],"strong":["concepts the student already knows well"],
+"hasPastQuestions":true}
+If no specific test is named, make one test entry from whatever the notes say the student is studying for.`,{modelTier:'default',onText:()=>{st.textContent='Setting up the class…'}});
+    const o=parseJSON(r.text);
+    const cid=uid();curC=cid;cur=null;
+    await save('classes',cid,{name:o.class?.name||docs[0].name.replace(/\.[^.]+$/,''),term:o.class?.term||'',info:o.class?.info||'',color:Object.keys(S.classes).length,created:Date.now(),updated:Date.now(),imported:true});
+    const groups=[];
+    for(const d of docs){st.textContent='Saving '+d.name+'…';groups.push(await addMaterial(d.name,d.text,'material'))}
+    const prog=[(o.weak||[]).length?'Has struggled with: '+o.weak.join('; ')+'.':'',(o.strong||[]).length?'Already knows well: '+o.strong.join('; ')+'.':''].filter(Boolean).join(' ');
+    const tests=(o.tests&&o.tests.length)?o.tests:[{name:'Next test',type:'Exam',date:'',info:''}];
+    let first=null;
+    for(const t of tests){const id=await createSet({name:t.name||'Test',type:t.type||'Exam',date:/^\d{4}-\d{2}-\d{2}$/.test(t.date||'')?t.date:'',info:[t.info,prog].filter(Boolean).join('\n'),include:groups});first=first||id}
+    st.textContent='';$('#impPaste').value='';
+    openClass(cid,'ctests');
+  }catch(e){console.error(e);st.textContent=e.message||String(e);st.classList.add('err')}
 }
 
 // ---------- canvas ----------
