@@ -233,6 +233,17 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 .tip:hover .bubble,.tip:focus-within .bubble,.tip.open .bubble{display:block}
 @media(max-width:820px){.tip .bubble{left:auto;right:0;transform:none}}
 pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;margin:10px 0}
+#gOverview{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:14px;padding:12px 16px;font-size:15px;margin:4px 0 14px}
+#gOverview:empty{display:none}
+.infobox{margin-top:8px;border:1px solid var(--line);border-radius:16px;background:var(--paper);max-width:760px}
+.infobox>summary{list-style:none;cursor:pointer;padding:10px 14px;display:flex;gap:10px;align-items:center;font:600 14px var(--sans)}
+.infobox>summary::-webkit-details-marker{display:none}
+.infobox>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg);transition:transform .15s;flex:none}
+.infobox[open]>summary::before{transform:rotate(45deg)}
+.infobox .prev{flex:1;font-weight:400;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.infobox[open] .prev{display:none}
+.infobox .ib{padding:0 14px 12px;font-size:15px;white-space:pre-wrap;max-height:50vh;overflow:auto}
+.infobox textarea{min-height:200px;font-size:15px}
 .sylrow input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:3px}
 </style>
 </head>
@@ -321,7 +332,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="row" style="justify-content:space-between;align-items:flex-start">
 <div style="flex:1 1 300px">
 <h2 id="cvName"></h2>
-<p class="muted small" id="cvInfo"></p>
+<details class="infobox" id="cvBox"><summary><span>Class notes</span><span class="prev" id="cvPrev"></span></summary><div class="ib" id="cvInfo"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="cvEdit">Edit</button></div></details>
 </div>
 <div class="row"><button class="sm" id="editClass">Edit class</button><button class="sm ghost" id="delClass">Delete</button></div>
 </div>
@@ -394,7 +405,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="row" style="justify-content:space-between;align-items:flex-start">
 <div style="flex:1 1 300px">
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
-<p class="muted small" id="svInfoShow" style="margin-top:6px"></p>
+<details class="infobox" id="svBox"><summary><span>Test details</span><span class="prev" id="svPrev"></span></summary><div class="ib" id="svInfoShow"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="svEdit">Edit</button></div></details>
 </div>
 <div class="row"><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
 </div>
@@ -466,7 +477,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </div>
 <div class="grid2" style="margin-top:14px">
 <div><label for="tCount">Questions</label>
-<input id="tCount" type="number" min="1" max="100" step="1" value="10" list="tCountList" inputmode="numeric"><datalist id="tCountList"><option value="5"><option value="10"><option value="20"><option value="30"><option value="45"><option value="60"></datalist></div>
+<select id="tCount"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option><option value="25">25</option><option value="30">30</option><option value="35">35</option><option value="40">40</option><option value="45">45</option><option value="50">50</option></select></div>
 <div><label for="tFormat">Format</label>
 <select id="tFormat"><option value="match">Match the real test</option><option value="mcq">Multiple choice only</option><option value="mixed">Mix of multiple choice, true/false and short answer</option><option value="short">Short answer only</option></select></div>
 </div>
@@ -612,7 +623,7 @@ $('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 
 function openClass(id,tab){
   if(!S.classes[id])return;curC=id;cur=null;renderSide();show('classView');
-  const c=S.classes[id];$('#cvName').textContent=c.name;$('#cvInfo').textContent=[c.term,c.info].filter(Boolean).join(' · ')||'Add notes about the professor and how they test under Edit class.';
+  const c=S.classes[id];$('#cvName').textContent=c.name;showCInfo();$('#cvBox').open=false;
   tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();$('#sylOut').innerHTML='';$('#sylStat').textContent='';
 }
 async function touchC(){const c=S.classes[curC];c.updated=Date.now();await save('classes',curC,c)}
@@ -659,7 +670,7 @@ List every graded test in the course: quizzes, midterms, finals, exams (not home
 Return ONLY JSON:
 {"about":"2-3 sentences: exam formats, grading weights, anything about how this professor tests","tests":[{"name":"Midterm 1","type":"Quiz|Midterm|Final|Exam|Other","date":"YYYY-MM-DD or empty if unknown","info":"topics/chapters/lectures covered, format, length, weight, anything useful","materials":["names of uploaded files that this test covers"]}]}`,{modelTier:'default'});
     const o=parseJSON(r.text);sylFound=o.tests||[];
-    if(o.about){const c=S.classes[curC];if(!c.info||!c.info.includes(o.about.slice(0,40))){c.info=[c.info,o.about].filter(Boolean).join('\n');await touchC();$('#cvInfo').textContent=[c.term,c.info].filter(Boolean).join(' · ')}}
+    if(o.about){const c=S.classes[curC];if(!c.info||!c.info.includes(o.about.slice(0,40))){c.info=[c.info,o.about].filter(Boolean).join('\n');await touchC();showCInfo()}}
     const have=new Set(classSets(curC).map(s=>s.name.toLowerCase()));
     st.textContent=sylFound.length?`Found ${sylFound.length} test${sylFound.length===1?'':'s'}. Untick any you don't want, then add them.`:'No quizzes or exams found in the syllabus.';
     $('#sylOut').innerHTML=sylFound.map((t,i)=>`<label class="sylrow"><input type="checkbox" data-i="${i}" ${have.has(String(t.name).toLowerCase())?'':'checked'}><span style="flex:1"><span class="type ${esc(t.type)}">${esc(t.type)}</span> <b class="ui">${esc(t.name)}</b> <span class="due">${esc(t.date?dueText(t.date).txt:'date not given')}</span>${have.has(String(t.name).toLowerCase())?' <span class="muted small">(already added)</span>':''}<br><span class="small">${esc(t.info||'')}</span></span></label>`).join('')+(sylFound.length?'<button class="pri" id="sylAdd" style="margin-top:12px">Add selected tests</button>':'');
@@ -788,15 +799,32 @@ async function readDocx(f){
   return [...d.getElementsByTagName('w:p')].map(p=>[...p.getElementsByTagName('w:t')].map(t=>t.textContent).join('')).join('\n');
 }
 
+// ---------- collapsible, editable notes ----------
+function infoBox(box,prev,body,text,empty,onSave){
+  const has=!!(text||'').trim();
+  $(prev).textContent=has?text.replace(/\s+/g,' ').slice(0,140):empty;
+  $(body).textContent=has?text:empty;$(body).classList.toggle('muted',!has);
+  const btn=$(box+' button');btn.textContent='Edit';
+  btn.onclick=async()=>{
+    const b=$(body);
+    if(btn.textContent==='Edit'){$(box).open=true;b.innerHTML='<textarea aria-label="Edit details"></textarea>';b.firstChild.value=text||'';b.firstChild.focus();btn.textContent='Save'}
+    else{await onSave(b.firstChild.value.trim())}
+  };
+}
+function showCInfo(){const c=S.classes[curC];
+  infoBox('#cvBox','#cvPrev','#cvInfo',[c.term?'Term: '+c.term:'',c.info].filter(Boolean).join('\n'),'Add notes about the professor and how they test.',async v=>{c.info=v.replace(/^Term: .*\n?/,'');await touchC();showCInfo();$('#cvBox').open=true})}
+function showSInfo(){const s=S.sets[cur];
+  infoBox('#svBox','#svPrev','#svInfoShow',s.info,'Add what this test covers and its format, so practice tests match it.',async v=>{s.info=v;await touch();showSInfo();$('#svBox').open=true})}
+
 // ---------- a test (set) ----------
 function openSet(id,tab){
   const s=S.sets[id];if(!s)return;curC=s.classId;cur=id;renderSide();show('setView');
   const c=S.classes[curC];$('#crumb').textContent='← '+c.name;
   $('#svName').textContent=s.name;$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
   const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
-  $('#svInfoShow').textContent=s.info||'No details about this test yet. Add what it covers and its format under Edit test, so practice tests match it.';
+  showSInfo();$('#svBox').open=false;
   tabs('#sTabs',tab||(s.guide||s.skim?'guide':'mat'));
-  renderInc();renderGuide();renderTests();$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
+  for(const f of [renderInc,renderGuide,renderTests]){try{f()}catch(e){console.error(e)}}$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
 }
 $('#crumb').onclick=()=>openClass(curC,'ctests');
 async function touch(){const s=S.sets[cur];s.updated=Date.now();await save('sets',cur,s)}
@@ -896,10 +924,15 @@ function renderGuide(){
   $('#gEmptyP').textContent=gmode==='full'?'Everything on this test, in depth, grouped by topic: the one to really lock it all in.':'Just the essentials of each concept in a line or two. Skim it when you start studying or right before the test.';
   $('#genGuide').textContent=gmode==='full'?'Make the full study guide':'Make the quick review';
   if(!g)return;
+  try{drawGroups(g)}catch(e){console.error(e);$('#groups').innerHTML=`<p class="err">Couldn't show the topics (${esc(e.message)}). Try reloading the page.</p>`}
+}
+function drawGroups(g){
   const st=gst();
   $('#gOverview').textContent=g.overview||'';
-  const q=$('#gSearch').value.trim().toLowerCase();
-  $('#groups').innerHTML=g.groups.map(gr=>{
+  const q=($('#gSearch').value||'').trim().toLowerCase();
+  const groups=(Array.isArray(g.groups)?g.groups:[]).filter(Boolean);
+  groups.forEach((gr,i)=>{if(!gr.id)gr.id='g'+i;if(!Array.isArray(gr.concepts))gr.concepts=[];gr.concepts.forEach((c,j)=>{if(!c.id)c.id=`c${i}-${j}`;if(!Array.isArray(c.points))c.points=[]})});
+  $('#groups').innerHTML=groups.map(gr=>{
     const cs=(gr.concepts||[]).filter(c=>!q||(c.name+' '+c.explain+' '+(c.points||[]).join(' ')).toLowerCase().includes(q));
     if(q&&!cs.length)return '';
     const known=(gr.concepts||[]).filter(c=>st.known.includes(c.id)).length;
@@ -968,7 +1001,7 @@ async function makeTest({missed,from}){
   const stat=$('#testStatus');stat.classList.remove('err');
   const c=corpus();if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   const lv=from?Math.min(3,from.level+1):level;
-  const n=from?from.questions.length:Math.max(1,Math.min(100,Math.round(+$('#tCount').value||10)));
+  const n=from?from.questions.length:(+$('#tCount').value||10);
   const format=from?from.format:$('#tFormat').value;
   let focus=from?from.focus:$('#tFocus').value.trim();
   const miss=missed?missedConcepts():[];
