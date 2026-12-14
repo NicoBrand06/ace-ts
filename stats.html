@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ace.TS stats</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+:root{--bg:#f3f4f8;--paper:#fbfbfd;--ink:#16181d;--mute:#5d6270;--line:#e3e5ee;--blue:#3b4bff;--blueBg:#eceeff;--coral:#ff6a3d;--ok:#0f8a52;--sans:"Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0d0f1a;--paper:#151829;--ink:#eef0fa;--mute:#9aa0b8;--line:#272b44;--blueBg:#1d2150;--ok:#3ccf8e}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--sans)}
+header{background:linear-gradient(120deg,#0d0f2a,#1b1f4b 60%,#3b4bff);color:#fff;padding:28px clamp(16px,4vw,40px)}
+header h1{margin:0;font-size:30px}header h1 span{color:var(--coral)}header p{margin:4px 0 0;opacity:.8}
+main{max-width:1180px;margin:auto;padding:24px clamp(16px,4vw,40px) 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin-bottom:18px}
+h2{font-size:18px;margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi small{color:var(--mute);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:6px;height:160px;padding-top:10px}.bar{flex:1;min-width:18px;max-width:56px;background:var(--blue);border-radius:6px 6px 0 0;position:relative}
+.bar span{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:12px;font-weight:700}.bar i{position:absolute;bottom:-20px;left:-6px;right:-6px;text-align:center;font-size:10px;color:var(--mute);font-style:normal}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+.tw{overflow:auto}
+.fb{border-top:1px solid var(--line);padding:10px 0}.fb:first-child{border:0}.fb .st{color:#f5b400}.fb small{color:var(--mute)}
+.resume{background:var(--blueBg);border-radius:14px;padding:12px 14px;font-weight:600}
+form{display:flex;gap:8px;max-width:420px}input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit}
+button{padding:10px 16px;border-radius:999px;border:0;background:var(--blue);color:#fff;font:700 14px var(--sans);cursor:pointer}
+.muted{color:var(--mute)}.err{color:#e02d3c}
+</style>
+</head>
+<body>
+<header><h1>Ace<span>.TS</span> stats</h1><p>Who's using it, who comes back, and what they say. Only you can see this (it needs the site password).</p></header>
+<main>
+<div class="card" id="login"><h2>Site password</h2><form id="f"><input id="pw" type="password" placeholder="The password you set in Vercel" autocomplete="current-password"><button>Show stats</button></form><p class="err" id="msg"></p></div>
+<div id="out" hidden>
+<div class="kpis" id="kpis"></div>
+<div class="card"><h2>For your resume</h2><div class="resume" id="resume"></div><p class="muted" style="margin:8px 0 0;font-size:13px">"Returning" means active in 2 or more different weeks. "Improved" compares a student's first and latest practice test scores.</p></div>
+<div class="card"><h2>Weekly active students</h2><div class="bars" id="bars"></div><div style="height:22px"></div></div>
+<div class="card"><h2>Students</h2><div class="tw"><table id="users"></table></div></div>
+<div class="card"><h2>Feedback</h2><div id="fb"></div></div>
+<p class="muted" style="font-size:13px">Page views and countries are in Vercel → your project → Analytics.</p>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s);const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ago=t=>{if(!t)return '—';const d=Math.round((Date.now()-new Date(t))/864e5);return d<=0?'today':d===1?'yesterday':d+' days ago'};
+async function load(pw){$('#msg').textContent='Loading…';
+  const r=await fetch('/api/stats',{method:'POST',headers:{'x-ace-key':pw}});
+  if(!r.ok){$('#msg').textContent=r.status===401?'That password is wrong.':(await r.text());return}
+  try{localStorage.setItem('ace_pw',pw)}catch(e){}
+  const j=await r.json(),s=j.summary;$('#login').hidden=true;$('#out').hidden=false;
+  const k=[['Students',s.users],['Active this week',s.weeklyActive],['Active this month',s.monthlyActive],['Returning',s.returningRate+'%'],['Practice tests taken',s.testsTaken],['Study guides made',s.guides],['Topics fully learned',s.topicsLearned],['Notes written',s.noteCards],['Improved scores',s.usersWith2Tests?`${s.improvedScores}/${s.usersWith2Tests}`:'—'],['Avg rating',s.avgRating?s.avgRating+' ★':'—']];
+  $('#kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><small>${esc(a)}</small></div>`).join('');
+  $('#resume').textContent=`Built and launched Ace.TS, an AI study platform: ${s.users} student${s.users===1?'':'s'}, ${s.returningRate}% returning week to week, ${s.testsTaken} practice tests taken`+(s.usersWith2Tests?`, and ${Math.round(100*s.improvedScores/s.usersWith2Tests)}% of repeat testers improved their scores.`:'.');
+  const mx=Math.max(1,...j.weekly.map(w=>w.activeUsers));
+  $('#bars').innerHTML=j.weekly.slice(-16).map(w=>`<div class="bar" style="height:${Math.max(4,100*w.activeUsers/mx)}%"><span>${w.activeUsers}</span><i>${esc(w.week.slice(5))}</i></div>`).join('')||'<p class="muted">No activity yet.</p>';
+  $('#users').innerHTML='<tr><th>Student</th><th>Joined</th><th>Last sync</th><th>Days active</th><th>Classes</th><th>Guides</th><th>Tests</th><th>Avg score</th><th>First → latest</th><th>Topics learned</th><th>Notes</th><th>AI uses</th></tr>'+
+    j.users.map(u=>`<tr><td><b>${esc(u.user)}</b></td><td>${ago(u.joined)}</td><td>${ago(u.lastSync)}</td><td>${u.activeDays}</td><td>${u.classes}</td><td>${u.guides}</td><td>${u.testsTaken}</td><td>${u.avgScore??'—'}${u.avgScore!=null?'%':''}</td><td>${u.testsTaken>=2?u.firstScore+'% → '+u.lastScore+'%':'—'}</td><td>${u.topicsLearned}</td><td>${u.noteCards}</td><td>${u.aiCalls}</td></tr>`).join('');
+  $('#fb').innerHTML=j.feedback.map(f=>`<div class="fb">${f.rating?`<span class="st">${'★'.repeat(f.rating)}${'☆'.repeat(5-f.rating)}</span> `:''}<small>${esc(f.user)} · ${ago(f.at)}</small>${f.text?`<p style="margin:4px 0">${esc(f.text)}</p>`:''}${f.impact?`<p style="margin:4px 0"><b>Impact:</b> ${esc(f.impact)}</p>`:''}</div>`).join('')||'<p class="muted">No feedback yet. It shows up here when someone taps ✉ Feedback.</p>';
+}
+$('#f').onsubmit=e=>{e.preventDefault();load($('#pw').value)};
+try{const pw=localStorage.getItem('ace_pw');if(pw)load(pw)}catch(e){}
+</script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

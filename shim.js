@@ -110,6 +110,7 @@ window.ACE_SITE = true;
   async function sample(input, opts = {}) {
     const images = opts.images ? await Promise.all(opts.images.map(toB64)) : [];
     const r = await api('/api/ask', { input, modelTier: opts.modelTier || 'default', images });
+    if (r.ok) ready.then(() => bumpStats(st => { st.ai = (st.ai || 0) + 1; })).catch(() => {});
     if (!r.ok) { const m = await r.text(); throw { code: r.status === 429 ? 'rate_limited' : 'error', message: m || ('Server error ' + r.status) }; }
     const rd = r.body.getReader(); const dec = new TextDecoder(); let text = '';
     for (;;) { const { done, value } = await rd.read(); if (done) break; const delta = dec.decode(value, { stream: true }); text += delta; opts.onText && opts.onText({ text, delta }); }
@@ -222,8 +223,17 @@ window.ACE_SITE = true;
       ls.set('ace_owner', session.user);
     }
     try { await pull(); } catch (e) { console.error(e); offline = true; }
+    await bumpStats(st => { const d = new Date(); const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); st.days = st.days || []; if (st.days.includes(day)) return false; st.days.push(day); return true; });
     if (dirty) schedule(true);
   })();
+  // Usage numbers for the stats page live in the user's own synced data, so they cost no extra uploads.
+  const STATS = 'data/users/local/lists/stats/me';
+  async function bumpStats(fn) {
+    if (localOnly || !session) return;
+    const st = (await tx('readonly', s2 => req(s2.get(STATS)))) || {};
+    if (fn(st) === false) return;
+    await tx('readwrite', s2 => req(s2.put(st, STATS))); mark(STATS);
+  }
 
   const db = {
     collection: path => ({
@@ -277,6 +287,40 @@ window.ACE_SITE = true;
     if (dirty) { const ok = await push(); if (!ok && !confirm('Some changes haven\'t synced yet and will be lost on this device. Sign out anyway?')) return; }
     await clearLocal(); ['ace_session', 'ace_owner', 'ace_etag', 'ace_dirty'].forEach(k => ls.set(k, '')); location.reload();
   }
+  // ---------- feedback ----------
+  function feedbackBox() {
+    const o = document.createElement('div'); o.className = 'overlay';
+    o.innerHTML = `<form class="card" style="max-width:460px;width:100%"><h3 style="margin-top:0">Send feedback</h3>
+<label>How useful is Ace.TS for your studying?</label><div class="fbStars" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-r="${n}" aria-label="${n} out of 5">★</button>`).join('')}</div>
+<div style="height:8px"></div><label for="fbT">What's working, what's annoying, what's missing?</label><textarea id="fbT" rows="4"></textarea>
+<div style="height:8px"></div><label for="fbI">Has it changed how you do on tests? <span class="muted small">(optional)</span></label><input id="fbI" placeholder="e.g. went from a B- to an A- on my midterm">
+<p class="small" id="fbMsg"></p><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="sm ghost" id="fbX">Cancel</button><button class="sm pri">Send</button></div></form>`;
+    document.body.appendChild(o);
+    let rating = 0; const q = x => o.querySelector(x);
+    o.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { rating = +b.dataset.r; o.querySelectorAll('[data-r]').forEach(x => x.classList.toggle('on', +x.dataset.r <= rating)); });
+    q('#fbX').onclick = () => o.remove();
+    o.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      if (!rating && !q('#fbT').value.trim()) { q('#fbMsg').textContent = 'Pick a rating or write something first.'; return; }
+      const id = 'f' + Date.now().toString(36);
+      await ready;
+      const k = 'data/users/local/lists/feedback/' + id;
+      await tx('readwrite', st => req(st.put({ rating: rating || null, text: q('#fbT').value.trim(), impact: q('#fbI').value.trim(), at: Date.now(), page: location.hash || '' }, k)));
+      if (!localOnly && session) { mark(k); schedule(true); }
+      o.querySelector('form').innerHTML = '<h3 style="margin-top:0">Thank you! 🙌</h3><p class="muted">Your feedback was sent.</p>';
+      setTimeout(() => o.remove(), 1600);
+    };
+  }
+  onReady(() => {
+    const hdr = document.querySelector('#hdrR'); if (!hdr) return;
+    const b = document.createElement('button'); b.className = 'sm fbBtn'; b.textContent = '✉ Feedback'; b.dataset.tip = 'Tell us what to fix or add. It goes straight to the person building Ace.TS.';
+    b.style.cssText = 'background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);flex:none;width:auto';
+    const set = hdr.querySelector('#setOpen'); hdr.insertBefore(b, set || null); b.onclick = feedbackBox;
+    const css = document.createElement('style');
+    css.textContent = '.fbStars{display:flex;gap:4px;margin-top:4px}.fbStars button{font-size:26px;line-height:1;border:0;background:none;color:var(--line,#ccc);cursor:pointer;padding:2px;min-height:0}.fbStars button.on{color:#f5b400}';
+    document.head.appendChild(css);
+  });
+
   onReady(async () => {
     const panel = document.querySelector('#setPanel');
     if (!panel) return;
