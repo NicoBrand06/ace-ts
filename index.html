@@ -272,7 +272,29 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 .gcHd{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line);font-family:var(--sans)}.gcHd b{flex:1}
 .gcPanel .msgs{flex:1;overflow:auto;padding:12px 14px}
 .gcPanel form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.homeBtn{display:block;width:100%;text-align:left;margin:0 0 8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:10px 14px;font:700 14px var(--sans);cursor:pointer}
+.homeBtn.on{border-color:var(--blue);color:var(--blue)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
+.ccard{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--paper);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s;color:var(--ink)}
+.ccard:hover{transform:translateY(-2px)}
+.ccard .cover{height:92px;position:relative;background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--cc) 40%,#fff) 0 18%,transparent 19%),radial-gradient(circle at 15% 110%,color-mix(in srgb,var(--cc) 70%,#000) 0 30%,transparent 31%),linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#0b0d18))}
+.ccard .ini{position:absolute;left:16px;bottom:-18px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:800 16px var(--sans);box-shadow:var(--shadow)}
+.ccard .cbody{display:flex;flex-direction:column;gap:4px;padding:28px 16px 16px;font-family:var(--sans)}
+.ccard b{font-size:17px;line-height:1.25}.ccard small{color:var(--mute);font-size:13px}
+.cmeta{display:flex;gap:12px;font-size:13px;margin-top:6px}
+.cnext{font:700 12px var(--sans);color:var(--blue)}.cnext.soon{color:var(--hi)}
+.cupd{font-size:12px;color:var(--mute);margin-top:4px}
+.ccard.add{align-items:center;justify-content:center;min-height:200px;border-style:dashed;font:700 16px var(--sans);color:var(--blue);box-shadow:none}
+details.fold{border-top:1px solid var(--line)}details.fold>summary{cursor:pointer;padding:10px 2px;font:700 14px var(--sans);display:flex;gap:6px;align-items:center}
+details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
+.mat select.mv{width:auto;flex:none;font-size:12px;padding:4px 6px;min-height:0}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
+.fcTopics{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.fcTopics>button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:6px 12px;font:600 13px var(--sans);cursor:pointer}
+.fcTopics>button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.fcTopics small{opacity:.7;font-weight:700;margin-left:2px}
+.fcSort{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.fcTH{padding:12px 14px 4px;font:800 13px var(--sans);text-transform:uppercase;letter-spacing:.05em;color:var(--blue);border-top:1px solid var(--line)}
 .fcProg{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin:6px 0 12px}.fcBar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.fcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
 .fcStage{}
 .fcCard{display:block;width:100%;min-height:300px;position:relative;cursor:pointer;border-radius:24px}
@@ -326,6 +348,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="wrap">
 <aside>
 <h3>Your classes</h3>
+<button class="homeBtn" id="homeBtn">▦ All classes</button>
 <div id="sets"></div>
 <button class="pri" id="newClass" style="width:100%">+ New class</button>
 <div class="imp"><button id="impClass">Import a class</button><span class="tip"><button type="button" id="impTipBtn" aria-label="What does Import a class do?" aria-describedby="impTip">i</button><span class="bubble" role="tooltip" id="impTip">Already studied for this class in a Claude chat? Ask that chat to compile everything (class, tests, topics, slides, old questions, what you got wrong) into one file, then import it. Ace.TS turns it into a class with its tests, material and weak spots ready to go.</span></span></div>
@@ -359,6 +382,12 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <p class="muted small" style="margin:12px 0 0">Already studying this class in a Claude chat? <a href="#" id="impLink">Import it instead</a>.</p>
 </form>
 </div>
+</section>
+
+<!-- HOME -->
+<section id="homeView" class="hidden">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">Your classes</h2><button class="sm pri" id="homeNew">+ New class</button></div>
+<div class="cgrid" id="cgrid"></div>
 </section>
 
 <!-- IMPORT -->
@@ -435,7 +464,10 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="row" style="margin-top:10px">
 <label for="kind" style="margin:0">These files are</label>
 <select id="kind" style="width:auto;flex:1">
-<option value="material">Lectures, slides, notes, readings</option>
+<option value="f:Lectures">Lectures &amp; slides</option>
+<option value="f:Readings">Readings</option>
+<option value="f:Assignments">Assignments &amp; homework</option>
+<option value="f:Notes">Notes</option>
 <option value="syllabus">The syllabus</option>
 <option value="example">Old exams or practice tests</option>
 </select>
@@ -491,7 +523,10 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="row" style="margin-top:10px">
 <label for="kind2" style="margin:0">These files are</label>
 <select id="kind2" style="width:auto;flex:1">
-<option value="material">Lectures, slides, notes, review sheets</option>
+<option value="f:Lectures">Lectures &amp; slides</option>
+<option value="f:Readings">Readings</option>
+<option value="f:Assignments">Assignments &amp; homework</option>
+<option value="f:Notes">Notes</option>
 <option value="example">Old exams or practice tests</option>
 </select>
 </div>
@@ -544,9 +579,11 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="seg fcseg" id="fcMode"><button data-m="all" class="on">All cards</button><button data-m="learn">Still learning</button></div>
 <button class="sm" id="fcShuffle" aria-pressed="false">Shuffle</button>
 <button class="sm" id="fcSide" aria-pressed="false">Definition first</button>
+<button class="sm" id="fcKey" aria-pressed="false">★ Most important only</button>
 <button class="sm" id="fcAdd">+ Add card</button>
 <button class="sm ghost" id="fcRegen">Rebuild</button>
 </div>
+<div class="fcTopics" id="fcTopics"></div>
 <div class="status" id="fcStat2" aria-live="polite"></div>
 <div class="fcProg ui"><span id="fcPos"></span><span class="fcBar"><i id="fcBarIn"></i></span><span id="fcKnown"></span></div>
 <div class="fcStage">
@@ -659,7 +696,7 @@ async function boot(){
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
   const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
-  if(first)openClass(first);else render();
+  if(first)openHome();else render();
 }
 async function migrate(){ // sets made before classes existed
   const loose=Object.entries(S.sets).filter(([,s])=>!s.classId);
@@ -700,20 +737,31 @@ function parseJSON(t){t=t.replace(/```(?:json)?/g,'');const a=t.indexOf('{'),b=t
 // ---------- lookups ----------
 const classSets=cid=>Object.entries(S.sets).filter(([,s])=>s.classId===cid).map(([k,s])=>({id:k,...s})).sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||a.created-b.created);
 const classMats=cid=>Object.entries(S.mats).filter(([,m])=>m.classId===cid).map(([k,m])=>({id:k,...m}));
-function matGroups(cid){const g={};for(const m of classMats(cid).sort((a,b)=>a.added-b.added||a.part-b.part)){const k=m.group||m.id;(g[k]=g[k]||{id:k,name:m.name,kind:m.kind,t:'',added:m.added}).t+=m.text}return Object.values(g)}
+function matGroups(cid){const g={};for(const m of classMats(cid).sort((a,b)=>a.added-b.added||a.part-b.part)){const k=m.group||m.id;(g[k]=g[k]||{id:k,name:m.name,kind:m.kind,folder:m.folder||'',t:'',added:m.added}).t+=m.text}return Object.values(g)}
 const setTests=id=>Object.entries(S.tests).filter(([,t])=>t.setId===id).map(([k,t])=>({id:k,...t})).sort((a,b)=>b.created-a.created);
 const KIND={syllabus:'Syllabus',material:'Material',example:'Old exam'};
 
 // ---------- sidebar & views ----------
 function render(){renderSide()}
-function renderSide(){
+function renderSide(){$('#homeBtn')?.classList.remove('on');
   const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[a].created||0)-(S.classes[b].created||0));
   $('#sets').innerHTML=ids.map(id=>{const c=S.classes[id];const ts=classSets(id);const on=id===curC;
     return `<div class="cls"><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(c.name)}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
 ${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(t.name)}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
 }
 $('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.s)openSet(b.dataset.s);else if(b.dataset.c)openClass(b.dataset.c)});
-function show(v){for(const x of ['empty','importView','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
+function show(v){for(const x of ['empty','homeView','importView','classView','setView'])$('#'+x).classList.toggle('hidden',x!==v)}
+function relTime(t){if(!t)return '';const d=Math.round((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString()}
+function openHome(){curC=null;cur=null;renderSide();show('homeView');$('#homeBtn').classList.add('on');
+  const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0));
+  $('#cgrid').innerHTML=ids.map(id=>{const c=S.classes[id],ts=classSets(id),gs=matGroups(id),col=COLORS[(c.color||0)%COLORS.length];
+    const next=ts.map(t=>({t,d:dueText(t.date)})).filter(x=>x.d&&!/ago/.test(x.d.txt)).sort((a,b)=>(a.t.date>b.t.date?1:-1))[0];
+    return `<button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(c.name)}</b><small>${esc(c.term||'No term set')}</small>
+<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>📝 ${ts.length} test${ts.length===1?'':'s'}</span></span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(next.t.name)}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
+}
+$('#homeBtn').onclick=openHome;
+$('#cgrid').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(!b)return;if(b.id==='cgAdd')$('#newClass').click();else openClass(b.dataset.c)});
+$('#homeNew').onclick=()=>$('#newClass').click();
 $('#newClass').onclick=()=>{curC=null;cur=null;renderSide();show('empty');$('#nfName').focus()};
 $('#newForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid();
   await save('classes',id,{name:$('#nfName').value.trim()||'Untitled class',term:$('#nfTerm').value.trim(),info:$('#nfInfo').value.trim(),color:Object.keys(S.classes).length,created:Date.now(),updated:Date.now()});
@@ -798,18 +846,26 @@ Return ONLY JSON:
 function renderMats(){
   const gs=matGroups(curC);const total=gs.reduce((a,g)=>a+g.t.length,0);
   $('#matTotal').textContent=total?`${gs.length} item${gs.length===1?'':'s'} · ${total<1000?"<1":Math.round(total/1000)}k characters`:'';
-  const order=['syllabus','material','example'];
-  $('#matList').innerHTML=order.map(k=>{const xs=gs.filter(g=>g.kind===k);if(!xs.length)return '';
-    return `<div class="kh">${k==='syllabus'?'Syllabus':k==='example'?'Old exams & practice tests':'Lectures & notes'}</div>`+xs.map(g=>`<div class="mat"><span class="nm">${esc(g.name)}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join('')}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
+  const fk=g=>g.kind==='syllabus'?'Syllabus':g.kind==='example'?'Old exams':(g.folder||'Lectures');
+  const order=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams'];const ICON={Syllabus:'📋',Lectures:'🎓',Readings:'📚',Assignments:'✏️',Notes:'🗒️','Old exams':'📝'};
+  const open=matOpen[curC]||(matOpen[curC]=new Set(order));
+  $('#matList').innerHTML=order.map(k=>{const xs=gs.filter(g=>fk(g)===k);if(!xs.length)return '';
+    return `<details class="fold" data-f="${k}" ${open.has(k)?'open':''}><summary>${ICON[k]} ${k}<span>${xs.length}</span></summary>`+xs.map(g=>`<div class="mat"><span class="nm">${esc(g.name)}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><select class="mv" data-mv="${esc(g.id)}" aria-label="Move ${esc(g.name)} to folder">${order.map(o=>`<option ${o===k?'selected':''}>${o}</option>`).join('')}</select><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(g.name)}">✕</button></div>`).join('')+'</details>'}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
 }
+const matOpen={};
+$('#matList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.fold'))return;const o=matOpen[curC];if(!o)return;if(d.open)o.add(d.dataset.f);else o.delete(d.dataset.f)},true);
+$('#matList').addEventListener('change',async e=>{const sel=e.target.closest('[data-mv]');if(!sel)return;const g=sel.dataset.mv,v=sel.value;
+  const kind=v==='Syllabus'?'syllabus':v==='Old exams'?'example':'material',folder=kind==='material'?v:'';
+  for(const m of classMats(curC))if((m.group||m.id)===g){m.kind=kind;m.folder=folder;await save('mats',m.id,m)}await touchC();renderMats();renderClassTests()});
 $('#matList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const g=b.dataset.del;const name=matGroups(curC).find(x=>x.id===g)?.name;
   dialog('Remove this file?',`<p>“${esc(name)}” will be removed from the class and from every test that uses it.</p>`,'Remove',async()=>{
     for(const m of classMats(curC))if((m.group||m.id)===g)await remove('mats',m.id);await touchC();renderMats();renderClassTests()})});
-async function addMaterial(name,text,kind){
+async function addMaterial(name,text,kind,folder){
+  if(String(kind).startsWith('f:')){folder=kind.slice(2);kind='material'}
   text=text.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
   if(!text)throw new Error(name+': no text found');
   const group=uid();
-  for(let i=0,p=0;i<text.length;i+=CHUNK,p++)await save('mats',group+'-'+p,{classId:curC,group,name,kind,part:p,text:text.slice(i,i+CHUNK),added:Date.now()});
+  for(let i=0,p=0;i<text.length;i+=CHUNK,p++)await save('mats',group+'-'+p,{classId:curC,group,name,kind,folder:folder||'',part:p,text:text.slice(i,i+CHUNK),added:Date.now()});
   await touchC();return group;
 }
 let target=null; // where the file picker drops into: 'class' or 'set'
@@ -947,8 +1003,9 @@ function renderInc(){
   const s=S.sets[cur];const gs=matGroups(curC);const inc=new Set(s.include||[]);
   const on=gs.filter(g=>g.kind==='syllabus'||inc.has(g.id));const chars=on.reduce((a,g)=>a+g.t.length,0);
   $('#incTotal').textContent=`${on.length} of ${gs.length} · ${chars<1000?"<1":Math.round(chars/1000)}k characters${chars>MAX_CHARS?' (over the limit: some will be cut)':''}`;
-  $('#incList').innerHTML=['syllabus','material','example'].map(k=>{const xs=gs.filter(g=>g.kind===k);if(!xs.length)return '';
-    return `<div class="kh">${k==='syllabus'?'Syllabus':k==='example'?'Old exams & practice tests':'Lectures & notes'}</div>`+xs.map(g=>`<label class="inc"><input type="checkbox" data-g="${esc(g.id)}" ${k==='syllabus'?'checked disabled':inc.has(g.id)?'checked':''}><span class="nm">${esc(g.name)}</span><span class="muted small">${Math.max(1,Math.round(g.t.length/1000))}k</span></label>`).join('')}).join('')||'<p class="muted">This class has no material yet. Add files here or under the class.</p>';
+  const fk=g=>g.kind==='syllabus'?'Syllabus':g.kind==='example'?'Old exams & practice tests':(g.folder||'Lectures');
+  $('#incList').innerHTML=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams & practice tests'].map(k=>{const xs=gs.filter(g=>fk(g)===k);if(!xs.length)return '';
+    return `<div class="kh">${k}</div>`+xs.map(g=>`<label class="inc"><input type="checkbox" data-g="${esc(g.id)}" ${g.kind==='syllabus'?'checked disabled':inc.has(g.id)?'checked':''}><span class="nm">${esc(g.name)}</span><span class="muted small">${Math.max(1,Math.round(g.t.length/1000))}k</span></label>`).join('')}).join('')||'<p class="muted">This class has no material yet. Add files here or under the class.</p>';
 }
 $('#incList').addEventListener('change',async e=>{const b=e.target.closest('input[data-g]');if(!b)return;const s=S.sets[cur];const set=new Set(s.include||[]);b.checked?set.add(b.dataset.g):set.delete(b.dataset.g);s.include=[...set];await touch();renderInc()});
 $('#incAll').onclick=async()=>{S.sets[cur].include=matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id);await touch();renderInc()};
@@ -1145,11 +1202,34 @@ function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k
 }
 
 // ---------- flashcards ----------
-let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null;
+let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null,fcTopic='',fcKeyOnly=false;
+function fcTopicsOf(cards){const m=new Map();for(const c of cards){const t=c.topic||'';m.set(t,(m.get(t)||0)+1)}return m}
+function renderFcTopics(){const cards=fcCards(),m=fcTopicsOf(cards),hasT=[...m.keys()].some(Boolean),hasK=cards.some(c=>c.key);
+  $('#fcKey').classList.toggle('hidden',!hasK);
+  if(!hasT){$('#fcTopics').innerHTML=cards.length>=20?`<div class="fcSort"><span class="muted small">Big deck? Sort it into topics so you can study one at a time.</span><button class="sm" id="fcSortBtn">Sort into topics</button></div>`:'';const b=$('#fcSortBtn');if(b)b.onclick=sortCards;return}
+  if(fcTopic&&!m.has(fcTopic))fcTopic='';
+  const k=fst().known;
+  $('#fcTopics').innerHTML=`<button class="${fcTopic===''?'on':''}" data-t="">All topics <small>${cards.length}</small></button>`+[...m.entries()].filter(([t])=>t).map(([t,n])=>{const kn=cards.filter(c=>c.topic===t&&k.includes(c.id)).length;return `<button class="${fcTopic===t?'on':''}" data-t="${esc(t)}">${esc(t)} <small>${kn?kn+'/':''}${n}</small></button>`}).join('');}
+$('#fcTopics').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;fcTopic=b.dataset.t;renderFcTopics();fcBuildOrder();fcShow()});
+$('#fcKey').onclick=e=>{fcKeyOnly=!fcKeyOnly;e.target.setAttribute('aria-pressed',fcKeyOnly);e.target.textContent=fcKeyOnly?'★ Most important ✓':'★ Most important only';fcBuildOrder();fcShow()};
+async function sortCards(){const s=S.sets[cur],cards=s.cards||[];const st=$('#fcStat2');st.classList.remove('err');const b=$('#fcSortBtn');if(b)b.disabled=true;
+  st.textContent=`Sorting ${cards.length} cards into topics…`;
+  const g=s.guide||s.skim;const names=g?.groups?.map(x=>String(x.name||'').replace(/^\d+\.\s*/,'')).filter(Boolean)||[];
+  try{const r=await ask(`Sort these flashcards into study topics.${names.length?` Use exactly these topic names (from the student's study guide), in this order: ${JSON.stringify(names)}.`:' Make 5 to 12 short topic names in the order the material would be taught.'}
+Also mark the most important cards (the core facts most likely to be tested, about a quarter to a third of the deck) as key.
+Cards (number: front):
+${cards.map((c,i)=>`${i}: ${c.front}`).join('\n')}
+
+Return ONLY JSON: {"topics":["Topic name"],"cards":[[topicIndex,1 or 0 for key]]} with exactly one entry per card, in the same order.`,{modelTier:'complex'});
+    const o=parseJSON(r.text);if(!Array.isArray(o.topics)||!Array.isArray(o.cards))throw new Error('Could not sort the cards. Try again.');
+    cards.forEach((c,i)=>{const x=o.cards[i];if(!x)return;c.topic=String(o.topics[x[0]]||'Other');c.key=!!x[1]});
+    await touch();st.textContent='';fcTopic='';fcBuildOrder();renderCards()}
+  catch(e){console.error(e);st.textContent=e.message;st.classList.add('err');if(b)b.disabled=false}}
 function fst(){const s=S.sets[cur];const o=s.fState||{};if(!Array.isArray(o.known))s.fState={known:Array.isArray(o.known)?[...o.known]:[]};return s.fState}
 function fcCards(){return S.sets[cur]?.cards||[]}
-function fcReset(){fcIdx=0;fcOrder=[];fcMode='all';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));$('#fcDone').classList.add('hidden')}
-function fcBuildOrder(){const k=fst().known;let ids=fcCards().filter(c=>fcMode==='all'||!k.includes(c.id)).map(c=>c.id);
+function fcReset(){fcIdx=0;fcOrder=[];fcMode='all';fcTopic='';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));$('#fcDone').classList.add('hidden')}
+function fcPass(c,k){return (fcMode==='all'||!k.includes(c.id))&&(!fcTopic||c.topic===fcTopic)&&(!fcKeyOnly||c.key)}
+function fcBuildOrder(){const k=fst().known;let ids=fcCards().filter(c=>fcPass(c,k)).map(c=>c.id);
   if(fcShuf){for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}}
   fcOrder=ids;fcIdx=0}
 function renderCards(){
@@ -1158,18 +1238,19 @@ function renderCards(){
   if(!has)return;
   const ids=new Set(cards.map(c=>c.id));
   if(!fcOrder.length||fcOrder.some(id=>!ids.has(id)))fcBuildOrder();
-  else{const k=fst().known,inO=new Set(fcOrder);for(const c of cards)if(!inO.has(c.id)&&(fcMode==='all'||!k.includes(c.id)))fcOrder.push(c.id)}
-  fcShow();renderCardList();
+  else{const k=fst().known,inO=new Set(fcOrder);for(const c of cards)if(!inO.has(c.id)&&fcPass(c,k))fcOrder.push(c.id)}
+  renderFcTopics();fcShow();renderCardList();
 }
 function fcShow(){
   const k=fst().known,cards=fcCards(),n=fcOrder.length;
-  $('#fcKnown').textContent=`${cards.filter(c=>k.includes(c.id)).length} of ${cards.length} known`;
+  const pool=cards.filter(c=>(!fcTopic||c.topic===fcTopic)&&(!fcKeyOnly||c.key));
+  $('#fcKnown').textContent=`${pool.filter(c=>k.includes(c.id)).length} of ${pool.length} known`;
   const done=fcIdx>=n;
   $('#fcDone').classList.toggle('hidden',!done);$('.fcStage').classList.toggle('hidden',done);$('.fcNav').classList.toggle('hidden',done);
   $('#fcBarIn').style.width=(n?Math.min(fcIdx,n)/n*100:0)+'%';
-  if(done){const left=cards.filter(c=>!k.includes(c.id)).length;
+  if(done){const left=pool.filter(c=>!k.includes(c.id)).length;
     $('#fcPos').textContent=n?`${n} of ${n}`:'';
-    $('#fcDoneP').textContent=left?`${left} card${left===1?'':'s'} still to learn.`:'You know every card in this deck.';
+    $('#fcDoneP').textContent=left?`${left} card${left===1?'':'s'} still to learn${fcTopic?' in '+fcTopic:''}.`:(fcTopic?`You know every card in ${fcTopic}. Pick another topic above.`:'You know every card in this deck.');
     $('#fcAgain').classList.toggle('hidden',!left);return}
   const c=cards.find(x=>x.id===fcOrder[fcIdx]);if(!c){fcBuildOrder();return fcShow()}
   $('#fcPos').textContent=`Card ${fcIdx+1} of ${n}`;
@@ -1180,8 +1261,9 @@ function fcShow(){
 }
 function renderCardList(){
   const k=fst().known,cards=fcCards();$('#fcListT').textContent=`All cards (${cards.length})`;
-  $('#fcList').innerHTML=cards.map(c=>fcEditing===c.id?`<div class="fcRow" data-id="${esc(c.id)}"><textarea data-f aria-label="Term">${esc(c.front)}</textarea><textarea data-b aria-label="Definition">${esc(c.back)}</textarea><div class="row"><button class="sm pri" data-save>Save</button><button class="sm ghost" data-del>Delete</button></div></div>`
-    :`<div class="fcRow" data-id="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}${k.includes(c.id)?' <span class="k">✓ Known</span>':''}</span><button class="sm ghost" data-edit>Edit</button></div>`).join('');
+  let lastT=null;
+  $('#fcList').innerHTML=cards.map(c=>{const h=(c.topic||'')!==lastT&&cards.some(x=>x.topic)?`<div class="fcTH">${esc(c.topic||'Other')}</div>`:'';lastT=c.topic||'';return h+(fcEditing===c.id?`<div class="fcRow" data-id="${esc(c.id)}"><textarea data-f aria-label="Term">${esc(c.front)}</textarea><textarea data-b aria-label="Definition">${esc(c.back)}</textarea><div class="row"><button class="sm pri" data-save>Save</button><button class="sm ghost" data-del>Delete</button></div></div>`
+    :`<div class="fcRow" data-id="${esc(c.id)}"><b>${c.key?'★ ':''}${esc(c.front)}</b><span>${esc(c.back)}${k.includes(c.id)?' <span class="k">✓ Known</span>':''}</span><button class="sm ghost" data-edit>Edit</button></div>`)}).join('');
 }
 function fcMark(know){const id=fcOrder[fcIdx];if(!id)return;const st=fst();st.known=st.known.filter(x=>x!==id);if(know)st.known.push(id);touch();fcIdx++;fcShow();renderCardList()}
 function fcFlip(){const c=$('#fcCard');c.classList.remove('anim');void c.offsetWidth;c.classList.add('anim');setTimeout(()=>c.classList.toggle('flip'),150)}
@@ -1195,7 +1277,7 @@ $('#fcShuffle').onclick=e=>{fcShuf=!fcShuf;e.target.setAttribute('aria-pressed',
 $('#fcSide').onclick=e=>{fcBackFirst=!fcBackFirst;e.target.setAttribute('aria-pressed',fcBackFirst);e.target.textContent=fcBackFirst?'Term first':'Definition first';fcShow()};
 $('#fcAgain').onclick=()=>{fcMode='learn';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='learn'));fcBuildOrder();fcShow()};
 $('#fcRestart').onclick=()=>{fcMode='all';$$('#fcMode button').forEach(b=>b.classList.toggle('on',b.dataset.m==='all'));fcBuildOrder();fcShow()};
-$('#fcAdd').onclick=()=>{const s=S.sets[cur];s.cards=s.cards||[];const c={id:'u'+uid(),front:'',back:''};s.cards.push(c);fcEditing=c.id;$('#fcListBox').open=true;renderCardList();const r=$(`#fcList [data-id="${c.id}"] textarea`);r.scrollIntoView({block:'center'});r.focus()};
+$('#fcAdd').onclick=()=>{const s=S.sets[cur];s.cards=s.cards||[];const c={id:'u'+uid(),front:'',back:'',topic:fcTopic||undefined};s.cards.push(c);fcEditing=c.id;$('#fcListBox').open=true;renderCardList();const r=$(`#fcList [data-id="${c.id}"] textarea`);r.scrollIntoView({block:'center'});r.focus()};
 $('#fcList').addEventListener('click',e=>{const row=e.target.closest('.fcRow');if(!row)return;const s=S.sets[cur];const id=row.dataset.id;const c=s.cards.find(x=>x.id===id);
   if(e.target.closest('[data-edit]')){fcEditing=id;renderCardList();row.parentNode.querySelector(`[data-id="${id}"] textarea`)?.focus()}
   else if(e.target.closest('[data-save]')){const f=row.querySelector('[data-f]').value.trim(),b=row.querySelector('[data-b]').value.trim();fcEditing=null;
@@ -1212,16 +1294,16 @@ async function buildCards(st){
   if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   $$('#fcGen,#fcRegen').forEach(b=>b.disabled=true);stat.textContent='Reading your material…';
   const old=s.cards,oldSt=s.fState;let shown=0;const live=()=>cur===setId;
-  const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||'')}));
+  const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||''),topic:x.topic?String(x.topic):undefined,key:!!x.key}));
   try{
     const r=await ask(`You are an expert tutor making a flashcard deck for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
 ${testInfo()}
 
 ${ctxBlocks(c)}
-Make a Quizlet-style flashcard deck covering EVERY term, definition, concept, formula, process step, list, number, date and key distinction in the material that could be tested. Leave nothing testable out; as many cards as the material needs. Front: a short term, name or question (a few words). Back: the answer in the wording the material uses, kept tight (one to three sentences, or a short list). Where two terms are easy to confuse, make the back say what sets it apart. Order cards in the order the material teaches them.
+Make a Quizlet-style flashcard deck covering EVERY term, definition, concept, formula, process step, list, number, date and key distinction in the material that could be tested. Leave nothing testable out; as many cards as the material needs. Front: a short term, name or question (a few words). Back: the answer in the wording the material uses, kept tight (one to three sentences, or a short list). Where two terms are easy to confuse, make the back say what sets it apart. Order cards in the order the material teaches them, and give every card a short topic name so the deck splits into 5 to 12 topics the student can study one at a time${(s.guide||s.skim)?.groups?.length?` (use these topic names from their study guide: ${JSON.stringify((s.guide||s.skim).groups.map(x=>String(x.name||'').replace(/^\d+\.\s*/,'')))})`:''}. Set "key": true on the most important cards (the core facts most likely to be tested, about a quarter to a third of the deck).
 
 Return ONLY valid JSON, no other text, in this shape:
-{"cards":[{"front":"Term","back":"Definition"}]}`,
+{"cards":[{"topic":"Topic name","front":"Term","back":"Definition","key":true}]}`,
       {modelTier:'complex',onText:({text})=>{const items=streamItems(text,'cards');if(items.length>shown){shown=items.length;s.cards=fix(items);if(shown===items.length&&!s.__fcNew){s.__fcNew=1}
         if(live()){stat.textContent=`Writing… ${shown} card${shown===1?'':'s'} so far. You can start flipping.`;if(s.__fcNew===1){s.__fcNew=2;s.fState={known:[]};fcReset()}renderCards();$('#fcStat2').textContent=stat.textContent}}}});
     let out;try{out=parseJSON(r.text).cards}catch(e){out=streamItems(r.text,'cards');if(!out.length)throw e}
