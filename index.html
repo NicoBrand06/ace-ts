@@ -238,11 +238,13 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 #gOverview:empty{display:none}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcProg{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin:6px 0 12px}.fcBar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.fcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
-.fcStage{perspective:1600px}
-.fcCard{display:block;width:100%;min-height:300px;padding:0;border:0;background:none;position:relative;transform-style:preserve-3d;transition:transform .45s;cursor:pointer;border-radius:24px}
-.fcCard.flip{transform:rotateY(180deg)}
-.fcFace{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px 40px;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);font:600 26px/1.35 var(--sans);color:var(--ink);text-align:center;white-space:pre-wrap;overflow:auto}
-.fcBack{transform:rotateY(180deg);font-size:19px;font-weight:500;border-top:4px solid var(--hi)}
+.fcStage{}
+.fcCard{display:block;width:100%;min-height:300px;position:relative;cursor:pointer;border-radius:24px}
+.fcCard.anim{animation:fcFlip .3s ease}
+@keyframes fcFlip{0%{transform:scaleX(1)}50%{transform:scaleX(.02)}100%{transform:scaleX(1)}}
+.fcCard .fcBack{display:none}.fcCard.flip .fcBack{display:flex}.fcCard.flip .fcFront{display:none}
+.fcFace{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:34px 40px;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);font:600 26px/1.35 var(--sans);color:var(--ink);text-align:center;white-space:pre-wrap;overflow:auto}
+.fcBack{font-size:19px;font-weight:500;border-top:4px solid var(--hi)}
 .fcFace small{position:absolute;top:14px;left:20px;font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
 .fcNav{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
 .fcBtn{min-width:150px;border-radius:999px;padding:12px 22px;font:700 15px var(--sans);border:1.5px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
@@ -1039,7 +1041,7 @@ function fcShow(){
     $('#fcAgain').classList.toggle('hidden',!left);return}
   const c=cards.find(x=>x.id===fcOrder[fcIdx]);if(!c){fcBuildOrder();return fcShow()}
   $('#fcPos').textContent=`Card ${fcIdx+1} of ${n}`;
-  const card=$('#fcCard');card.style.transition='none';card.classList.remove('flip');void card.offsetWidth;card.style.transition='';
+  const card=$('#fcCard');if(card.dataset.id!==c.id+'|'+fcBackFirst){card.classList.remove('flip','anim');card.dataset.id=c.id+'|'+fcBackFirst}
   const [f,b]=fcBackFirst?[c.back,c.front]:[c.front,c.back];
   $('#fcFT').textContent=f;$('#fcBT').textContent=b;$('#fcFL').textContent=fcBackFirst?'Definition':'Term';$('#fcBL').textContent=fcBackFirst?'Term':'Definition';
   $('#fcLearn').classList.toggle('on',!k.includes(c.id));
@@ -1050,8 +1052,9 @@ function renderCardList(){
     :`<div class="fcRow" data-id="${esc(c.id)}"><b>${esc(c.front)}</b><span>${esc(c.back)}${k.includes(c.id)?' <span class="k">✓ Known</span>':''}</span><button class="sm ghost" data-edit>Edit</button></div>`).join('');
 }
 function fcMark(know){const id=fcOrder[fcIdx];if(!id)return;const st=fst();st.known=st.known.filter(x=>x!==id);if(know)st.known.push(id);touch();fcIdx++;fcShow();renderCardList()}
-$('#fcCard').onclick=()=>$('#fcCard').classList.toggle('flip');
-$('#fcCard').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#fcCard').classList.toggle('flip')}};
+function fcFlip(){const c=$('#fcCard');c.classList.remove('anim');void c.offsetWidth;c.classList.add('anim');setTimeout(()=>c.classList.toggle('flip'),150)}
+$('#fcCard').onclick=fcFlip;
+$('#fcCard').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fcFlip()}};
 $('#fcKnow').onclick=()=>fcMark(true);$('#fcLearn').onclick=()=>fcMark(false);
 $('#fcPrev').onclick=()=>{if(fcIdx>0){fcIdx--;fcShow()}};
 $('#fcNext').onclick=()=>{if(fcIdx<fcOrder.length){fcIdx++;fcShow()}};
@@ -1068,7 +1071,7 @@ $('#fcList').addEventListener('click',e=>{const row=e.target.closest('.fcRow');i
   else if(e.target.closest('[data-del]')){s.cards=s.cards.filter(x=>x.id!==id);fcEditing=null;touch();renderCards()}});
 document.addEventListener('keydown',e=>{if($('#tab-cards').classList.contains('hidden')||$('#setView')?.classList.contains('hidden')||$('#fcBody').classList.contains('hidden'))return;
   if(e.target.closest('input,textarea,select,[contenteditable]')||e.metaKey||e.ctrlKey||e.altKey)return;
-  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();$('#fcCard').classList.toggle('flip')}
+  if(e.key===' '&&!e.target.closest('button')){e.preventDefault();fcFlip()}
   else if(e.key==='ArrowRight'){e.preventDefault();$('#fcNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#fcPrev').click()}});
 $('#fcGen').onclick=()=>buildCards('#fcStat');
 $('#fcRegen').onclick=()=>dialog('Rebuild the flashcards?','<p>This replaces the deck (including cards you added and what you marked as known) with a fresh one from the material on this test.</p>','Rebuild',()=>buildCards('#fcStat2'));
