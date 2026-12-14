@@ -355,6 +355,9 @@ details.fold>summary span{margin-left:auto;color:var(--mute);font-size:12px}
 header.top{position:relative}
 .hdrR{position:absolute;top:12px;right:clamp(16px,3vw,32px);z-index:3;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
 .hdrR #saveNote{margin:0}
+.hdrR [data-tip]{position:relative}
+.hdrR [data-tip]:hover::after,.hdrR [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;width:240px;padding:10px 12px;border-radius:12px;background:var(--paper);color:var(--ink);border:1px solid var(--line);box-shadow:0 12px 34px rgba(0,0,0,.3);font:500 13px/1.4 var(--sans);text-align:left;white-space:normal;z-index:20;pointer-events:none}
+#saveNote[data-tip]:hover::after,#saveNote[data-tip]:focus-visible::after{width:240px;height:auto;border-radius:12px;background:var(--paper);left:auto;top:calc(100% + 8px)}
 header.top .row>svg{margin-top:34px}
 .hdrR .sm{min-height:32px}
 @media (max-width:700px){.hdrR{position:static;margin-bottom:8px;justify-content:flex-start}}
@@ -394,7 +397,7 @@ header.top .row>svg{margin-top:34px}
 </style>
 </head>
 <body>
-<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button></div><div class="row">
+<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0" data-tip="Your classes, tests, notes and progress save automatically as you go. Nothing to click.">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings" data-tip="Light or dark mode, color schemes, fonts, text size, focus timer and other options.">⚙ Settings</button></div><div class="row">
 <div class="brand">
 <h1>Ace<mark>.TS</mark></h1>
 <span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
@@ -812,7 +815,7 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account')}
+  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   if(S.prefs.me){Object.assign(PREFS,S.prefs.me);try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
