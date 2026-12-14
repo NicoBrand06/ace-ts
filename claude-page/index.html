@@ -235,6 +235,32 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;margin:10px 0}
 #gOverview{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:14px;padding:12px 16px;font-size:15px;margin:4px 0 14px}
 #gOverview:empty{display:none}
+.mapWrap{position:relative;height:72vh;min-height:420px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--mute) 35%,transparent) 1px,transparent 1.2px);background-size:24px 24px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.mapWrap.drag{cursor:grabbing}
+.mapWrap.full{position:fixed;inset:0;height:auto;z-index:60;border-radius:0;border:0}
+.mBoard{position:absolute;left:0;top:0;transform-origin:0 0}
+.mLines{position:absolute;left:0;top:0;overflow:visible;pointer-events:none}
+.mLines path{fill:none;stroke-width:3;opacity:.55}
+.mRoot{position:absolute;width:380px;padding:22px 26px;border-radius:26px;background:linear-gradient(135deg,#1b1f4b,#3b4bff);color:#fff;text-align:center;font:800 26px/1.2 var(--sans);box-shadow:0 18px 50px rgba(59,75,255,.35)}
+.mRoot small{display:block;font:600 14px var(--sans);opacity:.8;margin-top:6px}
+.mFrame{position:absolute;width:460px;border-radius:22px;background:var(--paper);border:2px solid color-mix(in srgb,var(--gc) 55%,transparent);box-shadow:var(--shadow)}
+.mHd{display:flex;gap:10px;align-items:center;padding:14px 16px;border-radius:20px 20px 0 0;background:color-mix(in srgb,var(--gc) 16%,var(--paper));font:800 17px/1.25 var(--sans);cursor:move}
+.mHd b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--gc);color:#fff;font-size:14px}
+.mHd span{margin-left:auto;flex:none;font:700 12px var(--sans);color:var(--mute)}
+.mWhy{padding:8px 16px 0;font-size:13px;color:var(--mute);line-height:1.35}
+.mNotes{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 16px}
+.mNote{text-align:left;border:0;border-radius:12px;padding:10px 12px;font:600 14px/1.3 var(--sans);color:#16181d;background:color-mix(in srgb,var(--gc) 22%,#fff);box-shadow:0 2px 0 color-mix(in srgb,var(--gc) 45%,transparent);cursor:pointer;min-height:58px}
+.mNote.w-high{background:color-mix(in srgb,var(--gc) 40%,#fff)}
+.mNote.w-high::after{content:" ★";color:#16181d;opacity:.6}
+.mNote.known{opacity:.45;text-decoration:line-through}
+.mNote.sel{outline:3px solid var(--ink);outline-offset:2px}
+.mTools{position:absolute;left:12px;top:12px;display:flex;gap:6px;flex-wrap:wrap}
+.mTools .sm{background:var(--paper)}
+.mHint{position:absolute;left:12px;bottom:6px;margin:0;font-size:12px;color:var(--mute);pointer-events:none}
+.mPanel{position:absolute;right:12px;top:12px;bottom:12px;width:min(400px,calc(100% - 24px));overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.25);padding:18px 20px;cursor:auto;user-select:text;-webkit-user-select:text}
+.mPanel h4{font:800 19px/1.25 var(--sans);margin:0 30px 8px 0}
+.mPanel .x{position:absolute;right:10px;top:10px}
+.mPanel ul{padding-left:20px}
 .fcseg{flex:none;border-width:1px;border-radius:999px}.fcseg button{min-height:36px;flex:none;padding:6px 14px;font-size:14px}.fcseg button.on{background:var(--ink);color:var(--bg)}
 .fcProg{display:flex;align-items:center;gap:12px;font-size:14px;color:var(--mute);margin:6px 0 12px}.fcBar{flex:1;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.fcBar i{display:block;height:100%;background:var(--blue);transition:width .2s}
 .fcStage{}
@@ -471,6 +497,7 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 <div class="status" id="guideStatus" aria-live="polite"></div>
 </div>
 <div id="guideBody" class="hidden">
+<div class="seg fcseg" id="gView" style="margin-bottom:12px"><button data-v="list" class="on">☰ List</button><button data-v="map">◎ Mind map</button></div>
 <p id="gOverview"></p>
 <div class="gbar">
 <button class="sm" id="gOpen">Expand all</button>
@@ -481,6 +508,12 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 </div>
 <div class="status" id="guideStatus2" aria-live="polite"></div>
 <div id="groups"></div>
+<div id="mapWrap" class="mapWrap hidden" tabindex="0" aria-label="Mind map. Drag to move around, scroll or use the buttons to zoom.">
+<div id="mBoard" class="mBoard"></div>
+<div class="mTools"><button class="sm" id="mIn" aria-label="Zoom in">+</button><button class="sm" id="mOut" aria-label="Zoom out">−</button><button class="sm" id="mFit">Fit</button><button class="sm" id="mFull">Full screen</button><button class="sm ghost" id="mReset">Tidy up</button></div>
+<p class="mHint ui">Drag the board to move around. Scroll or pinch to zoom. Drag a topic's title to move it. Click a concept for details.</p>
+<aside id="mPanel" class="mPanel hidden"></aside>
+</div>
 </div>
 </div>
 
@@ -974,6 +1007,9 @@ function renderGuide(){
   $('#gEmptyP').textContent=gmode==='full'?'Everything on this test, in depth, grouped by topic: the one to really lock it all in.':'Just the essentials of each concept in a line or two. Skim it when you start studying or right before the test.';
   $('#genGuide').textContent=gmode==='full'?'Make the full study guide':'Make the quick review';
   if(!g)return;
+  const isMap=gview==='map';if(!isMap&&$('#mapWrap').classList.contains('full'))$('#mFull').click();$('#groups').classList.toggle('hidden',isMap);$('#mapWrap').classList.toggle('hidden',!isMap);
+  $$('#gOpen,#gClose,#gHide,#gSearch').forEach(x=>x.classList.toggle('hidden',isMap));
+  if(isMap){$('#gOverview').textContent=g.overview||'';try{renderMap(g)}catch(e){console.error(e);$('#mBoard').innerHTML=`<p class="err" style="padding:80px 20px">Couldn't draw the map (${esc(e.message)}).</p>`}return}
   try{drawGroups(g)}catch(e){console.error(e);$('#groups').innerHTML=`<p class="err">Couldn't show the topics (${esc(e.message)}). Try reloading the page.</p>`}
 }
 function drawGroups(g){
@@ -1009,6 +1045,77 @@ $('#gOpen').onclick=()=>{gst().open=curGuide().groups.map(g=>g.id);touch();rende
 $('#gClose').onclick=()=>{gst().open=[];touch();renderGuide()};
 $('#gHide').onclick=e=>{hideKnown=!hideKnown;e.target.setAttribute('aria-pressed',hideKnown);e.target.textContent=hideKnown?'Show concepts I know':'Hide concepts I know';renderGuide()};
 $('#gSearch').oninput=renderGuide;
+
+// ---------- mind map ----------
+let gview='list',mv={x:0,y:0,k:1},mKey='',mSel=null;
+const MCOL=['#3b4bff','#ff6a3d','#12a368','#9b4dff','#e0a100','#0aa5c8','#e0306f','#6b7390','#4f8f00','#c2410c'];
+$('#gView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gview=b.dataset.v;$$('#gView button').forEach(x=>x.classList.toggle('on',x===b));renderGuide()});
+function mPosStore(){const s=S.sets[cur];const k=GM[gmode].key;if(!s.mapPos||typeof s.mapPos!=='object'||Array.isArray(s.mapPos))s.mapPos={};const m=s.mapPos[k];if(!m||typeof m!=='object')s.mapPos={...s.mapPos,[k]:{}};return s.mapPos[k]}
+function mApply(){$('#mBoard').style.transform=`translate(${mv.x}px,${mv.y}px) scale(${mv.k})`}
+function renderMap(g){
+  const st=gst(),board=$('#mBoard'),groups=(g.groups||[]).filter(Boolean);
+  const total=groups.reduce((n,gr)=>n+(gr.concepts||[]).length,0);
+  board.innerHTML=`<svg class="mLines" id="mLines"></svg><div class="mRoot" id="mRoot">${esc(S.sets[cur].name)}<small>${groups.length} topics · ${total} concepts</small></div>`+groups.map((gr,i)=>{const cs=gr.concepts||[];const kn=cs.filter(c=>st.known.includes(c.id)).length;
+    return `<div class="mFrame" data-g="${esc(gr.id)}" style="--gc:${MCOL[i%MCOL.length]}"><div class="mHd"><b>${i+1}</b>${esc(String(gr.name||'').replace(/^\d+\.\s*/,''))}<span>${kn}/${cs.length}</span></div>${gr.why?`<div class="mWhy">${esc(gr.why)}</div>`:''}<div class="mNotes">${cs.map(c=>`<button class="mNote w-${esc(c.weight||'medium')} ${st.known.includes(c.id)?'known':''} ${mSel===c.id?'sel':''}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
+  mLayout();
+  const key=cur+'|'+gmode;if(key!==mKey){mKey=key;mSel=null;$('#mPanel').classList.add('hidden');requestAnimationFrame(mFit)}else mApply();
+}
+function mLayout(){
+  const pos=mPosStore(),frames=$$('#mBoard .mFrame'),n=frames.length,W=460,GAP=70;
+  const cols=Math.max(1,Math.min(4,Math.ceil(Math.sqrt(n*1.3))));
+  const root=$('#mRoot'),totalW=cols*W+(cols-1)*GAP;
+  root.style.left=(totalW/2-190)+'px';root.style.top='0px';
+  const top=root.offsetHeight+140,colH=Array(cols).fill(top);
+  frames.forEach(f=>{const p=pos[f.dataset.g];
+    if(p&&isFinite(p.x)&&isFinite(p.y)){f.style.left=p.x+'px';f.style.top=p.y+'px';return}
+    let c=0;for(let i=1;i<cols;i++)if(colH[i]<colH[c]-1)c=i;
+    f.style.left=c*(W+GAP)+'px';f.style.top=colH[c]+'px';colH[c]+=f.offsetHeight+GAP});
+  mLines();
+}
+function mLines(){
+  const root=$('#mRoot');if(!root)return;const rx=root.offsetLeft+root.offsetWidth/2,ry=root.offsetTop+root.offsetHeight;
+  $('#mLines').innerHTML=$$('#mBoard .mFrame').map(f=>{const x=f.offsetLeft+f.offsetWidth/2,y=f.offsetTop;const my=(ry+y)/2;
+    return `<path d="M${rx},${ry} C${rx},${my} ${x},${my} ${x},${y}" stroke="${f.style.getPropertyValue('--gc')}"/>`}).join('');
+}
+function mBounds(){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const el of $$('#mBoard .mFrame,#mRoot')){x0=Math.min(x0,el.offsetLeft);y0=Math.min(y0,el.offsetTop);x1=Math.max(x1,el.offsetLeft+el.offsetWidth);y1=Math.max(y1,el.offsetTop+el.offsetHeight)}return {x0,y0,x1,y1}}
+function mFit(){const w=$('#mapWrap'),b=mBounds();if(!w.clientWidth||b.x1<b.x0)return;const pad=40,top=56;
+  const k=Math.max(.08,Math.min(1.2,(w.clientWidth-pad*2)/(b.x1-b.x0),(w.clientHeight-pad-top)/(b.y1-b.y0)));
+  mv={k,x:(w.clientWidth-(b.x1-b.x0)*k)/2-b.x0*k,y:top-b.y0*k};mApply()}
+function mZoom(f,cx,cy){const w=$('#mapWrap');if(cx==null){cx=w.clientWidth/2;cy=w.clientHeight/2}const k=Math.max(.08,Math.min(2.5,mv.k*f));mv.x=cx-(cx-mv.x)*k/mv.k;mv.y=cy-(cy-mv.y)*k/mv.k;mv.k=k;mApply()}
+$('#mIn').onclick=()=>mZoom(1.25);$('#mOut').onclick=()=>mZoom(.8);$('#mFit').onclick=mFit;
+$('#mFull').onclick=e=>{const w=$('#mapWrap');w.classList.toggle('full');e.target.textContent=w.classList.contains('full')?'Exit full screen':'Full screen';document.body.style.overflow=w.classList.contains('full')?'hidden':'';mFit()};
+$('#mReset').onclick=()=>{const s=S.sets[cur];if(s.mapPos)s.mapPos={...s.mapPos,[GM[gmode].key]:{}};touch();mLayout();mFit()};
+$('#mapWrap').addEventListener('wheel',e=>{if(e.target.closest('.mPanel'))return;e.preventDefault();const r=$('#mapWrap').getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey)mZoom(Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top);else{mv.x-=e.deltaX;mv.y-=e.deltaY;mApply()}},{passive:false});
+{const ptrs=new Map();let drag=null,pinch=null;const wrap=$('#mapWrap');
+wrap.addEventListener('pointerdown',e=>{if(e.target.closest('.mPanel,.mTools')||e.button>0)return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===2){const [a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)};drag=null;return}
+  const hd=e.target.closest('.mHd'),f=hd&&hd.parentNode;
+  drag={sx:e.clientX,sy:e.clientY,moved:false,frame:f,fx:f?f.offsetLeft:0,fy:f?f.offsetTop:0,vx:mv.x,vy:mv.y,note:e.target.closest('.mNote')};
+  wrap.setPointerCapture(e.pointerId)});
+wrap.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const r=wrap.getBoundingClientRect();mZoom(d/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=d;return}
+  if(!drag)return;const dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;if(!drag.moved&&Math.hypot(dx,dy)<5)return;drag.moved=true;wrap.classList.add('drag');
+  if(drag.frame){drag.frame.style.left=(drag.fx+dx/mv.k)+'px';drag.frame.style.top=(drag.fy+dy/mv.k)+'px';mLines()}
+  else{mv.x=drag.vx+dx;mv.y=drag.vy+dy;mApply()}});
+const up=e=>{if(!ptrs.has(e.pointerId))return;ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;wrap.classList.remove('drag');
+  if(drag){if(drag.frame&&drag.moved){const pos=mPosStore();for(const f of $$('#mBoard .mFrame'))pos[f.dataset.g]={x:f.offsetLeft,y:f.offsetTop};touch()}
+    else if(!drag.moved&&drag.note)mOpen(drag.note.dataset.c)}drag=null};
+wrap.addEventListener('pointerup',up);wrap.addEventListener('pointercancel',up);}
+$('#mapWrap').addEventListener('keydown',e=>{if(e.target.closest('.mPanel'))return;const m={ArrowLeft:[60,0],ArrowRight:[-60,0],ArrowUp:[0,60],ArrowDown:[0,-60]}[e.key];
+  if(m){e.preventDefault();mv.x+=m[0];mv.y+=m[1];mApply()}else if(e.key==='+'||e.key==='=')mZoom(1.25);else if(e.key==='-')mZoom(.8);else if(e.key==='Escape'){if(!$('#mPanel').classList.contains('hidden'))$('#mPanel').classList.add('hidden');else if($('#mapWrap').classList.contains('full'))$('#mFull').click()}
+  else if(e.key==='Enter'&&e.target.closest('.mNote'))mOpen(e.target.closest('.mNote').dataset.c)});
+function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k=st.known.includes(id);
+  $$('#mBoard .mNote').forEach(n=>n.classList.toggle('sel',n.dataset.c===id));
+  const p=$('#mPanel');p.classList.remove('hidden');
+  p.innerHTML=`<button class="sm ghost x" data-x aria-label="Close">✕</button><h4>${esc(c.name)}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
+<p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
+<div class="row" style="margin-top:12px"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div><div class="chatSlot"></div>`;
+  p.scrollTop=0;
+  p.querySelector('[data-x]').onclick=()=>{p.classList.add('hidden');mSel=null;$$('#mBoard .mNote.sel').forEach(n=>n.classList.remove('sel'))};
+  p.querySelector('[data-known]').onclick=()=>{if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderMap(curGuide());mOpen(id)};
+  p.querySelector('[data-ask]').onclick=()=>{const slot=p.querySelector('.chatSlot');if(slot.firstChild)return;mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${c.name}\nExplanation: ${c.explain}\nKey points: ${(c.points||[]).join('; ')}\n${c.example?'Example: '+c.example:''}\n${c.trap?'Common trap: '+c.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?'],'Ask about this concept')};
+}
 
 // ---------- flashcards ----------
 let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null;
