@@ -1287,7 +1287,7 @@ function mApply(){$('#mBoard').style.transform=`translate(${mv.x}px,${mv.y}px) s
 function renderMap(g){
   const st=gst(),board=$('#mBoard'),groups=(g.groups||[]).filter(Boolean);
   const total=groups.reduce((n,gr)=>n+(gr.concepts||[]).length,0);
-  board.innerHTML=`<svg class="mLines" id="mLines"></svg><div class="mRoot" id="mRoot">${esc(S.sets[cur].name)}<small>${groups.length} topics · ${total} concepts</small></div>`+groups.map((gr,i)=>{const cs=gr.concepts||[];const kn=cs.filter(c=>st.known.includes(c.id)).length;
+  board.innerHTML=groups.map((gr,i)=>{const cs=gr.concepts||[];const kn=cs.filter(c=>st.known.includes(c.id)).length;
     return `<div class="mFrame" data-g="${esc(gr.id)}" style="--gc:${MCOL[i%MCOL.length]}"><div class="mHd"><b>${i+1}</b>${esc(String(gr.name||'').replace(/^\d+\.\s*/,''))}<span>${kn}/${cs.length}</span></div>${gr.why?`<div class="mWhy">${esc(gr.why)}</div>`:''}<div class="mNotes">${cs.map(c=>`<button class="mNote w-${esc(c.weight||'medium')} ${st.known.includes(c.id)?'known':''} ${mSel===c.id?'sel':''}" data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('')}</div></div>`}).join('');
   mLayout();
   const key=cur+'|'+gmode;if(key!==mKey){mKey=key;mSel=null;$('#mPanel').classList.add('hidden');requestAnimationFrame(mFit)}else mApply();
@@ -1295,16 +1295,13 @@ function renderMap(g){
 function mLayout(){
   const pos=mPosStore(),frames=$$('#mBoard .mFrame'),n=frames.length,W=460,GAP=70;
   const cols=Math.max(1,Math.min(4,Math.ceil(Math.sqrt(n*1.3))));
-  const root=$('#mRoot'),totalW=cols*W+(cols-1)*GAP;
-  root.style.left=(totalW/2-190)+'px';root.style.top='0px';
-  const top=root.offsetHeight+140,colH=Array(cols).fill(top);
+  const colH=Array(cols).fill(0);
   frames.forEach(f=>{const p=pos[f.dataset.g];
     if(p&&isFinite(p.x)&&isFinite(p.y)){f.style.left=p.x+'px';f.style.top=p.y+'px';return}
     let c=0;for(let i=1;i<cols;i++)if(colH[i]<colH[c]-1)c=i;
     f.style.left=c*(W+GAP)+'px';f.style.top=colH[c]+'px';colH[c]+=f.offsetHeight+GAP});
-  mLines();
 }
-function mLines(){
+function mLines(){return;
   const root=$('#mRoot');if(!root)return;const rx=root.offsetLeft+root.offsetWidth/2,ry=root.offsetTop+root.offsetHeight;
   $('#mLines').innerHTML=$$('#mBoard .mFrame').map(f=>{const x=f.offsetLeft+f.offsetWidth/2,y=f.offsetTop;const my=(ry+y)/2;
     return `<path d="M${rx},${ry} C${rx},${my} ${x},${my} ${x},${y}" stroke="${f.style.getPropertyValue('--gc')}"/>`}).join('');
