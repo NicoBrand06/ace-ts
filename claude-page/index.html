@@ -314,6 +314,8 @@ body.sideMin .sideX{right:auto;left:0}
 .nvRef canvas{display:block;margin:0 auto 10px;border-radius:8px;box-shadow:0 1px 6px rgba(0,0,0,.15);cursor:pointer;outline:3px solid transparent;transition:outline-color .2s}
 .nvRef canvas.cur{outline-color:var(--blue)}
 .nvRef .ytf{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.upX{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 10px;min-height:0;font:700 12px var(--sans);cursor:pointer;margin-left:6px}.upX:hover{border-color:#e02d3c;color:#e02d3c}
+.upChip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 10px;margin:2px}.upChip button{border:0;background:none;min-height:0;padding:0 5px;cursor:pointer;color:var(--mute);font-weight:800}.upChip button:hover{color:#e02d3c}
 .nvTL{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:460px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
 .nvFilt{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.nvFilt:empty{display:none}
 .nvFilt button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font:600 12px var(--sans);min-height:0;cursor:pointer}
@@ -1037,7 +1039,8 @@ $('#atCancel').onclick=()=>$('#addTest').classList.add('hidden');
 async function createSet(o){const id=uid();
   await save('sets',id,{classId:curC,name:o.name,type:o.type||'Exam',date:o.date||'',info:o.info||'',include:o.include||matGroups(curC).filter(g=>g.kind!=='syllabus').map(g=>g.id),created:Date.now(),updated:Date.now(),guide:null,gState:{closed:[],known:[]}});return id}
 let atStaged=[];
-function atShow(){$('#atFiles').textContent=atStaged.length?'Will add: '+atStaged.map(f=>f.name).join(', '):''}
+function atShow(){$('#atFiles').innerHTML=atStaged.length?'Will add: '+atStaged.map((f,i)=>`<span class="upChip">${esc(f.name)}<button type="button" data-atx="${i}" aria-label="Remove ${esc(f.name)}">✕</button></span>`).join(' '):''}
+$('#atFiles').addEventListener('click',e=>{const b=e.target.closest('[data-atx]');if(!b)return;e.stopPropagation();atStaged.splice(+b.dataset.atx,1);atShow()});
 {const d=$('#atDrop'),pick=()=>{target='atest';fileIn.click()};d.onclick=pick;d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}};
   d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
   d.ondrop=async e=>{e.preventDefault();d.classList.remove('over');try{atStaged.push(...await snapFiles([...e.dataTransfer.files]));atShow()}catch(err){$('#atFiles').textContent=err.message}}}
@@ -1122,23 +1125,28 @@ wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
 fileIn.onchange=async()=>{let fs=[...fileIn.files];try{fs=await snapFiles(fs)}catch(err){fileIn.value='';return mstat(err.message,true)}fileIn.value='';if(target==='notepdf')addNotePdf(fs);else if(target==='import')importClass(fs);else if(target==='atest'){atStaged.push(...fs);atShow()}else handleFiles(fs)};
 $('#pasteAdd').onclick=async()=>{const t=$('#pasteText').value;if(!t.trim())return;target='class';
   try{await addMaterial($('#pasteName').value.trim()||'Pasted notes',t,$('#kind').value);$('#pasteText').value='';$('#pasteName').value='';mstat('Added.');renderMats();renderClassTests()}catch(e){mstat(e.message,true)}};
-function mstat(t,bad){const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad)}
+let upJob=null; // the upload in progress, so it can be canceled
+function mstat(t,bad){if(upJob&&upJob.off)return;const s=target==='set'?$('#matStatus2'):target==='import'?$('#impStat'):$('#matStatus');s.textContent=t;s.classList.toggle('err',!!bad);
+  if(upJob&&!bad&&!/^Added /.test(t)){const b=document.createElement('button');b.type='button';b.className='upX';b.textContent='✕ Cancel upload';b.onclick=e=>{e.stopPropagation();if(upJob)upJob.off=true;s.textContent='Upload canceled. Nothing was added.';s.classList.remove('err')};s.append(' ',b)}}
 const libs={};
 function loadScript(src){return libs[src]||(libs[src]=new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('Could not load a reader library'));document.head.appendChild(s)}))}
 async function pdfLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');await loadScript('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js');return window.pdfjsLib}
 async function zipLib(){await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');return window.JSZip}
 async function handleFiles(files,forceKind){
   const kind=forceKind||(target==='set'?$('#kind2').value:$('#kind').value);
-  for(const f of files){
+  const job={off:false};upJob=job;const undo=async g=>{for(const [k,m] of Object.entries(S.mats))if(m.group===g)await remove('mats',k);await touchC();renderMats();renderClassTests()};
+  try{for(const f of files){
+    if(job.off)return;
     try{
-      const text=await fileToText(f);
-      const g=await addMaterial(f.name,text,kind);
-      if(/\.pdf$/i.test(f.name)){const aid=await uploadAsset(f);const m=S.mats[g+'-0'];if(aid&&m){m.asset=aid;await save('mats',g+'-0',m)}}
+      const text=await fileToText(f);if(job.off)return;
+      mstat('Saving '+f.name+'…');
+      const g=await addMaterial(f.name,text,kind);if(job.off)return undo(g);
+      if(/\.pdf$/i.test(f.name)){const aid=await uploadAsset(f);if(job.off)return undo(g);const m=S.mats[g+'-0'];if(aid&&m){m.asset=aid;await save('mats',g+'-0',m)}}
       if(target==='set'&&cur){const s=S.sets[cur];s.include=[...new Set([...(s.include||[]),g])];await save('sets',cur,s);renderInc()}
       renderMats();renderClassTests();
       mstat('Added '+f.name+'.');
-    }catch(e){console.error(e);mstat(e.message||String(e),true);return}
-  }
+    }catch(e){if(job.off)return;console.error(e);mstat(e.message||String(e),true);return}
+  }}finally{if(upJob===job)upJob=null}
 }
 // Copy dropped files into memory right away: a file dragged from a download chip or preview can vanish before it's read.
 async function snapFiles(files){
