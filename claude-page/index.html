@@ -316,6 +316,8 @@ body.sideMin .sideX{right:auto;left:0}
 .nvRef .ytf{width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
 .upX{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:999px;padding:2px 10px;min-height:0;font:700 12px var(--sans);cursor:pointer;margin-left:6px}.upX:hover{border-color:#e02d3c;color:#e02d3c}
 .upChip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:1px 4px 1px 10px;margin:2px}.upChip button{border:0;background:none;min-height:0;padding:0 5px;cursor:pointer;color:var(--mute);font-weight:800}.upChip button:hover{color:#e02d3c}
+.aiTip>button{width:22px;min-height:22px;font-size:12px}.aiTip .bubble{left:0;right:auto;top:calc(100% + 8px);bottom:auto;transform:none;width:min(300px,80vw);font-weight:500}
+.aiBar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:8px 12px;border-radius:12px;background:var(--blueBg);color:var(--ink);font:600 14px var(--sans)}.aiBar span{flex:1 1 240px}
 .nvTL{display:flex;flex-direction:column;height:calc(100vh - 200px);min-height:460px;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
 .nvFilt{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--line)}.nvFilt:empty{display:none}
 .nvFilt button{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:3px 10px;font:600 12px var(--sans);min-height:0;cursor:pointer}
@@ -595,9 +597,10 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 <div class="recMenu hidden" id="recMenu" role="menu"><b>In person</b><button data-src="mic" role="menuitem">🎙 Microphone</button><b>Online class</b><button data-src="screen" role="menuitem">🖥 Screen audio</button><button data-src="both" role="menuitem">🖥 Screen audio + mic</button></div></div>
 <button id="nvSpeed" class="hidden" title="Playback speed">1x</button><button id="nvCC" class="hidden" title="Show the lecture transcript">CC</button>
 <button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">🎤 Dictate</button>
-<span class="sep"></span><button id="nvAI" title="Claude turns these notes (and the transcript, if there is one) into a clean, organized set of notes. This note stays as it is.">✨ Make clean notes</button>
+<span class="sep"></span><button id="nvAI">✨ Make clean notes</button><span class="tip aiTip"><button type="button" aria-label="What does Make clean notes do?" aria-describedby="aiTipB">i</button><span class="bubble" role="tooltip" id="aiTipB"><b>Make clean notes</b> turns this note (plus the lecture transcript, if you recorded one) into a tidy, organized version: headings, bullet points, key terms, a summary and a few check-yourself questions.<br><br>It makes a <b>new note</b>. Your original stays exactly as it is, and you can hit <b>Undo</b> afterward to throw the clean version away.</span></span>
 <label class="ui small nvBeside">Beside: <select id="nvRef"><option value="">Nothing</option></select></label>
 </div>
+<div class="aiBar hidden" id="aiBar"><span>✨ Clean notes made from <b id="aiFrom"></b>. Your original is untouched.</span><button class="sm" id="aiUndo">↶ Undo</button><button class="sm ghost" id="aiKeep">Keep</button></div>
 <div class="nvPlay hidden" id="nvPlay"><span aria-hidden="true">🎧</span><select id="nvRecSel" aria-label="Recording"></select><audio id="nvAudio" controls preload="metadata"></audio><span class="muted small ui">Tap a time beside a note to hear that moment.</span></div>
 <div class="muted small ui hidden" id="nvVid" style="margin:-4px 0 10px"></div>
 <div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div>
@@ -1582,6 +1585,8 @@ function nTouch(){const n=S.notes[curN];if(!n)return;n.updated=Date.now();$('#nv
 async function nFlush(){if(nSaveT&&curN&&S.notes[curN]){clearTimeout(nSaveT);nSaveT=null;await save('notes',curN,S.notes[curN])}}
 $('#nvBack').onclick=async()=>{await stopRec();await nFlush();stopMic();const c=S.notes[curN]?.classId;curN=null;openClass(c,'cnotes')};
 $('#nvTitle').oninput=()=>{S.notes[curN].title=$('#nvTitle').value;nTouch()};
+$('#aiUndo').onclick=async()=>{const n=S.notes[curN];if(!n)return;const back=n.from,c=n.classId;await remove('notes',curN);curN=null;if(back&&S.notes[back])openNote(back);else openClass(c,'cnotes')};
+$('#aiKeep').onclick=()=>{const n=S.notes[curN];if(!n)return;n.kept=true;nTouch();$('#aiBar').classList.add('hidden')};
 $('#nvDel').onclick=()=>dialog('Delete this note?','<p>This can\'t be undone.</p>','Delete',async()=>{const c=S.notes[curN].classId;await remove('notes',curN);curN=null;openClass(c,'cnotes')});
 $('#nvToMat').onclick=async()=>{const n=S.notes[curN];let text=n.type==='doc'?cardsText(n):Object.entries(n.ann||{}).map(([p,a])=>(a.texts||[]).map(t=>`Page ${+p+1}: ${t.t}`).join('\n')).join('\n');
   if(!text.trim()){$('#nvSaved').textContent='Nothing to add yet';return}
@@ -1618,6 +1623,7 @@ function openDoc(n){
   $('#nvVid').classList.toggle('hidden',!n.video);$('#nvVid').innerHTML=n.video?`From <a href="https://www.youtube.com/watch?v=${esc(n.video)}" target="_blank" rel="noopener">this YouTube video</a>`:'';
   nKind='';nTodo=false;nFilter='';curSlide=0;composeT=null;resetIn();renderKinds();
   renderNCards(true);renderPlayer();nCtx();
+  const fromN=n.from&&!n.kept&&S.notes[n.from];$('#aiBar').classList.toggle('hidden',!fromN);if(fromN)$('#aiFrom').textContent=unnum(fromN.title)||'Untitled note';
   showRef(n.ref);getDictation().then(d=>$('#nvMic').classList.toggle('hidden',!d));setTimeout(()=>focusIn(),50)}
 function resetIn(){$('#nvIn').innerHTML=nTodo?'<ul class="chk"><li><br></li></ul>':EMPTY_IN}
 function focusIn(){const ed=$('#nvIn');ed.focus();const li=ed.querySelector('li:last-child,h3:last-child')||ed;const r=document.createRange();r.selectNodeContents(li);r.collapse(false);const s2=getSelection();s2.removeAllRanges();s2.addRange(r)}
@@ -1823,9 +1829,9 @@ async function aiNotes(source,title,extra={}){const id=uid();const cls=S.classes
     const n=S.notes[id];if(!n)return;n.cards=htmlCards(stripFence(r.text));n.updated=Date.now();await save('notes',id,n);if(curN===id){renderNCards();$('#nvSaved').textContent='Notes ready. Add your own below, or edit any block from its ⋮ menu.'}}
   catch(e){if(curN===id)$('#nvSaved').textContent='Couldn\'t write notes: '+e.message}
   finally{$('#nvIn').contentEditable='true'}}
-$('#nvAI').onclick=async()=>{const n=S.notes[curN];if(!n)return;if(rec){$('#nvSaved').textContent='Stop the recording first.';return}const src=cardsText(n);
+$('#nvAI').onclick=async()=>{const n=S.notes[curN];if(!n)return;const srcId=curN;if(rec){$('#nvSaved').textContent='Stop the recording first.';return}const src=cardsText(n);
   if(src.trim().length<80){$('#nvSaved').textContent='Add a few notes (or record with dictation on) first, then Claude can clean them up.';return}
-  await nFlush();curC=n.classId;aiNotes(`The student's own notes from ${n.title||'a lecture'} (each card is one note they sent, in order):\n${src}`,(unnum(n.title)||'Lecture')+' (clean)',n.ref?{ref:n.ref}:{})};
+  await nFlush();curC=n.classId;aiNotes(`The student's own notes from ${n.title||'a lecture'} (each card is one note they sent, in order):\n${src}`,(unnum(n.title)||'Lecture')+' (clean)',{...(n.ref?{ref:n.ref}:{}),from:srcId})};
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u.trim())?u.trim():'')};
 $('#nFrom').onclick=()=>{const gs=matGroups(curC);
   dialog('New notes from…',`<div class="nfOpts">
