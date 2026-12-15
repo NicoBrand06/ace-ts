@@ -1,4 +1,4 @@
-// Who may use the API: someone signed in to an Ace.TS account (session token),
+// Who may use the API: someone signed in to an Ace.ly account (session token),
 // or, for older browsers that still use it, the site password itself.
 import crypto from 'node:crypto';
 

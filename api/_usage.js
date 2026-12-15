@@ -38,7 +38,7 @@ export async function spend(user, pts) {
   const me = `usage/${d}/${user}.json`, all = `usage/${d}/_open.json`;
   const [a, b] = await Promise.all([load(me), load(all)]);
   if (a.n + pts > PER_USER) return new Response('You\'ve hit today\'s AI limit for this account. It resets at midnight (UTC).', { status: 429 });
-  if (b.n + pts > ALL_OPEN) return new Response('Ace.TS has hit today\'s AI limit for new accounts. Try again tomorrow.', { status: 429 });
+  if (b.n + pts > ALL_OPEN) return new Response('Ace.ly has hit today\'s AI limit for new accounts. Try again tomorrow.', { status: 429 });
   await Promise.all([bump(me, pts), bump(all, pts)]);
   return null;
 }
