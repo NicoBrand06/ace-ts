@@ -370,7 +370,7 @@ body.sideMin .sideX{right:auto;left:0}
 .nvFmt .sep{width:1px;height:16px;background:var(--line);margin:0 4px}.nvMode{margin-left:auto;font:700 12px var(--sans);color:var(--blue)}
 .nvIn{min-height:72px;max-height:34vh;overflow:auto;padding:2px 2px 4px}
 .nvBoxFoot{display:flex;align-items:center;gap:8px;justify-content:space-between}.nvBoxFoot .pri{min-height:0;padding:6px 14px;border-radius:999px;font-size:14px}
-.recWrap{position:relative}.recDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e02d3c;vertical-align:-1px}.recDot.on{animation:recP 1s infinite}.lvl{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-left:6px;vertical-align:-2px}.lvl i{width:3px;background:#e02d3c;border-radius:2px;height:2px;transition:height .08s}.recWarn{color:#e02d3c!important;font-weight:700}@keyframes recP{50%{opacity:.3}}
+.recWrap{position:relative}.recDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e02d3c;vertical-align:-1px}.recDot.on{animation:recP 1s infinite}.rlvl{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-left:6px;vertical-align:-2px}.rlvl i{width:3px;background:#e02d3c;border-radius:2px;height:2px;transition:height .08s}.recWarn{color:#e02d3c!important;font-weight:700}@keyframes recP{50%{opacity:.3}}
 .recMenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
 .recMenu b{font:700 12px var(--sans);color:var(--mute);padding:8px 10px 4px}.recMenu button{text-align:left;justify-content:flex-start}
 #nvCC.on{background:var(--blueBg);color:var(--blue)}#nvCC,#nvSpeed{font-weight:800}
@@ -513,6 +513,36 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 .infobox .ib{padding:0 14px 12px;font-size:15px;white-space:pre-wrap;max-height:50vh;overflow:auto}
 .infobox textarea{min-height:200px;font-size:15px}
 .sylrow input[type=checkbox]{width:20px;height:20px;flex:none;margin-top:3px}
+
+/* ---- phone polish ---- */
+@media (max-width:600px){
+ body{font-size:14.5px;line-height:1.5}
+ h2{font-size:21px}
+ header.top{padding:14px 16px 16px!important}
+ header.top h1{font-size:34px;line-height:1.05;margin:4px 0 2px}
+ header.top .tag{display:none}
+ header.top .greet{font-size:15px;margin:2px 0 0}
+ .hdrR{margin-bottom:4px}.hdrR .setBtn,#saveNote{font-size:12px!important;padding:4px 10px!important;min-height:0!important}
+ main,.wrap{gap:12px}
+ button{font-size:14px}
+ #sets{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible!important;gap:6px}
+ #sets>*{min-width:0}
+ #sets>details,#sets>.tree,#sets>div{grid-column:1/-1}
+ #sets button{padding:8px 10px;font-size:14px}
+ #sets button small{font-size:12px}
+ .tabs{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr));width:100%!important;overflow:visible!important;padding:4px;gap:3px}
+ .tabs button{font-size:12.5px!important;padding:6px 4px!important;min-height:34px!important;white-space:normal;line-height:1.15;text-align:center;justify-content:center}
+ .gcBtn{display:none!important}
+ .qstem{font-size:17px!important;margin:4px 0 10px;line-height:1.35}
+ .opt{font-size:14.5px!important;padding:9px 11px!important;min-height:0!important;gap:9px}
+ .opts{gap:7px!important}
+ .prog{margin:6px 0}
+ body.inTest header.top,body.inTest .wrap>aside{display:none!important}
+ body.inTest #testRun{padding-top:4px}
+ body.inTest #setView>#crumb,body.inTest #setView>.row,body.inTest #sTabs{display:none!important}
+ body.inTest .opt .why{font-size:13.5px}
+ .ccard h3{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -1047,11 +1077,12 @@ $('#newClass').onclick=()=>{curC=null;cur=null;renderSide();show('empty');$('#nf
 $('#newForm').addEventListener('submit',async e=>{e.preventDefault();const id=uid();
   await save('classes',id,{name:$('#nfName').value.trim()||'Untitled class',term:$('#nfTerm').value.trim(),info:$('#nfInfo').value.trim(),color:Object.keys(S.classes).length,created:Date.now(),updated:Date.now()});
   $('#nfName').value='';$('#nfTerm').value='';$('#nfInfo').value='';openClass(id,'cmat');mstat('Start with the syllabus: set “These files are” to The syllabus and drop it in.')});
-function tabs(el,t){$$(el+' button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const b of $$(el+' button'))$('#tab-'+b.dataset.tab).classList.toggle('hidden',b.dataset.tab!==t)}
+function tabs(el,t){document.body.classList.remove('inTest');$$(el+' button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));for(const b of $$(el+' button'))$('#tab-'+b.dataset.tab).classList.toggle('hidden',b.dataset.tab!==t)}
 $('#cTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabs('#cTabs',b.dataset.tab)});
 $('#sTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)tabs('#sTabs',b.dataset.tab)});
 
 function openClass(id,tab){
+  document.body.classList.remove('inTest');
   if(!S.classes[id])return;curC=id;cur=null;renderSide();show('classView');
   const c=S.classes[id];$('#cvName').textContent=unnum(c.name);showCInfo();$('#cvBox').open=false;
   tabs('#cTabs',tab||(matGroups(id).length?'ctests':'cmat'));renderMats();renderClassTests();try{renderNotes()}catch(e){console.error(e)}$('#sylOut').innerHTML='';$('#sylStat').textContent='';
@@ -1284,6 +1315,7 @@ function showSInfo(){const s=S.sets[cur];
 
 // ---------- a test (set) ----------
 function openSet(id,tab){
+  document.body.classList.remove('inTest');
   const s=S.sets[id];if(!s)return;curC=s.classId;cur=id;renderSide();show('setView');
   const c=S.classes[curC];$('#crumb').textContent='← '+c.name;
   $('#svName').textContent=unnum(s.name);$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
@@ -1781,7 +1813,7 @@ function meterOn(r,stream){try{const ac=new (window.AudioContext||window.webkitA
   const step=()=>{if(rec!==r)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));const lv=m/128;r.meter.peak=Math.max(r.meter.peak,lv);
     if(lv>.02){r.meter.loud++;r.meter.quietSince=Date.now();if(r.meter.warned){r.meter.warned=false;$('#nvSaved').textContent='Hearing you now. Recording.';$('#nvSaved').classList.remove('recWarn')}}
     else if(!r.meter.warned&&Date.now()-r.meter.quietSince>6000){r.meter.warned=true;$('#nvSaved').textContent='We can\'t hear anything yet. Check your mic in the address bar, or pick "Screen audio" for a video.';$('#nvSaved').classList.add('recWarn')}
-    const bars=$$('#nvRec .lvl i');bars.forEach((b,i)=>b.style.height=Math.max(2,Math.min(14,lv*60*(1-Math.abs(i-2)*.2)))+'px');requestAnimationFrame(step)};
+    const bars=$$('#nvRec .rlvl i');bars.forEach((b,i)=>b.style.height=Math.max(2,Math.min(14,lv*60*(1-Math.abs(i-2)*.2)))+'px');requestAnimationFrame(step)};
   if(ac.state==='suspended')ac.resume().catch(()=>{});step()}catch(e){}}
 async function startRec(src='mic'){const n=S.notes[curN];if(!n||rec)return false;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#nvSaved').textContent='Recording audio isn\'t supported in this browser.';return false}
@@ -1792,7 +1824,7 @@ async function startRec(src='mic'){const n=S.notes[curN];if(!n||rec)return false
   const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));const mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   n.recs=n.recs||[];rec={mr,stream,extra,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
   for(const x of extra)for(const t of x.getTracks?.()||[])t.addEventListener('ended',()=>{if(rec&&rec.mr===mr&&t.kind==='audio')stopRec()});
-  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.innerHTML='<span class="recDot on"></span> Stop '+fmtT((Date.now()-rec.t0)/1000)+'<span class="lvl"><i></i><i></i><i></i><i></i><i></i></span>';nCtx()}};tick();rec.tick=setInterval(tick,1000);
+  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.innerHTML='<span class="recDot on"></span> Stop '+fmtT((Date.now()-rec.t0)/1000)+'<span class="rlvl"><i></i><i></i><i></i><i></i><i></i></span>';nCtx()}};tick();rec.tick=setInterval(tick,1000);
   $('#nvSaved').textContent='Recording. Every note you send now is linked to this moment.';$('#nvSaved').classList.remove('recWarn');
   meterOn(rec,stream);
   for(const t of stream.getAudioTracks())t.addEventListener('mute',()=>{if(rec&&rec.mr===mr){$('#nvSaved').textContent='Your browser paused the microphone. Check that no other app is using it.';$('#nvSaved').classList.add('recWarn')}});
@@ -2292,7 +2324,7 @@ $('#testList').addEventListener('click',async e=>{const b=e.target.closest('butt
   if(b.dataset.deltest){await remove('tests',b.dataset.deltest);renderTests()}});
 
 let run=null;
-function backToTests(){$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
+function backToTests(){document.body.classList.remove('inTest');$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
 function navStep(t,i,d){if(!run.only)return (i+d>=0)?i+d:null;const k=run.only.indexOf(i);const j=k<0?run.only.findIndex(x=>d>0?x>i:x>=i)+(d>0?0:-1):k+d;return (j>=0&&j<run.only.length)?run.only[j]:(d>0?'end':null)}
 function missedIdx(t){return t.questions.map((q,i)=>i).filter(i=>{const a=t.answers[i];return !a||!a.correct})}
 function doneBar(t){const m=missedIdx(t).length;return `<div class="doneBar"><button class="sm" data-db="score">📊 My score</button><button class="sm" data-db="all">Review all answers</button><button class="sm" data-db="miss" ${m?'':'disabled'}>Review what I missed (${m})</button><button class="sm" data-db="retest" ${m?'':'disabled'}>Test me on what I missed</button>${t.level<3?`<button class="sm pri" data-db="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}</div>`}
@@ -2303,6 +2335,7 @@ function wireDoneBar(t){$$('#testRun [data-db]').forEach(b=>b.onclick=()=>{const
   else if(k==='retest'){backToTests();makeTest({missed:true})}
   else if(k==='harder')makeTest({from:t})})}
 function runTest(id,i,keep){
+  document.body.classList.add('inTest');if(matchMedia('(max-width:600px)').matches)scrollTo(0,0);
   const only=keep?run?.only:null;
   run={id,i,waitNext:false,only:only||null};const t=S.tests[id];
   $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
