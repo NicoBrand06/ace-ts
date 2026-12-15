@@ -394,9 +394,9 @@ window.ACE_SITE = true;
     el.innerHTML = `<summary class="ui" style="cursor:pointer"><h3 style="display:inline">Import from Canvas</h3> <span class="muted small">pull slides and files straight from a course</span></summary>
 <div class="grid2" style="margin-top:12px">
 <div><label for="cvBase">Your Canvas address</label><input id="cvBase" placeholder="https://yourschool.instructure.com"></div>
-<div><label for="cvTok">Canvas access token</label><input id="cvTok" type="password" placeholder="Paste once, it stays in this browser"></div>
+<div><label for="cvTok" style="display:flex;align-items:center;gap:8px">Canvas access token <span class="tip cvTip"><button type="button" aria-label="How to get a Canvas token" aria-describedby="cvTipB" style="width:22px;min-height:22px;font-size:12px">i</button><span class="bubble" role="tooltip" id="cvTipB" style="left:0;right:auto;transform:none;width:min(300px,80vw);font-weight:500"><b>How to get one:</b> in Canvas, click <b>Account</b> (your picture, top left) → <b>Settings</b> → scroll to <b>Approved Integrations</b> → <b>+ New Access Token</b>. Give it any name, click <b>Generate Token</b>, then copy and paste it here.<br><br><b>Heads up:</b> most schools turn this off for students, so you may not see the button. If not, download your files from Canvas and drop them in above instead.</span></span></label><input id="cvTok" type="password" placeholder="Paste once, it stays in this browser"></div>
 </div>
-<p class="muted small">Make a token in Canvas: <b>Account</b> → <b>Settings</b> → <b>+ New access token</b>. It's kept only in this browser and only sent to your Canvas through this site's server.</p>
+<p class="muted small">Many schools turn tokens off for students (tap ⓘ for how to check). Your token stays in this browser and only goes to your Canvas.</p>
 <div class="row"><button class="sm pri" id="cvLoad">Load my courses</button><select id="cvCourse" class="hidden" style="flex:1 1 240px;width:auto"></select></div>
 <div class="status" id="cvStat" aria-live="polite"></div>
 <div id="cvItems"></div>`;
