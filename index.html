@@ -388,9 +388,31 @@ details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-mar
 .cls .tree button:hover{color:var(--ink)}.cls .tree button.on{color:var(--blue)}
 .mat.flash{animation:matFlash 1.6s}@keyframes matFlash{0%,60%{background:var(--blueBg);box-shadow:0 0 0 2px var(--blue)}}
 .ntb .pc{width:22px;height:22px;border-radius:50%;padding:0;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line)}.ntb .pc.on{box-shadow:0 0 0 2px var(--ink)}
+.pdfWrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.ptbV{position:sticky;top:12px;z-index:20;display:flex;flex-direction:column;gap:2px;padding:6px;border:1px solid var(--line);border-radius:16px;background:var(--paper);box-shadow:var(--shadow)}
+.ptbV hr{border:0;border-top:1px solid var(--line);margin:4px 2px;width:auto}
+.ptbV .tg{display:flex;align-items:stretch;border-radius:10px}
+.ptbV .tg>button{border:0;background:none;color:var(--ink);min-height:0;border-radius:10px;cursor:pointer;font:600 11px var(--sans)}
+.ptbV [data-tool],.ptbV #pUndo{display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:7px 2px}
+.ptbV [data-tool] i,.ptbV #pUndo i{font-style:normal;font-size:18px;line-height:1.1;padding:0 3px;border-radius:4px}
+.ptbV [data-tool=text] i{font:800 18px Georgia,serif}
+.ptbV .tg>button:hover{background:var(--blueBg)}.ptbV [data-tool].on{background:var(--blueBg);color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue)}
+.ptbV .dd{width:18px;padding:0;color:var(--mute)!important;font-size:12px!important}.ptbV .dd:hover{color:var(--ink)!important}
+.pOpt{position:absolute;left:calc(100% + 8px);width:220px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--paper);box-shadow:0 14px 40px rgba(0,0,0,.25);display:flex;flex-direction:column;gap:9px;font:600 13px var(--sans)}
+.pOpt label{display:flex;align-items:center;gap:8px;font:600 13px var(--sans)}.pOpt input[type=range]{flex:1}.pOpt select{min-height:0;padding:3px 6px;width:auto}
+.pSw{display:flex;gap:6px;flex-wrap:wrap}.pSw .pc{width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1px var(--line);cursor:pointer}.pSw .pc.on{box-shadow:0 0 0 2px var(--ink)}
+.pSeg{display:flex;gap:4px;flex-wrap:wrap}.pSeg button{border:1px solid var(--line);background:none;color:var(--ink);border-radius:999px;padding:3px 10px;min-height:0;font:600 12px var(--sans);cursor:pointer}.pSeg button.on{background:var(--blueBg);border-color:var(--blue);color:var(--blue)}
+.pdfMain{min-width:0}
+.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;pointer-events:none;z-index:1}
+.textLayer span,.textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%}
+.textLayer ::selection{background:rgba(59,75,255,.3)}
+.pdfPages[data-tool=sel] .textLayer,.pdfPages[data-tool=hl][data-hl=text] .textLayer{pointer-events:auto}
+.pdfPages[data-tool=sel] .ov,.pdfPages[data-tool=hl][data-hl=text] .ov{pointer-events:none}
+.pdfPages[data-tool=hl][data-hl=text] .textLayer ::selection{background:rgba(255,212,0,.5)}
+.ppage .tl{z-index:2}
 .pdfPages{display:flex;flex-direction:column;align-items:center;gap:14px;padding:6px 0 40px}
 .ppage{position:relative;box-shadow:var(--shadow);background:#fff}.ppage canvas{position:absolute;left:0;top:0;width:100%;height:100%}
-.ppage .ov{touch-action:none;cursor:crosshair}.pdfPages[data-tool=pan] .ov{touch-action:auto;cursor:default}.pdfPages[data-tool=text] .ov{cursor:text}.pdfPages[data-tool=erase] .ov{cursor:cell}
+.ppage .ov{touch-action:none;cursor:crosshair}.pdfPages[data-tool=sel] .ov{touch-action:auto;cursor:default}.pdfPages[data-tool=text] .ov{cursor:text}.pdfPages[data-tool=erase] .ov{cursor:cell}
 .ppage .tl{position:absolute;inset:0;pointer-events:none}
 .ptext{position:absolute;pointer-events:auto;min-width:40px;padding:2px 4px;font-family:var(--sans);font-weight:600;line-height:1.25;white-space:pre-wrap;outline:1px dashed transparent;background:rgba(255,255,255,.6);border-radius:4px}
 .ptext:focus{outline-color:var(--blue)}
@@ -597,12 +619,18 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 </div></div>
 </div>
 <div id="nvPdf" class="hidden">
-<div class="ntb" id="ptb">
-<button data-tool="pen" class="on">✏️ Pen</button><button data-tool="hl">🖍 Highlighter</button><button data-tool="text">T Text</button><button data-tool="erase">⌫ Eraser</button><button data-tool="pan">✋ Scroll</button>
-<span class="sep"></span><span id="pCols"></span>
-<span class="sep"></span><button id="pUndo">↶ Undo</button><span class="muted small ui" id="pStat"></span>
+<div class="pdfWrap">
+<div class="ptbV" id="ptb" role="toolbar" aria-label="Markup tools" aria-orientation="vertical">
+<div class="tg"><button data-tool="sel" title="Select text and scroll"><i>↖</i><span>Select</span></button></div>
+<div class="tg"><button data-tool="pen" class="on" title="Pen"><i>✏️</i><span>Pen</span></button><button class="dd" data-dd="pen" aria-label="Pen options">▾</button></div>
+<div class="tg"><button data-tool="hl" title="Highlighter (select some text first, then click to highlight it)"><i>🖍</i><span>Highlight</span></button><button class="dd" data-dd="hl" aria-label="Highlighter options">▾</button></div>
+<div class="tg"><button data-tool="text" title="Type on the page"><i>T</i><span>Text</span></button><button class="dd" data-dd="text" aria-label="Text options">▾</button></div>
+<div class="tg"><button data-tool="erase" title="Eraser"><i>⌫</i><span>Erase</span></button></div>
+<hr><div class="tg"><button id="pUndo" title="Undo"><i>↶</i><span>Undo</span></button></div>
+<div class="pOpt hidden" id="pOpt"></div>
 </div>
-<div class="pdfPages" id="pdfPages"></div>
+<div class="pdfMain"><div class="muted small ui" id="pStat"></div><div class="pdfPages" id="pdfPages"></div></div>
+</div>
 </div>
 </section>
 
@@ -1833,44 +1861,81 @@ $('#nvMic').onclick=()=>{if(!dict)return;if(micOn&&dictMode==='tr'){$('#nvSaved'
 function stopMic(){if(dict&&micOn)dict.stop().catch(()=>{})}
 
 // PDF markup
-const PCOL=['#e02d3c','#3b4bff','#12a368','#16181d','#ffd400','#ff6a3d'];let pTool='pen',pColor='#e02d3c',pHist=[],pPages=[];
-$('#pCols').innerHTML=PCOL.map(c=>`<button class="pc ${c===pColor?'on':''}" data-col="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('');
-$('#ptb').addEventListener('click',e=>{const t=e.target.closest('[data-tool]'),c=e.target.closest('[data-col]');
-  if(t){pTool=t.dataset.tool;$$('#ptb [data-tool]').forEach(x=>x.classList.toggle('on',x===t));if(pTool==='hl'&&!['#ffd400','#12a368','#3b4bff','#ff6a3d'].includes(pColor))setCol('#ffd400');$('#pdfPages').dataset.tool=pTool}
-  if(c)setCol(c.dataset.col)});
-function setCol(c){pColor=c;$$('#ptb [data-col]').forEach(x=>x.classList.toggle('on',x.dataset.col===c))}
+const PCOL=['#e02d3c','#3b4bff','#12a368','#16181d','#7b3fe4','#ff6a3d'],HCOL=['#ffd400','#7dff8a','#7cd3ff','#ff8ad8','#ffab4d'];
+const PFONTS={sans:['Sans','var(--sans)'],serif:['Serif','Georgia,"Times New Roman",serif'],mono:['Mono','ui-monospace,Menlo,monospace'],hand:['Handwritten','"Bradley Hand","Segoe Print","Comic Sans MS",cursive']};
+let pTool='pen',pHist=[],pPages=[];
+let PO={pen:{c:'#e02d3c',w:2.4},hl:{c:'#ffd400',w:16,mode:'text'},text:{c:'#16181d',s:16,f:'sans',b:false}};
+try{const o=JSON.parse(localStorage.getItem('ace-pdf-opts')||'null');if(o)for(const k in PO)Object.assign(PO[k],o[k]||{})}catch(e){}
+const savePO=()=>{try{localStorage.setItem('ace-pdf-opts',JSON.stringify(PO))}catch(e){}};
+function setTool(t){pTool=t;$$('#ptb [data-tool]').forEach(x=>x.classList.toggle('on',x.dataset.tool===t));const box=$('#pdfPages');box.dataset.tool=t;box.dataset.hl=PO.hl.mode;
+  const ic=$('#ptb [data-tool=hl] i');if(ic)ic.style.boxShadow=`inset 0 -4px 0 ${PO.hl.c}`;const pi=$('#ptb [data-tool=pen] i');if(pi)pi.style.boxShadow=`inset 0 -4px 0 ${PO.pen.c}`}
+function sw(cols,cur,k){return `<div class="pSw">${cols.map(c=>`<button class="pc ${c===cur?'on':''}" data-k="${k}" data-c="${c}" style="background:${c}" aria-label="Color ${c}"></button>`).join('')}</div>`}
+function optHtml(t){const o=PO[t];
+  if(t==='pen')return `<b>Pen</b>${sw(PCOL,o.c,'c')}<label>Size <input type="range" min="1" max="12" step=".5" value="${o.w}" data-k="w"></label>`;
+  if(t==='hl')return `<b>Highlighter</b><div class="pSeg">${[['text','Text','Select text to highlight it'],['box','Box','Drag a box over any area'],['free','Free','Draw freely']].map(([v,n,h])=>`<button data-k="mode" data-v="${v}" class="${o.mode===v?'on':''}" title="${h}">${n}</button>`).join('')}</div>${sw(HCOL,o.c,'c')}${o.mode==='free'?`<label>Size <input type="range" min="6" max="40" value="${o.w}" data-k="w"></label>`:''}<small class="muted">${o.mode==='text'?'Drag across text (or double-click a word) and it highlights.':o.mode==='box'?'Drag a box over anything: text, a chart, a picture.':'Draw over anything.'}</small>`;
+  if(t==='text')return `<b>Text</b>${sw(PCOL,o.c,'c')}<label>Size <select data-k="s">${[10,12,14,16,18,20,24,28,32,40].map(n=>`<option ${+o.s===n?'selected':''}>${n}</option>`).join('')}</select></label><div class="pSeg">${Object.entries(PFONTS).map(([v,[n,f]])=>`<button data-k="f" data-v="${v}" class="${o.f===v?'on':''}" style="font-family:${f}">${n}</button>`).join('')}</div><div class="pSeg"><button data-k="b" class="${o.b?'on':''}"><b>B</b> Bold</button></div>`;return ''}
+function openOpt(t,btn){const P=$('#pOpt');if(!P.classList.contains('hidden')&&P.dataset.t===t){P.classList.add('hidden');return}P.dataset.t=t;P.innerHTML=optHtml(t);P.classList.remove('hidden');
+  const r=btn.closest('.tg').getBoundingClientRect(),pr=$('#ptb').getBoundingClientRect();P.style.top=(r.top-pr.top)+'px'}
+$('#pOpt').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()}); // keep text-box focus while restyling
+$('#pOpt').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const t=$('#pOpt').dataset.t,k=b.dataset.k;
+  if(k==='c')PO[t].c=b.dataset.c;else if(k==='b')PO[t].b=!PO[t].b;else PO[t][k]=b.dataset.v;savePO();$('#pOpt').innerHTML=optHtml(t);if(pTool!==t&&t!=='text')setTool(t);else setTool(pTool);if(t==='text')styleActiveText()});
+$('#pOpt').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;const t=$('#pOpt').dataset.t;PO[t][k]=+e.target.value;savePO();if(t==='text')styleActiveText()});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#ptb'))$('#pOpt')?.classList.add('hidden')});
+$('#ptb').addEventListener('click',e=>{const d=e.target.closest('[data-dd]');if(d){openOpt(d.dataset.dd,d);return}const t=e.target.closest('[data-tool]');if(!t)return;
+  if(t.dataset.tool==='hl'&&hlSelection())return;setTool(t.dataset.tool);$('#pOpt').classList.add('hidden')});
 $('#pUndo').onclick=()=>{const h=pHist.pop();if(!h)return;const a=pAnn(h.p);const arr=a[h.k];const i=arr.indexOf(h.item);if(h.op==='add'&&i>=0)arr.splice(i,1);else if(h.op==='del')arr.push(h.item);drawPage(h.p);nTouch()};
 function pAnn(p){const n=S.notes[curN];if(!n.ann||typeof n.ann!=='object')n.ann={};const a=n.ann[p]||(n.ann[p]={});if(!Array.isArray(a.strokes))a.strokes=[];if(!Array.isArray(a.texts))a.texts=[];return a}
-async function openPdf(n){const box=$('#pdfPages');box.innerHTML='<p class="muted" style="padding:20px">Opening PDF…</p>';pHist=[];pPages=[];box.dataset.tool=pTool;const myN=curN;
+// turn the current text selection on the PDF into highlight boxes (returns true if it did)
+function hlSelection(){const sl=getSelection();if(!sl||sl.isCollapsed||!sl.rangeCount)return false;const rg=sl.getRangeAt(0);const pg=(rg.commonAncestorContainer.nodeType===1?rg.commonAncestorContainer:rg.commonAncestorContainer.parentElement)?.closest?.('.ppage');
+  const byPage=new Map();
+  for(const r of rg.getClientRects()){if(r.width<1||r.height<1)continue;const P=pPages.find(P=>{const b=P.wrap.getBoundingClientRect();return r.top+r.height/2>=b.top&&r.top+r.height/2<=b.bottom&&r.left<b.right&&r.right>b.left});if(!P)continue;
+    const b=P.wrap.getBoundingClientRect(),k=1000/b.width;const i=pPages.indexOf(P);if(!byPage.has(i))byPage.set(i,[]);byPage.get(i).push([Math.round((r.left-b.left)*k*10)/10,Math.round((r.top-b.top)*k*10)/10,Math.round(r.width*k*10)/10,Math.round(r.height*k*10)/10])}
+  if(!byPage.size)return false;
+  for(const [i,rs] of byPage){const st={tool:'box',c:PO.hl.c,rs};pAnn(i).strokes.push(st);pHist.push({p:i,k:'strokes',op:'add',item:st});drawPage(i)}
+  sl.removeAllRanges();nTouch();return true}
+$('#pdfPages').addEventListener('pointerup',()=>{if(pTool==='hl'&&PO.hl.mode==='text')setTimeout(hlSelection,0)});
+async function openPdf(n){const box=$('#pdfPages');box.innerHTML='<p class="muted" style="padding:20px">Opening PDF…</p>';pHist=[];pPages=[];setTool(pTool);const myN=curN;
   try{const lib=await pdfLib();const pdf=await lib.getDocument({data:await assetBytes(n.asset)}).promise;if(curN!==myN)return;box.innerHTML='';
     const W=Math.min(980,box.clientWidth-8),dpr=window.devicePixelRatio||1;
-    for(let i=0;i<pdf.numPages;i++){$('#pStat').textContent=`Page ${i+1} of ${pdf.numPages}`;const pg=await pdf.getPage(i+1);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:W/v0.width*dpr});
+    for(let i=0;i<pdf.numPages;i++){$('#pStat').textContent=`Page ${i+1} of ${pdf.numPages}`;const pg=await pdf.getPage(i+1);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:W/v0.width*dpr}),vt=pg.getViewport({scale:W/v0.width});
       const wrap=document.createElement('div');wrap.className='ppage';wrap.style.width=W+'px';wrap.style.height=(v.height/dpr)+'px';wrap.dataset.p=i;
       const cv=document.createElement('canvas');cv.width=v.width;cv.height=v.height;const ov=document.createElement('canvas');ov.width=v.width;ov.height=v.height;ov.className='ov';
-      const tl=document.createElement('div');tl.className='tl';wrap.append(cv,ov,tl);box.appendChild(wrap);
-      pPages[i]={wrap,ov,tl,W,H:v.height/dpr};await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(curN!==myN)return;drawPage(i);wirePage(i)}
+      const tx=document.createElement('div');tx.className='textLayer';tx.style.setProperty('--scale-factor',vt.scale);
+      const tl=document.createElement('div');tl.className='tl';wrap.append(cv,ov,tx,tl);box.appendChild(wrap);
+      pPages[i]={wrap,ov,tl,tx,W,H:v.height/dpr};await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;if(curN!==myN)return;
+      try{const tc=await pg.getTextContent();tx.dataset.has=tc.items.some(x=>x.str.trim())?'1':'';await lib.renderTextLayer({textContentSource:tc,container:tx,viewport:vt,textDivs:[]}).promise}catch(e){console.warn('text layer',e)}
+      drawPage(i);wirePage(i)}
     $('#pStat').textContent=''}
   catch(e){console.error(e);box.innerHTML=`<p class="err" style="padding:20px">${esc(e.message)}</p>`}}
 // coordinates stored as 0..1000 of page width
 function drawPage(i){const P=pPages[i];if(!P)return;const a=pAnn(i),ctx=P.ov.getContext('2d'),s=P.ov.width/1000;ctx.clearRect(0,0,P.ov.width,P.ov.height);
-  for(const st of a.strokes){if(!st.pts?.length)continue;ctx.save();ctx.globalAlpha=st.tool==='hl'?.35:1;ctx.globalCompositeOperation=st.tool==='hl'?'multiply':'source-over';ctx.strokeStyle=st.c;ctx.lineWidth=st.w*s;ctx.lineCap=st.tool==='hl'?'butt':'round';ctx.lineJoin='round';
+  for(const st of a.strokes){
+    if(st.tool==='box'){ctx.save();ctx.globalAlpha=.38;ctx.globalCompositeOperation='multiply';ctx.fillStyle=st.c;for(const [x,y,w,h] of st.rs||[])ctx.fillRect(x*s,y*s,w*s,h*s);ctx.restore();continue}
+    if(!st.pts?.length)continue;ctx.save();ctx.globalAlpha=st.tool==='hl'?.35:1;ctx.globalCompositeOperation=st.tool==='hl'?'multiply':'source-over';ctx.strokeStyle=st.c;ctx.lineWidth=st.w*s;ctx.lineCap=st.tool==='hl'?'butt':'round';ctx.lineJoin='round';
     ctx.beginPath();st.pts.forEach(([x,y],k)=>k?ctx.lineTo(x*s,y*s):ctx.moveTo(x*s,y*s));if(st.pts.length===1)ctx.lineTo(st.pts[0][0]*s+.1,st.pts[0][1]*s);ctx.stroke();ctx.restore()}
   P.tl.innerHTML='';a.texts.forEach(t=>P.tl.appendChild(textBox(i,t)))}
-function textBox(i,t){const P=pPages[i],k=P.W/1000;const d=document.createElement('div');d.className='ptext';d.contentEditable='true';d.textContent=t.t||'';d.style.left=t.x*k+'px';d.style.top=t.y*k+'px';d.style.color=t.c;d.style.fontSize=(t.s||16)*k+'px';
+function styleText(d,t,k){d.style.color=t.c;d.style.fontSize=(t.s||16)*k+'px';d.style.fontFamily=(PFONTS[t.f]||PFONTS.sans)[1];d.style.fontWeight=t.b?'800':''}
+function styleActiveText(){const d=document.activeElement;if(!d?.classList?.contains('ptext')||!d.__t)return;const t=d.__t,o=PO.text;Object.assign(t,{c:o.c,s:o.s,f:o.f,b:o.b});styleText(d,t,d.__k);nTouch()}
+function textBox(i,t){const P=pPages[i],k=P.W/1000;const d=document.createElement('div');d.className='ptext';d.contentEditable='true';d.textContent=t.t||'';d.style.left=t.x*k+'px';d.style.top=t.y*k+'px';styleText(d,t,k);d.__t=t;d.__k=k;
   d.oninput=()=>{t.t=d.textContent;nTouch()};d.onblur=()=>{if(!d.textContent.trim()){const a=pAnn(i);a.texts=a.texts.filter(x=>x!==t);nTouch();d.remove()}};
   d.onpointerdown=e=>{if(pTool==='erase'){e.stopPropagation();const a=pAnn(i);a.texts=a.texts.filter(x=>x!==t);pHist.push({p:i,k:'texts',op:'del',item:t});nTouch();d.remove()}};return d}
 let pendText=null;function focusEnd(d){if(document.activeElement===d)return;d.focus();const r=document.createRange();r.selectNodeContents(d);r.collapse(false);const sl=getSelection();sl.removeAllRanges();sl.addRange(r)}
 function wirePage(i){const P=pPages[i];let st=null;
   const pt=e=>{const r=P.ov.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*10000)/10,Math.round((e.clientY-r.top)/r.width*10000)/10]};
-  P.ov.addEventListener('pointerdown',e=>{if(pTool==='pan'||e.button>0)return;e.preventDefault();const p=pt(e);
-    if(pTool==='text'){const t={x:p[0],y:p[1]-10,t:'',c:pColor==='#ffd400'?'#16181d':pColor,s:16};pAnn(i).texts.push(t);pHist.push({p:i,k:'texts',op:'add',item:t});const d=textBox(i,t);P.tl.appendChild(d);pendText=d;setTimeout(()=>focusEnd(d),150);return}
+  P.ov.addEventListener('pointerdown',e=>{if(pTool==='sel'||e.button>0)return;e.preventDefault();const p=pt(e);
+    if(pTool==='text'){const o=PO.text;const t={x:p[0],y:p[1]-10,t:'',c:o.c,s:o.s,f:o.f,b:o.b};pAnn(i).texts.push(t);pHist.push({p:i,k:'texts',op:'add',item:t});const d=textBox(i,t);P.tl.appendChild(d);pendText=d;setTimeout(()=>focusEnd(d),150);return}
     if(pTool==='erase'){eraseAt(i,p);st={erase:true};P.ov.setPointerCapture(e.pointerId);return}
-    st={tool:pTool,c:pColor,w:pTool==='hl'?16:2.4,pts:[p]};pAnn(i).strokes.push(st);P.ov.setPointerCapture(e.pointerId);drawPage(i)});
-  P.ov.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);if(st.erase){eraseAt(i,p);return}const l=st.pts[st.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.2)return;
+    if(pTool==='hl'&&PO.hl.mode==='box'){st={tool:'box',c:PO.hl.c,rs:[[p[0],p[1],0,0]],o:p};pAnn(i).strokes.push(st);P.ov.setPointerCapture(e.pointerId);return}
+    st={tool:pTool,c:PO[pTool].c,w:PO[pTool].w,pts:[p]};pAnn(i).strokes.push(st);P.ov.setPointerCapture(e.pointerId);drawPage(i)});
+  P.ov.addEventListener('pointermove',e=>{if(!st)return;const p=pt(e);if(st.erase){eraseAt(i,p);return}
+    if(st.tool==='box'){const [x0,y0]=st.o;st.rs[0]=[Math.min(x0,p[0]),Math.min(y0,p[1]),Math.abs(p[0]-x0),Math.abs(p[1]-y0)];drawPage(i);return}
+    const l=st.pts[st.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])<1.2)return;
     if(st.tool==='hl')p[1]=st.pts[0][1]+(Math.abs(p[1]-st.pts[0][1])<6?0:p[1]-st.pts[0][1]);st.pts.push(p);drawPage(i)});
-  const end=()=>{if(pendText){const d=pendText;pendText=null;setTimeout(()=>focusEnd(d),0)}if(st&&!st.erase){pHist.push({p:i,k:'strokes',op:'add',item:st});nTouch()}st=null};
+  const end=()=>{if(pendText){const d=pendText;pendText=null;setTimeout(()=>focusEnd(d),0)}
+    if(st&&st.tool==='box'){delete st.o;const r=st.rs[0];if(r[2]<3||r[3]<3){const a=pAnn(i);a.strokes=a.strokes.filter(x=>x!==st);drawPage(i);st=null;return}}
+    if(st&&!st.erase){pHist.push({p:i,k:'strokes',op:'add',item:st});nTouch()}st=null};
   P.ov.addEventListener('pointerup',end);P.ov.addEventListener('pointercancel',end)}
-function eraseAt(i,p){const a=pAnn(i);const hit=a.strokes.find(s=>s.pts.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<Math.max(8,s.w)));if(hit){a.strokes=a.strokes.filter(s=>s!==hit);pHist.push({p:i,k:'strokes',op:'del',item:hit});drawPage(i);nTouch()}}
+function eraseAt(i,p){const a=pAnn(i);const hit=a.strokes.find(s=>s.tool==='box'?(s.rs||[]).some(([x,y,w,h])=>p[0]>=x-2&&p[0]<=x+w+2&&p[1]>=y-2&&p[1]<=y+h+2):s.pts.some(([x,y])=>Math.hypot(x-p[0],y-p[1])<Math.max(8,s.w)));if(hit){a.strokes=a.strokes.filter(s=>s!==hit);pHist.push({p:i,k:'strokes',op:'del',item:hit});drawPage(i);nTouch()}}
 
 // ---------- flashcards ----------
 let fcOrder=[],fcIdx=0,fcMode='all',fcShuf=false,fcBackFirst=false,fcEditing=null,fcTopic='',fcKeyOnly=false;
