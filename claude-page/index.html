@@ -329,7 +329,7 @@ body.sideMin .sideX{right:auto;left:0}
 .nb:hover .nbGut .tchip{color:var(--blue)}.ncb[contenteditable]{cursor:text;outline:none}.nb.now{background:var(--blueBg)}.nb.dragging{opacity:.4}
 .nb.dropB{box-shadow:inset 0 3px 0 var(--blue)}.nb.dropA{box-shadow:inset 0 -3px 0 var(--blue)}
 .nbGut{text-align:right;padding-top:3px}
-.tchip{border:0;background:none;color:var(--mute);border-radius:999px;padding:1px 6px;font:600 11px var(--sans);min-height:0;cursor:pointer}.tchip:hover{background:var(--blueBg);color:var(--blue)}
+.tchip{border:0;background:var(--blueBg);color:var(--blue);border-radius:999px;padding:2px 8px;font:700 11px var(--sans);min-height:0;cursor:pointer;white-space:nowrap}.tchip::before{content:'▶ ';font-size:9px}.tchip:hover{background:var(--blue);color:#fff}.nb.now .tchip{background:var(--blue);color:#fff}.tchip:hover{background:var(--blueBg);color:var(--blue)}
 .nbMain{min-width:0}
 .nbLab{float:right;margin:3px 0 0 8px;font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:var(--blueBg);color:var(--blue)}
 .nb.lab-imp .nbLab{background:color-mix(in srgb,#e02d3c 14%,transparent);color:#e02d3c}.nb.lab-rev .nbLab{background:color-mix(in srgb,#f5b400 20%,transparent);color:#a77800}
@@ -370,7 +370,7 @@ body.sideMin .sideX{right:auto;left:0}
 .nvFmt .sep{width:1px;height:16px;background:var(--line);margin:0 4px}.nvMode{margin-left:auto;font:700 12px var(--sans);color:var(--blue)}
 .nvIn{min-height:72px;max-height:34vh;overflow:auto;padding:2px 2px 4px}
 .nvBoxFoot{display:flex;align-items:center;gap:8px;justify-content:space-between}.nvBoxFoot .pri{min-height:0;padding:6px 14px;border-radius:999px;font-size:14px}
-.recWrap{position:relative}.recDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e02d3c;vertical-align:-1px}.recDot.on{animation:recP 1s infinite}@keyframes recP{50%{opacity:.3}}
+.recWrap{position:relative}.recDot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#e02d3c;vertical-align:-1px}.recDot.on{animation:recP 1s infinite}.lvl{display:inline-flex;gap:2px;align-items:flex-end;height:14px;margin-left:6px;vertical-align:-2px}.lvl i{width:3px;background:#e02d3c;border-radius:2px;height:2px;transition:height .08s}.recWarn{color:#e02d3c!important;font-weight:700}@keyframes recP{50%{opacity:.3}}
 .recMenu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:230px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.25);padding:6px;display:flex;flex-direction:column}
 .recMenu b{font:700 12px var(--sans);color:var(--mute);padding:8px 10px 4px}.recMenu button{text-align:left;justify-content:flex-start}
 #nvCC.on{background:var(--blueBg);color:var(--blue)}#nvCC,#nvSpeed{font-weight:800}
@@ -1776,28 +1776,41 @@ async function grabAudio(src){const md=navigator.mediaDevices;const extra=[];
   if(src==='screen')return {stream:new MediaStream(scr.getAudioTracks()),extra};
   const mic=await md.getUserMedia({audio:true});extra.push(mic);const ac=new AudioContext();const dst=ac.createMediaStreamDestination();
   ac.createMediaStreamSource(new MediaStream(scr.getAudioTracks())).connect(dst);ac.createMediaStreamSource(mic).connect(dst);extra.ac=ac;return {stream:dst.stream,extra}}
+function meterOn(r,stream){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const an=ac.createAnalyser();an.fftSize=512;ac.createMediaStreamSource(stream).connect(an);
+  const buf=new Uint8Array(an.fftSize);r.meter={ac,peak:0,loud:0,quietSince:Date.now(),warned:false};
+  const step=()=>{if(rec!==r)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));const lv=m/128;r.meter.peak=Math.max(r.meter.peak,lv);
+    if(lv>.02){r.meter.loud++;r.meter.quietSince=Date.now();if(r.meter.warned){r.meter.warned=false;$('#nvSaved').textContent='Hearing you now. Recording.';$('#nvSaved').classList.remove('recWarn')}}
+    else if(!r.meter.warned&&Date.now()-r.meter.quietSince>6000){r.meter.warned=true;$('#nvSaved').textContent='We can\'t hear anything yet. Check your mic in the address bar, or pick "Screen audio" for a video.';$('#nvSaved').classList.add('recWarn')}
+    const bars=$$('#nvRec .lvl i');bars.forEach((b,i)=>b.style.height=Math.max(2,Math.min(14,lv*60*(1-Math.abs(i-2)*.2)))+'px');requestAnimationFrame(step)};
+  if(ac.state==='suspended')ac.resume().catch(()=>{});step()}catch(e){}}
 async function startRec(src='mic'){const n=S.notes[curN];if(!n||rec)return false;
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){$('#nvSaved').textContent='Recording audio isn\'t supported in this browser.';return false}
   if(src!=='mic'&&!navigator.mediaDevices.getDisplayMedia){$('#nvSaved').textContent='This browser can\'t record screen audio. Use Microphone instead.';return false}
   let stream,extra=[];try{({stream,extra}=await grabAudio(src))}
   catch(e){if(e.noaudio){$('#nvSaved').textContent='No sound was shared. Pick the tab with your class and turn on "Share tab audio".';return false}
     $('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use 🎤 Dictate here, or record on your Ace.ly website.';return false}
-  const mr=new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));const mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   n.recs=n.recs||[];rec={mr,stream,extra,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
   for(const x of extra)for(const t of x.getTracks?.()||[])t.addEventListener('ended',()=>{if(rec&&rec.mr===mr&&t.kind==='audio')stopRec()});
-  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.innerHTML='<span class="recDot on"></span> Stop '+fmtT((Date.now()-rec.t0)/1000);nCtx()}};tick();rec.tick=setInterval(tick,1000);
-  $('#nvSaved').textContent='Recording. Every note you send now is linked to this moment.';
-  const d=await getDictation();if(d&&!micOn){dictMode='tr';d.start().catch(()=>{dictMode='in'})}
+  const btn=$('#nvRec');btn.classList.add('rec');const tick=()=>{if(rec){btn.innerHTML='<span class="recDot on"></span> Stop '+fmtT((Date.now()-rec.t0)/1000)+'<span class="lvl"><i></i><i></i><i></i><i></i><i></i></span>';nCtx()}};tick();rec.tick=setInterval(tick,1000);
+  $('#nvSaved').textContent='Recording. Every note you send now is linked to this moment.';$('#nvSaved').classList.remove('recWarn');
+  meterOn(rec,stream);
+  for(const t of stream.getAudioTracks())t.addEventListener('mute',()=>{if(rec&&rec.mr===mr){$('#nvSaved').textContent='Your browser paused the microphone. Check that no other app is using it.';$('#nvSaved').classList.add('recWarn')}});
+  const safari=/^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+  const d=!safari&&await getDictation();if(d&&!micOn){dictMode='tr';d.start().catch(()=>{dictMode='in'})}
   return true}
 async function stopRec(){if(!rec)return;const r=rec;rec=null;clearInterval(r.tick);if(dictMode==='tr'&&dict&&micOn)dict.stop().catch(()=>{});
   await new Promise(ok=>{r.mr.onstop=ok;try{r.mr.stop()}catch(e){ok()}});r.stream.getTracks().forEach(t=>t.stop());for(const x of r.extra||[])x.getTracks?.().forEach(t=>t.stop());try{r.extra?.ac?.close()}catch(e){}
   const btn=$('#nvRec');btn.classList.remove('rec');btn.innerHTML='<span class="recDot"></span> Record';nCtx();
+  try{r.meter?.ac?.close()}catch(e){}
   const type=(r.mr.mimeType||'audio/webm').split(';')[0];const dur=(Date.now()-r.t0)/1000;const n=S.notes[r.note];if(!n)return;
+  const bytes=r.chunks.reduce((a,c)=>a+c.size,0);if(!bytes){if(curN===r.note){$('#nvSaved').textContent='Nothing was recorded. Your browser didn\'t send any audio. Try again, or try Chrome.';$('#nvSaved').classList.add('recWarn')}return}
+  const silent=r.meter&&r.meter.peak<.02;
   const ext=type.includes('mp4')?'m4a':type.includes('ogg')?'ogg':'webm';
   const id=await uploadAsset(new File([new Blob(r.chunks,{type})],`${(n.title||'lecture').replace(/[^\w -]/g,'').slice(0,40)||'lecture'}-${r.idx+1}.${ext}`,{type}));
   if(!id){if(curN===r.note)$('#nvSaved').textContent='Couldn\'t save the recording here.';return}
   n.recs[r.idx]={asset:id,type,dur,at:r.t0};n.updated=Date.now();await save('notes',r.note,n);
-  if(curN===r.note){renderPlayer(r.idx);renderNCards();$('#nvSaved').textContent='Recording saved. Tap ▶ on a note to hear that moment.'}}
+  if(curN===r.note){renderPlayer(r.idx);renderNCards();$('#nvSaved').textContent=silent?'Saved, but it sounds silent. The mic may be muted or the wrong one is picked. For a video playing on this computer, use "Screen audio".':'Recording saved. Tap ▶ on a note to hear that moment.';$('#nvSaved').classList.toggle('recWarn',!!silent)}}
 $('#nvRec').onclick=async e=>{e.stopPropagation();if(rec){await stopRec();return}$('#recMenu').classList.toggle('hidden')};
 $('#recMenu').onclick=async e=>{const b=e.target.closest('[data-src]');if(!b)return;$('#recMenu').classList.add('hidden');await startRec(b.dataset.src)};
 document.addEventListener('click',e=>{if(!e.target.closest('.recWrap'))$('#recMenu')?.classList.add('hidden')});
@@ -1811,9 +1824,11 @@ async function loadRec(i){const n=S.notes[curN];const r=n?.recs?.[i];if(!r)retur
   try{if(!recUrls[r.asset])recUrls[r.asset]=URL.createObjectURL(new Blob([await assetBytes(r.asset)],{type:r.type||'audio/webm'}));if(+a.dataset.r===i&&a.src!==recUrls[r.asset])a.src=recUrls[r.asset];return true}
   catch(e){$('#nvSaved').textContent='Couldn\'t load that recording.';return false}}
 $('#nvRecSel').onchange=()=>loadRec(+$('#nvRecSel').value);
+$('#nvAudio').addEventListener('loadedmetadata',()=>{const a=$('#nvAudio');if(a.duration!==Infinity&&!isNaN(a.duration))return;a.dataset.fix=1;
+  const back=()=>{if(a.duration===Infinity)return;a.removeEventListener('durationchange',back);delete a.dataset.fix;if(a.paused&&a.currentTime>a.duration-.1)a.currentTime=0};a.addEventListener('durationchange',back);a.currentTime=1e7});
 async function seekRec(i,t){const n=S.notes[curN];if(!n?.recs?.[i]){$('#nvSaved').textContent=rec?'This recording is still going. Stop it to play it back.':'No saved audio for that note.';return}
   const a=$('#nvAudio');if(+a.dataset.r!==i||!a.src){$('#nvRecSel').value=i;if(!await loadRec(i))return}
-  const go=()=>{a.currentTime=Math.max(0,t-2);a.play().catch(()=>{})};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',go,{once:true})}
+  const go=()=>{if(a.dataset.fix){setTimeout(go,60);return}a.currentTime=Math.max(0,t-2);a.play().catch(()=>{})};if(a.readyState>=1)go();else a.addEventListener('loadedmetadata',()=>setTimeout(go,30),{once:true})}
 $('#nvAudio').addEventListener('timeupdate',()=>{const a=$('#nvAudio'),n=S.notes[curN];if(!n||a.paused)return;const i=+a.dataset.r,t=a.currentTime+2;let best=null;
   for(const c of n.cards||[])if(c.r===i&&c.t<=t&&(!best||c.t>=best.t))best=c;
   $$('#nvCards .nb').forEach(el=>{const on=best&&el.dataset.k===best.id;if(on&&!el.classList.contains('now')){el.scrollIntoView({block:'nearest',behavior:'smooth'});if(best.slide&&best.slide!==curSlide)goSlide(best.slide)}el.classList.toggle('now',!!on)})});
