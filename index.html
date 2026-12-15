@@ -1120,7 +1120,7 @@ async function addMaterial(name,text,kind,folder){
 }
 let target=null; // where the file picker drops into: 'class' or 'set'
 const fileIn=$('#fileIn');const FILE_ACCEPT=fileIn.accept;
-function wireDrop(el,which){el.onclick=()=>{target=which;fileIn.click()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target=which;fileIn.click()}};
+function wireDrop(el,which){el.addEventListener('pointerenter',()=>pdfLib().catch(()=>{}),{once:true});el.onclick=()=>{target=which;fileIn.click()};el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();target=which;fileIn.click()}};
   el.ondragover=e=>{e.preventDefault();el.classList.add('over')};el.ondragleave=()=>el.classList.remove('over');
   el.ondrop=e=>{e.preventDefault();el.classList.remove('over');target=which;const fs=[...e.dataTransfer.files];snapFiles(fs).then(x=>handleFiles(x)).catch(err=>mstat(err.message,true))}}
 wireDrop($('#drop'),'class');wireDrop($('#drop2'),'set');
@@ -1140,10 +1140,11 @@ async function handleFiles(files,forceKind){
   try{for(const f of files){
     if(job.off)return;
     try{
+      const up=/\.pdf$/i.test(f.name)?uploadAsset(f).catch(()=>null):null; // runs alongside reading
       const text=await fileToText(f);if(job.off)return;
       mstat('Saving '+f.name+'…');
       const g=await addMaterial(f.name,text,kind);if(job.off)return undo(g);
-      if(/\.pdf$/i.test(f.name)){const aid=await uploadAsset(f);if(job.off)return undo(g);const m=S.mats[g+'-0'];if(aid&&m){m.asset=aid;await save('mats',g+'-0',m)}}
+      if(up){const aid=await up;if(job.off)return undo(g);const m=S.mats[g+'-0'];if(aid&&m){m.asset=aid;await save('mats',g+'-0',m)}}
       if(target==='set'&&cur){const s=S.sets[cur];s.include=[...new Set([...(s.include||[]),g])];await save('sets',cur,s);renderInc()}
       renderMats();renderClassTests();
       mstat('Added '+f.name+'.');
@@ -1166,29 +1167,31 @@ async function fileToText(f){
   if(['ppt','doc','key','pages'].includes(ext))throw new Error(f.name+': save it as .pptx, .docx or PDF first');
   return await f.text();
 }
+async function pool(items,n,fn){const out=new Array(items.length);let next=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(next<items.length){const i=next++;out[i]=await fn(items[i],i)}}));return out}
 async function readPdf(f){
   const lib=await pdfLib();
   const pdf=await lib.getDocument({data:await f.arrayBuffer()}).promise;
   const out=[],scans=[];
-  for(let i=1;i<=pdf.numPages;i++){
-    mstat(`Reading ${f.name}: page ${i} of ${pdf.numPages}`);
+  let done=0;
+  // read every page's text, several at a time
+  await pool(Array.from({length:pdf.numPages},(_,k)=>k+1),8,async i=>{
     const pg=await pdf.getPage(i);const tc=await pg.getTextContent();
     let t='',lastY=null;for(const it of tc.items){const y=it.transform?.[5];if(lastY!==null&&Math.abs(y-lastY)>2)t+='\n';else if(t&&!t.endsWith(' '))t+=' ';t+=it.str;lastY=y}
-    if(t.replace(/\s/g,'').length<25)scans.push(i);
-    out.push({i,t});
-  }
+    out[i-1]={i,t};mstat(`Reading ${f.name}: page ${++done} of ${pdf.numPages}`)});
+  for(const o of out)if(o.t.replace(/\s/g,'').length<25)scans.push(o.i);
   if(scans.length){
     await getSample();
     if(imagesOk){
-      const pick=scans.slice(0,60);
-      for(let k=0;k<pick.length;k+=6){
-        const batch=pick.slice(k,k+6);mstat(`Reading image-only pages of ${f.name} with Claude (${k+1}–${k+batch.length} of ${pick.length})…`);
+      const pick=scans.slice(0,60);const batches=[];for(let k=0;k<pick.length;k+=6)batches.push(pick.slice(k,k+6));
+      let bd=0;mstat(`Reading ${pick.length} image pages of ${f.name} with Claude…`);
+      // same prompt and model as before, just 4 batches at once instead of one after another
+      await pool(batches,4,async batch=>{
         const blobs=[];for(const n of batch)blobs.push(await renderPage(pdf,n));
-        const txt=await transcribe(blobs,f.name,batch);
+        const txt=await transcribe(blobs,f.name,batch);bd+=batch.length;mstat(`Reading image pages of ${f.name} with Claude: ${bd} of ${pick.length} done…`);
         const parts=txt.split(/^=== PAGE (\d+) ===\s*$/m);
         if(parts.length>1){for(let j=1;j<parts.length;j+=2){const o=out.find(x=>x.i===+parts[j]);if(o)o.t=parts[j+1].trim()}}
         else{const o=out.find(x=>x.i===batch[0]);o.t=txt}
-      }
+      });
     }
   }
   return out.map(o=>`[Page ${o.i}]\n${o.t}`).join('\n\n');
