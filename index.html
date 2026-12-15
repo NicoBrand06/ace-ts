@@ -235,7 +235,7 @@ details.grp>summary .why{font-family:var(--sans);font-weight:500}
 .tip:hover .bubble,.tip:focus-within .bubble,.tip.open .bubble{display:block}
 @media(max-width:820px){.tip .bubble{left:auto;right:0;transform:none}}
 pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;font:14px/1.5 ui-monospace,Menlo,monospace;max-height:260px;overflow:auto;margin:10px 0}
-#gOverview{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:14px;padding:12px 16px;font-size:15px;margin:4px 0 14px}
+.gOv{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--hi);border-radius:14px;padding:10px 16px;margin:4px 0 14px}.gOv summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;font-size:15px;list-style:none}.gOv summary::-webkit-details-marker{display:none}.gOv summary::before{content:'▸';color:var(--hi);font-weight:800}.gOv[open] summary::before{content:'▾'}.gOv summary span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.gOv[open] summary span{display:none}#gOverview{font-size:15px;margin:8px 0 2px}.gOv:not(:has(#gOverview:not(:empty))){display:none}
 #gOverview:empty{display:none}
 .mapWrap{position:relative;height:72vh;min-height:420px;border:1px solid var(--line);border-radius:22px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(color-mix(in srgb,var(--mute) 35%,transparent) 1px,transparent 1.2px);background-size:24px 24px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
 .mapWrap.drag{cursor:grabbing}
@@ -764,7 +764,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 </div>
 <div id="guideBody" class="hidden">
 <div class="seg fcseg" id="gView" style="margin-bottom:12px"><button data-v="list" class="on">☰ List</button><button data-v="map">◎ Mind map</button></div>
-<p id="gOverview"></p>
+<details class="gOv" id="gOvBox"><summary><b>What this guide covers</b><span class="muted" id="gOvPeek"></span></summary><p id="gOverview"></p></details>
 <div class="gbar">
 <button class="sm" id="gOpen">Expand all</button>
 <button class="sm" id="gClose">Collapse all</button>
@@ -1352,12 +1352,12 @@ function renderGuide(){
   if(!g)return;
   const isMap=gview==='map';if(!isMap&&$('#mapWrap').classList.contains('full'))$('#mFull').click();$('#groups').classList.toggle('hidden',isMap);$('#mapWrap').classList.toggle('hidden',!isMap);
   $$('#gOpen,#gClose,#gSearch').forEach(x=>x.classList.toggle('hidden',isMap));
-  if(isMap){$('#gOverview').textContent=g.overview||'';try{renderMap(g)}catch(e){console.error(e);$('#mBoard').innerHTML=`<p class="err" style="padding:80px 20px">Couldn't draw the map (${esc(e.message)}).</p>`}return}
+  if(isMap){$('#gOverview').textContent=g.overview||'';$('#gOvPeek').textContent=g.overview||'';try{renderMap(g)}catch(e){console.error(e);$('#mBoard').innerHTML=`<p class="err" style="padding:80px 20px">Couldn't draw the map (${esc(e.message)}).</p>`}return}
   try{drawGroups(g)}catch(e){console.error(e);$('#groups').innerHTML=`<p class="err">Couldn't show the topics (${esc(e.message)}). Try reloading the page.</p>`}
 }
 function drawGroups(g){
   const st=gst();
-  $('#gOverview').textContent=g.overview||'';
+  $('#gOverview').textContent=g.overview||'';$('#gOvPeek').textContent=g.overview||'';
   const q=($('#gSearch').value||'').trim().toLowerCase();
   const groups=(Array.isArray(g.groups)?g.groups:[]).filter(Boolean);
   groups.forEach((gr,i)=>{if(!gr.id)gr.id='g'+i;if(!Array.isArray(gr.concepts))gr.concepts=[];gr.concepts.forEach((c,j)=>{if(!c.id)c.id=`c${i}-${j}`;if(!Array.isArray(c.points))c.points=[]})});
