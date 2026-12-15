@@ -151,13 +151,13 @@ button.pri{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow
 button.ghost{box-shadow:none}
 input,select,textarea{border-radius:14px;border-color:var(--line)}
 .card{border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:22px}
-header.top{position:relative;overflow:hidden;background:#0f1230;color:#fff;padding:34px clamp(16px,3vw,32px) 38px}
-header.top::before{content:"";position:absolute;inset:auto -10% -60% 35%;height:160%;background:radial-gradient(closest-side,rgba(59,75,255,.75),transparent);pointer-events:none}
-header.top::after{content:"";position:absolute;inset:-70% 55% auto -15%;height:140%;background:radial-gradient(closest-side,rgba(255,106,61,.35),transparent);pointer-events:none}
+header.top{position:relative;overflow:hidden;background:var(--heroBg);color:#fff;transition:background .4s;padding:34px clamp(16px,3vw,32px) 38px}
+header.top::before{content:"";position:absolute;inset:auto -10% -60% 35%;height:160%;background:radial-gradient(closest-side,var(--heroA),transparent);pointer-events:none;transition:background .4s}
+header.top::after{content:"";position:absolute;inset:-70% 55% auto -15%;height:140%;background:radial-gradient(closest-side,var(--heroB),transparent);pointer-events:none;transition:background .4s}
 header.top .row{position:relative;z-index:1;align-items:center}
 header.top .brand{display:flex;flex-direction:column;gap:6px;flex:1 1 320px}
 header.top h1{font-size:clamp(36px,5vw,56px);letter-spacing:-.04em}
-header.top h1 mark{background:none;color:#ff7a52;padding:0}
+header.top h1 mark{background:none;color:var(--logo);padding:0;transition:color .4s}
 header.top .tag{flex:none;font:600 clamp(16px,1.6vw,19px)/1.35 var(--sans);opacity:.85;max-width:36ch}
 #saveNote{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);opacity:1;font-weight:600;width:max-content}
 #saveNote::before{content:"";width:8px;height:8px;border-radius:50%;background:#4fe0a0}
@@ -395,6 +395,13 @@ details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-mar
 .ptext{position:absolute;pointer-events:auto;min-width:40px;padding:2px 4px;font-family:var(--sans);font-weight:600;line-height:1.25;white-space:pre-wrap;outline:1px dashed transparent;background:rgba(255,255,255,.6);border-radius:4px}
 .ptext:focus{outline-color:var(--blue)}
 :root[data-ace-theme=light]{color-scheme:light}:root[data-ace-theme=dark]{color-scheme:dark}
+:root{--heroBg:#0f1230;--heroA:rgba(59,75,255,.75);--heroB:rgba(255,106,61,.35);--logo:#ff7a52}
+:root[data-accent=ocean]{--heroBg:#04202b;--heroA:rgba(14,165,210,.72);--heroB:rgba(0,224,190,.38);--logo:#3fe0c8}
+:root[data-accent=forest]{--heroBg:#0b2115;--heroA:rgba(52,160,80,.7);--heroB:rgba(255,190,50,.34);--logo:#ffc24d}
+:root[data-accent=grape]{--heroBg:#170c33;--heroA:rgba(128,70,235,.82);--heroB:rgba(232,60,150,.42);--logo:#ff7ab8}
+:root[data-accent=sunset]{--heroBg:#260b14;--heroA:rgba(235,95,35,.75);--heroB:rgba(225,35,110,.48);--logo:#ffb36b}
+:root[data-accent=sakura]{--heroBg:#261029;--heroA:rgba(220,90,150,.72);--heroB:rgba(145,100,250,.48);--logo:#ffb3d4}
+:root[data-accent=mono]{--heroBg:#111217;--heroA:rgba(160,165,185,.32);--heroB:rgba(255,255,255,.12);--logo:#d6d9e6}
 :root[data-accent=ocean]{--blue:light-dark(#0a7ea4,#5cc8ee);--blueBg:light-dark(#e2f4fa,#0d2a36);--hi:light-dark(#00b39f,#3fe0c8)}
 :root[data-accent=forest]{--blue:light-dark(#2f7d32,#7fd483);--blueBg:light-dark(#e6f4e7,#13291a);--hi:light-dark(#e09a00,#ffc24d)}
 :root[data-accent=grape]{--blue:light-dark(#7b3fe4,#b893ff);--blueBg:light-dark(#efe7ff,#251a45);--hi:light-dark(#e0338a,#ff7ab8)}
@@ -406,7 +413,8 @@ details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-mar
 :root[data-font=grotesk]{--sans:'Space Grotesk',system-ui,sans-serif;--serif:'Space Grotesk',system-ui,sans-serif}
 :root[data-font=serif]{--sans:'Plus Jakarta Sans',system-ui,sans-serif;--serif:'Fraunces',Georgia,serif}
 :root[data-font=system]{--sans:system-ui,-apple-system,'Segoe UI',sans-serif;--serif:system-ui,-apple-system,'Segoe UI',sans-serif}
-:root[data-hero=compact] header.top svg,:root[data-hero=compact] header.top .tag{display:none}
+:root[data-hero=compact] header.top svg,:root[data-hero=compact] header.top .tag,:root[data-hero=compact] header.top .greet{display:none}
+.greet{margin:6px 0 6px;font:800 clamp(20px,2.2vw,28px)/1.25 var(--sans);color:#fff;letter-spacing:-.01em}.greet:empty{display:none}.greet button{border:0;background:none;padding:0;min-height:0;color:#ffb59b;font:700 14px var(--sans);text-decoration:underline;cursor:pointer;margin-left:10px;vertical-align:middle}
 :root[data-hero=compact] header.top{padding-top:10px;padding-bottom:10px}
 :root[data-motion=reduce] *{transition:none!important;animation:none!important}
 :root[data-round=sharp] *{border-radius:4px!important}:root[data-round=sharp] .gcBtn,:root[data-round=sharp] .pc{border-radius:50%!important}
@@ -488,6 +496,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 <header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button></div><div class="row">
 <div class="brand">
 <h1>Ace<mark>.ly</mark></h1>
+<p class="greet" id="greet" aria-live="polite"></p>
 <span class="tag">Every class in one place. Study guides and practice tests that get harder until you can't miss.</span>
 
 </div>
@@ -497,11 +506,11 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 <rect x="76" y="38" width="110" height="10" rx="5" fill="#0f1230"/>
 <rect x="76" y="56" width="80" height="8" rx="4" fill="#c9cde6"/>
 <g font-family="Plus Jakarta Sans,system-ui" font-weight="800" font-size="11">
-<rect x="76" y="76" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="90" fill="#3b4bff">A</text><rect x="102" y="84" width="70" height="5" rx="2.5" fill="#9aa3e8"/>
+<rect x="76" y="76" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="90" fill="#3b4bff" style="fill:var(--blue)">A</text><rect x="102" y="84" width="70" height="5" rx="2.5" fill="#9aa3e8"/>
 <rect x="76" y="102" width="150" height="20" rx="10" fill="#e3f7ee" stroke="#0f8a52" stroke-width="1.5"/><text x="86" y="116" fill="#0f8a52">B</text><rect x="102" y="110" width="90" height="5" rx="2.5" fill="#76c9a2"/>
-<rect x="76" y="128" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="142" fill="#3b4bff">C</text><rect x="102" y="136" width="56" height="5" rx="2.5" fill="#9aa3e8"/>
+<rect x="76" y="128" width="150" height="20" rx="10" fill="#eceeff"/><text x="86" y="142" fill="#3b4bff" style="fill:var(--blue)">C</text><rect x="102" y="136" width="56" height="5" rx="2.5" fill="#9aa3e8"/>
 </g>
-<circle cx="250" cy="40" r="32" fill="#ff6a3d"/>
+<circle cx="250" cy="40" r="32" fill="#ff6a3d" style="fill:var(--logo);transition:fill .4s"/>
 <text x="250" y="51" text-anchor="middle" font-family="Plus Jakarta Sans,system-ui" font-weight="800" font-size="30" fill="#fff">A+</text>
 </svg>
 </div></header>
@@ -852,6 +861,7 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
 
 <aside class="setPanel hidden" id="setPanel" aria-label="Settings">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">Settings</h2><button class="sm ghost" id="setX" aria-label="Close">✕</button></div>
+<h3>Your name</h3><input id="setName" maxlength="30" placeholder="What should Ace.ly call you?" autocomplete="given-name" style="max-width:280px">
 <h3>Appearance</h3><div class="opts2" data-set="theme"><button data-v="system">🖥 Match device</button><button data-v="light">☀️ Light</button><button data-v="dark">🌙 Dark</button></div>
 <h3>Color scheme</h3><div class="opts2" data-set="accent" id="accSet"></div>
 <h3>Font</h3><div class="opts2" data-set="font"><button data-v="">Jakarta</button><button data-v="lexend" style="font-family:Lexend">Lexend</button><button data-v="atkinson" style="font-family:'Atkinson Hyperlegible'">Atkinson (easy reading)</button><button data-v="grotesk" style="font-family:'Space Grotesk'">Space Grotesk</button><button data-v="serif" style="font-family:Fraunces">Bookish serif</button><button data-v="system">System</button></div>
@@ -926,6 +936,8 @@ async function boot(){
   try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}if(window.aceStatus){window.aceStatus()}else{note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   if(S.prefs.me){Object.assign(PREFS,S.prefs.me);try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
+  try{const nn=localStorage.getItem('ace_new_name');if(nn){if(!PREFS.name){PREFS.name=nn;savePrefs()}localStorage.setItem('ace_new_name','')}}catch(e){}
+  greet();
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
   const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
@@ -2040,6 +2052,22 @@ ${testInfo()}
   if(focus)inp.focus();
 }
 
+// ---------- greeting (a fresh one each time the app opens; no AI call) ----------
+let greetPick=null;
+function greet(keep){const el=$('#greet');if(!el)return;const nm=String(PREFS.name||'').trim().split(/\s+/)[0];const N=nm?', '+nm:'';
+  const h=new Date().getHours();const tod=h<5?'night':h<12?'morning':h<17?'afternoon':h<22?'evening':'night';
+  const up=Object.values(S.sets).filter(x=>x.date&&dueText(x.date)).map(x=>({x,d:dueText(x.date)})).filter(o=>o.d.days>=0&&o.d.days<=14).sort((a,b)=>a.x.date.localeCompare(b.x.date))[0];
+  const L=[`Hi${N}.`,`Welcome back${N}.`,`Ready to study${N}?`,`Let's ace this${N}.`,`Back at it${N}?`,`One topic at a time${N}.`,`What are we learning today${N}?`,`You've got this${N}.`,`Good to see you${N}.`,`Let's lock it in${N}.`];
+  if(tod==='morning')L.push(`Good morning${N}.`,`Coffee and flashcards${N}?`,`Fresh brain, fresh start${N}.`);
+  if(tod==='afternoon')L.push(`Good afternoon${N}.`,`Afternoon study session${N}?`);
+  if(tod==='evening')L.push(`Good evening${N}.`,`Evening review${N}?`);
+  if(tod==='night')L.push(`Late night grind${N}?`,`Burning the midnight oil${N}?`);
+  if(up){const tn=unnum(up.x.name);L.push(`${nm?nm+', y':'Y'}our ${tn} is ${up.d.days===0?'today':up.d.days===1?'tomorrow':'in '+up.d.days+' days'}.`,`Let's get ready for ${tn}${N}.`)}
+  let i;if(keep&&greetPick!=null&&greetPick<L.length)i=greetPick;else{let last=-1;try{last=+localStorage.getItem('ace-greet-last')}catch(e){}do{i=Math.floor(Math.random()*L.length)}while(L.length>1&&i===last);try{localStorage.setItem('ace-greet-last',i)}catch(e){}}
+  greetPick=i;el.textContent=L[i];
+  if(!nm){const b=document.createElement('button');b.type='button';b.textContent='Add your name';b.onclick=()=>{$('#setPanel').classList.remove('hidden');$('#setName').focus()};el.append(b)}}
+{let nT=null;$('#setName').addEventListener('input',e=>{clearTimeout(nT);nT=setTimeout(()=>{PREFS.name=e.target.value.trim();savePrefs();greet(true)},400)})}
+
 // ---------- settings ----------
 const ACC=[['','Electric','#3b4bff','#ff6a3d'],['ocean','Ocean','#0a7ea4','#00b39f'],['forest','Forest','#2f7d32','#e09a00'],['grape','Grape','#7b3fe4','#e0338a'],['sunset','Sunset','#e2541d','#d81b60'],['sakura','Sakura','#d14d8b','#8a5cf5'],['mono','Mono','#2b2f3a','#9aa0bd']];
 $('#accSet').innerHTML=ACC.map(([v,n,a,b])=>`<button class="swatch" data-v="${v}"><i><b style="background:${a}"></b><b style="background:${b}"></b></i>${n}</button>`).join('');
@@ -2051,7 +2079,7 @@ function applyPrefs(){const r=document.documentElement;
   if(PREFS.hero)r.dataset.hero='compact';else delete r.dataset.hero;if(PREFS.motion)r.dataset.motion='reduce';else delete r.dataset.motion;
   document.body.style.zoom=PREFS.size&&PREFS.size!=='1'?PREFS.size:'';
   $$('#setPanel [data-set]').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',String(PREFS[g.dataset.set]??'')===b.dataset.v)));
-  $$('#setPanel [data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!PREFS[b.dataset.tog]));
+  $$('#setPanel [data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!PREFS[b.dataset.tog]));{const ni=$('#setName');if(ni&&document.activeElement!==ni)ni.value=PREFS.name||''}
   $('#timer').classList.toggle('hidden',!PREFS.timer);
   if(typeof fcBackFirst!=='undefined'&&!fcBackFirstTouched){fcBackFirst=!!PREFS.defFirst;const b=$('#fcSide');if(b){b.setAttribute('aria-pressed',fcBackFirst);b.textContent=fcBackFirst?'Term first':'Definition first'}}}
 let fcBackFirstTouched=false;

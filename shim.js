@@ -25,9 +25,10 @@ window.ACE_SITE = true;
       o.className = 'overlay acctGate';
       let mode = ls.get('ace_known') ? 'in' : 'up';
       o.innerHTML = `<form class="card" style="max-width:420px;width:100%">
-<h3 style="margin:0 0 4px">Ace<span style="color:#ff6a3d">.ly</span></h3>
+<h3 style="margin:0 0 4px">Ace<span style="color:var(--logo,#ff6a3d)">.ly</span></h3>
 <div class="seg fcseg" style="margin:10px 0 12px"><button type="button" data-m="in">Sign in</button><button type="button" data-m="up">Create account</button></div>
 <p class="small" id="acMsg" style="min-height:1em"></p>
+<div id="acNameBox" class="hidden"><label for="acN">Your first name</label><input id="acN" autocomplete="given-name" maxlength="30" placeholder="So Ace.ly can say hi"><div style="height:8px"></div></div>
 <label for="acU">Username</label><input id="acU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <div style="height:8px"></div><label for="acP">Password</label><input id="acP" type="password" required>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pri sm" id="acGo">Sign in</button></div>
@@ -39,6 +40,7 @@ window.ACE_SITE = true;
         mode = m;
         o.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === m));
         $('#acGo').textContent = m === 'up' ? 'Create account' : 'Sign in';
+        $('#acNameBox').classList.toggle('hidden', m !== 'up');
         $('#acP').autocomplete = m === 'up' ? 'new-password' : 'current-password';
       };
       o.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { setMode(b.dataset.m); say(''); });
@@ -51,6 +53,7 @@ window.ACE_SITE = true;
           const j = await r.json().catch(() => ({}));
           if (r.status === 503) { localOnly = true; o.remove(); gate = null; return resolve(); }
           if (!r.ok) { say(j.error || 'Something went wrong (' + r.status + ').', true); return; }
+          if (mode === 'up' && $('#acN').value.trim()) ls.set('ace_new_name', $('#acN').value.trim());
           session = { user: j.user, token: j.token }; ls.set('ace_session', JSON.stringify(session)); ls.set('ace_known', '1');
           o.remove(); gate = null; resolve();
         } catch (err) { say('Couldn\'t reach the server. Check your internet and try again.', true); }
