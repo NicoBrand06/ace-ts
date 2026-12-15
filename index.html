@@ -1312,7 +1312,7 @@ $('#regenGuide').onclick=()=>dialog(gmode==='full'?'Rebuild the full study guide
 const GUIDE_ASK={
 full:`Write a FULLY COMPREHENSIVE study guide: the thing the student studies to lock in everything. Cover EVERY concept, definition, term, formula, process, list, number, date, example and distinction in the material that could possibly be tested; leave nothing out. Group concepts into topic groups in a logical study order (as many groups as the material needs). For each concept give a thorough explanation in plain language (3-8 sentences), all the key facts to memorize, a worked example or problem where it helps, and the most common mistake or trap.`,
 skim:`Write a QUICK REVIEW sheet: something to skim when first starting to study or in the last minutes before the test. Keep only the essentials: the core idea of each concept in ONE short sentence, plus at most 2 must-know facts, formulas or terms. No examples. Add a trap only if students very often get it wrong. Cover every major concept, but be ruthless about length. Group concepts into topic groups in study order.`};
-async function buildGuide(st){
+async function buildGuide(st){if(!window.ACE_SITE)return buildGuidePar(st);
   const mode=gmode,K=GM[mode].key,SK=GM[mode].st;
   const s=S.sets[cur];const c=corpus();
   const stat=$(st);stat.classList.remove('err');
@@ -1340,6 +1340,53 @@ Return ONLY valid JSON, no other text, in this shape:
     s[K]=g;if(!kept)s[SK]={open:[],known:[]};await touch();
     stat.textContent='';if(live()){$('#guideStatus2').textContent='';renderGuide()}renderSide();
   }catch(e){console.error(e);if(s[K]?.partial){if(shown){delete s[K].partial;await touch()}else s[K]=old}if(live())renderGuide();const st2=(live()&&s[K])?$('#guideStatus2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
+  $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
+}
+// Same model and instructions as buildGuide, split up: one quick planning call, then each topic group written at the same time.
+// Only used in the Claude version (free there); the website keeps the single call to save AI credit.
+async function buildGuidePar(st){
+  const mode=gmode,K=GM[mode].key,SK=GM[mode].st;
+  const s=S.sets[cur];const c=corpus();const stat=$(st);stat.classList.remove('err');
+  if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
+  $$('#genGuide,#regenGuide').forEach(b=>b.disabled=true);stat.textContent='Planning the topics…';
+  const setId=cur,old=s[K];const live=()=>cur===setId&&gmode===mode;let made=false,wrote=0;
+  const head=`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+${testInfo()}
+
+${ctxBlocks(c)}
+${GUIDE_ASK[mode]}`;
+  const say=t=>{if(live()){stat.textContent=t;$('#guideStatus2').textContent=t}};
+  try{
+    const r0=await ask(`${head}
+
+FIRST STEP ONLY: plan the guide. List every topic group in study order, and inside each group the name of EVERY concept the guide must cover (leave nothing testable out). Do not write any explanations yet.
+Return ONLY valid JSON, no other text: {"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name (no numbering)","why":"one line on how this topic is likely tested","concepts":["Concept name"]}]}`,{modelTier:'complex'});
+    const plan=parseJSON(r0.text);if(!plan.groups?.length)throw new Error('The guide came back empty. Try again.');
+    const planTxt=plan.groups.map(g=>`- ${g.name}: ${(g.concepts||[]).join('; ')}`).join('\n');
+    const g={overview:plan.overview||'',groups:plan.groups.map((x,i)=>({id:'g'+i,name:x.name,why:x.why||'',concepts:[]})),partial:true};
+    s[K]=g;s[SK]={open:[],known:[]};made=true;if(live()){renderGuide();renderSide()}
+    const total=plan.groups.reduce((a,x)=>a+(x.concepts||[]).length,0)||1;say(`Writing ${plan.groups.length} topics at once… 0 of about ${total} concepts`);
+    const fails=[];
+    await pool(plan.groups,4,async(pg,i)=>{
+      const ask1=()=>ask(`${head} Mark how likely each concept is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
+
+The guide is written one topic group at a time. The whole plan:
+${planTxt}
+
+Write ONLY the group "${pg.name}": every concept listed for it, in that order, plus any concept from the material that belongs in this group and is missing from the plan. Do not write concepts that belong to other groups.
+Return ONLY valid JSON, no other text, in this shape:
+{"concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}`,{modelTier:'complex',onText:({text})=>{const cs=streamItems(text,'concepts');const gr=g.groups[i];
+        if(cs.length>gr.concepts.length){wrote+=cs.length-gr.concepts.length;gr.concepts=cs.map((x,j)=>({...x,id:`c${i}-${j}`}));say(`Writing ${plan.groups.length} topics at once… ${wrote} of about ${total} concepts`);if(live())renderGuide()}}});
+      let r;try{r=await ask1()}catch(e){try{g.groups[i].concepts=[];r=await ask1()}catch(e2){fails.push(pg.name);return}}
+      let cs;try{cs=parseJSON(r.text).concepts}catch(e){cs=streamItems(r.text,'concepts')}
+      if(cs?.length)g.groups[i].concepts=cs.map((x,j)=>({...x,id:`c${i}-${j}`}));if(live())renderGuide()});
+    g.groups=g.groups.filter(x=>x.concepts.length);g.groups.forEach((gr,i)=>{gr.id='g'+i;gr.concepts.forEach((x,j)=>x.id=`c${i}-${j}`)});
+    if(!g.groups.length)throw new Error('The guide came back empty. Try again.');
+    delete g.partial;await touch();
+    stat.textContent=fails.length?'Done, but these topics could not be written: '+fails.join(', ')+'. Rebuild to try again.':'';$('#guideStatus2').textContent=stat.textContent;
+    if(live())renderGuide();renderSide();
+  }catch(e){console.error(e);if(made&&s[K]?.groups?.some(x=>x.concepts.length)){s[K].groups=s[K].groups.filter(x=>x.concepts.length);delete s[K].partial;await touch()}else if(made||s[K]?.partial)s[K]=old;
+    if(live())renderGuide();const st2=(live()&&s[K])?$('#guideStatus2'):stat;st2.textContent=e.message;st2.classList.add('err')}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
 }
 let hideKnown=false;
@@ -1901,7 +1948,7 @@ document.addEventListener('keydown',e=>{if($('#tab-cards').classList.contains('h
   else if(e.key==='ArrowRight'){e.preventDefault();$('#fcNext').click()}else if(e.key==='ArrowLeft'){e.preventDefault();$('#fcPrev').click()}});
 $('#fcGen').onclick=()=>buildCards('#fcStat');
 $('#fcRegen').onclick=()=>dialog('Rebuild the flashcards?','<p>This replaces the deck (including cards you added and what you marked as known) with a fresh one from the material on this test.</p>','Rebuild',()=>buildCards('#fcStat2'));
-async function buildCards(st){
+async function buildCards(st){if(!window.ACE_SITE)return buildCardsPar(st);
   const s=S.sets[cur];const c=corpus();const setId=cur;const stat=$(st);stat.classList.remove('err');
   if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   $$('#fcGen,#fcRegen').forEach(b=>b.disabled=true);stat.textContent='Reading your material…';
@@ -1923,6 +1970,48 @@ Return ONLY valid JSON, no other text, in this shape:
     const fresh=!s.__fcNew;delete s.__fcNew;s.cards=fix(out);if(fresh){s.fState={known:[]};fcReset()}await touch();
     stat.textContent='';$('#fcStat2').textContent='';if(live())renderCards()
   }catch(e){console.error(e);delete s.__fcNew;if(shown){await touch()}else{s.cards=old;s.fState=oldSt}if(live())renderCards();const st2=(live()&&s.cards?.length)?$('#fcStat2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
+  $$('#fcGen,#fcRegen').forEach(b=>b.disabled=false);
+}
+
+// Same deck instructions, split by topic and written 4 topics at a time (Claude version only; the website keeps one call).
+async function buildCardsPar(st){
+  const s=S.sets[cur];const c=corpus();const setId=cur;const stat=$(st);stat.classList.remove('err');
+  if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
+  $$('#fcGen,#fcRegen').forEach(b=>b.disabled=true);stat.textContent='Planning the topics…';
+  const old=s.cards,oldSt=s.fState;const live=()=>cur===setId;let shown=0;
+  const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||''),topic:x.topic?String(x.topic):undefined,key:!!x.key}));
+  const head=`You are an expert tutor making a flashcard deck for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+${testInfo()}
+
+${ctxBlocks(c)}`;
+  const RULES=`Cover EVERY term, definition, concept, formula, process step, list, number, date and key distinction in the material that could be tested. Leave nothing testable out; as many cards as the material needs. Front: a short term, name or question (a few words). Back: the answer in the wording the material uses, kept tight (one to three sentences, or a short list). Where two terms are easy to confuse, make the back say what sets it apart. Order cards in the order the material teaches them. Set "key": true on the most important cards (the core facts most likely to be tested, about a quarter to a third of the cards).`;
+  const say=t=>{if(live()){stat.textContent=t;$('#fcStat2').textContent=t}};
+  try{
+    const gd=(s.guide||s.skim)?.groups||[];let topics;
+    if(gd.length)topics=gd.map(g=>({name:String(g.name||'').replace(/^\d+\.\s*/,''),covers:(g.concepts||[]).map(x=>x.name)}));
+    else{const r0=await ask(`${head}
+FIRST STEP ONLY: split everything testable in this material into 5 to 12 study topics, in the order the material teaches them, and list what each topic covers. No cards yet.
+Return ONLY valid JSON, no other text: {"topics":[{"name":"Topic name","covers":["term or idea"]}]}`,{modelTier:'complex'});topics=parseJSON(r0.text).topics}
+    if(!topics?.length)throw new Error('The deck came back empty. Try again.');
+    const plan=topics.map(t=>`- ${t.name}: ${(t.covers||[]).join('; ')}`).join('\n');
+    const parts=topics.map(()=>[]);let fresh=true;
+    const show=()=>{const all=parts.flat();if(all.length>shown){shown=all.length;s.cards=fix(all);if(fresh){fresh=false;s.fState={known:[]};if(live())fcReset()}say(`Writing ${topics.length} topics at once… ${shown} cards so far. You can start flipping.`);if(live())renderCards()}};
+    say(`Writing ${topics.length} topics at once…`);const fails=[];
+    await pool(topics,4,async(t,i)=>{
+      const ask1=()=>ask(`${head}
+Make Quizlet-style flashcards. The deck is written one topic at a time; the whole plan:
+${plan}
+
+Write ONLY the cards for the topic "${t.name}" (it covers: ${(t.covers||[]).join('; ')}), plus anything testable in the material that belongs to this topic and is missing from the plan. Do not write cards for other topics. Use "${t.name}" as every card's topic. ${RULES}
+
+Return ONLY valid JSON, no other text, in this shape:
+{"cards":[{"topic":"${t.name}","front":"Term","back":"Definition","key":true}]}`,{modelTier:'complex',onText:({text})=>{const it=streamItems(text,'cards');if(it.length>parts[i].length){parts[i]=it;show()}}});
+      let r;try{r=await ask1()}catch(e){try{parts[i]=[];r=await ask1()}catch(e2){fails.push(t.name);return}}
+      let out;try{out=parseJSON(r.text).cards}catch(e){out=streamItems(r.text,'cards')}if(out?.length){parts[i]=out.map(x=>({...x,topic:t.name}));show()}});
+    const all=parts.flat();if(!all.length)throw new Error('The deck came back empty. Try again.');
+    s.cards=fix(all);if(fresh){s.fState={known:[]};fcReset()}await touch();
+    stat.textContent=fails.length?'Done, but these topics could not be written: '+fails.join(', ')+'. Rebuild to try again.':'';$('#fcStat2').textContent=stat.textContent;if(live())renderCards()
+  }catch(e){console.error(e);if(shown){await touch()}else{s.cards=old;s.fState=oldSt}if(live())renderCards();const st2=(live()&&s.cards?.length)?$('#fcStat2'):stat;st2.textContent=(shown?'Stopped partway: ':'')+e.message;st2.classList.add('err')}
   $$('#fcGen,#fcRegen').forEach(b=>b.disabled=false);
 }
 
