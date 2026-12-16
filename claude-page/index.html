@@ -569,6 +569,8 @@ details.grp{overflow:clip}
 .gp.ok i{background:#12a368}.gp.part i{background:#d99a00}.gp.bad i{background:#e02d3c}
 .rvH{margin:16px 0 8px}.rvList{display:flex;flex-direction:column;gap:14px}
 .rvQ{border:1px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--paper)}.rvQ .qstem{font-size:19px;margin:2px 0 12px}.rvQ .verdict{font-size:18px;margin:12px 0 2px}.rvQ .opt{cursor:default}.rvQ .box{margin:8px 0}.rvChat{margin-top:8px}
+.shOpt{display:flex;gap:8px;align-items:center;margin:6px 0;font-weight:600}.shOpt input{width:18px;height:18px}
+.shLink{display:flex;gap:8px;margin-top:8px}.shLink input{flex:1;font-size:14px}.shList{margin:6px 0 12px;padding-left:4px;list-style:none}.shList li{margin:4px 0}
 </style>
 </head>
 <body>
@@ -807,7 +809,7 @@ details.grp{overflow:clip}
 <div style="flex:1 1 300px">
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
 </div>
-<div class="row"><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
+<div class="row"><button class="sm" id="shareSet">🔗 Share</button><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
 </div>
 <div class="tabs" id="sTabs">
 <button data-tab="mat">What's on it</button>
@@ -1019,6 +1021,42 @@ function note(t,bad){const n=$('#saveNote');n.textContent=t;n.style.color=bad?'#
 
 let curC=null, cur=null, sample=null, imagesOk=false;
 
+
+// ---------- sharing ----------
+function shareSet(){const s=S.sets[cur];if(!s)return;const c=S.classes[s.classId]||{};
+  if(!window.aceShare){dialog('Share this test','<p>Sharing makes a link your friends can open to add a copy of this study guide, flashcards and practice tests to their own Ace.dat.</p><p>It works on the <b>Ace.dat website</b> (ace-ts.vercel.app). The Claude version can\'t make public links.</p>','OK',()=>{});$('#dlgNo').classList.add('hidden');setTimeout(()=>$('#dlgNo').classList.remove('hidden'),0);return}
+  const g=s.guide||s.skim,cards=s.cards||[],tests=setTests(cur).filter(t=>t.questions?.length&&!t.writing);
+  const opt=(k,on,label)=>`<label class="shOpt"><input type="checkbox" data-sh="${k}" ${on?'checked':'disabled'}> ${label}</label>`;
+  dialog(`Share "${unnum(s.name)}"`,`<p>Anyone with the link can add a copy to their own Ace.dat. Your answers and scores are not shared.</p>
+${opt('guide',!!g,g?`Study guide (${(g.groups||[]).reduce((n,x)=>n+(x.concepts||[]).length,0)} concepts)`:'Study guide (none yet)')}
+${opt('cards',cards.length>0,cards.length?`Flashcards (${cards.length})`:'Flashcards (none yet)')}
+${opt('tests',tests.length>0,tests.length?`Practice tests (${tests.length})`:'Practice tests (none yet)')}
+${opt('info',!!s.info,'Test details')}<div class="status" id="shStat"></div>`,'Create link',async()=>{
+    const pick=k=>document.querySelector(`#dlgB [data-sh="${k}"]`)?.checked;const want={guide:pick('guide'),cards:pick('cards'),tests:pick('tests'),info:pick('info')};
+    const data={v:1,by:PREFS.name||'',cls:c.name||'',term:c.term||'',set:{name:s.name,type:s.type||'Test',date:s.date||'',info:want.info?s.info||'':'',guide:want.guide?s.guide||null:null,skim:want.guide?s.skim||null:null,cards:want.cards?cards.map(x=>({...x})):[]},
+      tests:want.tests?tests.map(t=>({title:t.title,level:t.level,format:t.format,questions:t.questions})):[]};
+    if(!data.set.guide&&!data.set.skim&&!data.set.cards.length&&!data.tests.length){note('Pick at least one thing to share.',true);return}
+    note('Making a share link…');
+    try{const id=await window.aceShare.create(data);const url=location.origin+location.pathname+'?share='+id;note('Share link ready');
+      dialog('Your share link',`<p>Send this to a friend. When they open it, they can add "${esc(unnum(s.name))}" to their own classes.</p><div class="shLink"><input id="shUrl" readonly value="${esc(url)}"><button class="sm pri" id="shCopy">Copy</button></div>`,'Done',()=>{});
+      $('#dlgNo').classList.add('hidden');setTimeout(()=>{$('#shCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);$('#shCopy').textContent='Copied ✓'}catch(e){$('#shUrl').select()}};$('#shUrl').onclick=e=>e.target.select()},0);
+      const undoNo=()=>$('#dlgNo').classList.remove('hidden');$('#dlgYes').addEventListener('click',undoNo,{once:true});
+    }catch(e){note(e.message||'Could not make a link',true)}})}
+$('#shareSet').onclick=shareSet;
+async function openShare(id){let d;try{d=await window.aceShare.get(id)}catch(e){note(e.message,true);return}
+  const st=d.set||{};const nG=(st.guide||st.skim)?((st.guide||st.skim).groups||[]).reduce((n,x)=>n+(x.concepts||[]).length,0):0,nC=(st.cards||[]).length,nT=(d.tests||[]).length;
+  const who=d.by||d.from||'Someone';const cls=Object.entries(S.classes).sort((a,b)=>(b[1].updated||0)-(a[1].updated||0));
+  const same=cls.find(([,c])=>c.name.trim().toLowerCase()===String(d.cls||'').trim().toLowerCase());
+  dialog(`${who} shared a test with you`,`<p><b>${esc(unnum(st.name||'Test'))}</b>${d.cls?` from <b>${esc(d.cls)}</b>`:''}</p>
+<ul class="shList">${nG?`<li>📘 Study guide, ${nG} concepts</li>`:''}${nC?`<li>🃏 ${nC} flashcards</li>`:''}${nT?`<li>📝 ${nT} practice test${nT>1?'s':''}</li>`:''}</ul>
+<label for="shCls">Add it to</label><select id="shCls"><option value="__new">New class: ${esc(d.cls||'Shared')}</option>${cls.map(([k,c])=>`<option value="${k}" ${same&&same[0]===k?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`,'Add to my classes',async()=>{
+    let cid=$('#shCls')?.value||'__new';const now=Date.now();
+    if(cid==='__new'){cid=uid();await save('classes',cid,{name:d.cls||'Shared',term:d.term||'',info:'',color:Object.keys(S.classes).length,created:now,updated:now})}
+    const sid=uid();await save('sets',sid,{classId:cid,name:st.name||'Shared test',type:st.type||'Test',date:st.date||'',info:st.info||'',include:[],created:now,updated:now,guide:st.guide||null,skim:st.skim||null,cards:st.cards||[],gState:{closed:[],known:[]},sharedBy:who});
+    for(const t of d.tests||[])await save('tests',uid(),{setId:sid,classId:cid,level:t.level||1,format:t.format||'',focus:'',title:t.title||'Practice test',questions:t.questions||[],answers:{},created:now,done:false,missed:false,writing:false});
+    try{history.replaceState(null,'',location.pathname)}catch(e){}
+    note(`Added "${unnum(st.name||'test')}"`);openSet(sid,(st.guide||st.skim)?'guide':nT?'tests':'cards')});
+  $('#dlgNo').onclick=()=>{$('#dlg').classList.add('hidden');try{history.replaceState(null,'',location.pathname)}catch(e){}}}
 async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
@@ -1032,6 +1070,7 @@ async function boot(){
   await migrate();
   const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
   if(first)openHome();else render();
+  try{const sh=new URLSearchParams(location.search).get('share');if(sh&&window.aceShare)openShare(sh)}catch(e){}
 }
 async function migrate(){ // sets made before classes existed
   const loose=Object.entries(S.sets).filter(([,s])=>!s.classId);

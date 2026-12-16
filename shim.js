@@ -104,6 +104,11 @@ window.ACE_SITE = true;
     throw new Error('Not signed in');
   }
   window.aceApi = api;
+  // ---------- sharing (study guides, flashcards, practice tests) ----------
+  window.aceShare = {
+    create: async data => { const r = await api('/api/share', data); if (!r.ok) throw new Error((await r.text()) || 'Could not make a link'); return (await r.json()).id; },
+    get: async id => { const r = await fetch('/api/share?id=' + encodeURIComponent(id)); if (!r.ok) throw new Error((await r.text()) || 'Could not open that link'); return r.json(); },
+  };
 
   // ---------- sample (ask Claude) ----------
   const toB64 = blob => new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = no; fr.readAsDataURL(blob); });
