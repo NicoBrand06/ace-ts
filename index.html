@@ -565,6 +565,9 @@ details.grp{overflow:clip}
 .idkBtn{margin-top:10px;font-size:14px}
 .svDet{margin:0 0 14px;max-width:none!important;width:auto}
 [data-set=font] button[data-v=""]{font-family:'Plus Jakarta Sans',sans-serif!important}[data-set=font] button[data-v=lexend]{font-family:Lexend,sans-serif!important}[data-set=font] button[data-v=atkinson]{font-family:'Atkinson Hyperlegible',sans-serif!important}[data-set=font] button[data-v=grotesk]{font-family:'Space Grotesk',sans-serif!important}[data-set=font] button[data-v=serif]{font-family:Fraunces,Georgia,serif!important}[data-set=font] button[data-v=system]{font-family:system-ui,-apple-system,'Segoe UI',sans-serif!important}
+.gParts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;font:600 13px var(--sans)}.gParts>b{width:100%;font-size:13px}
+.gp{display:inline-flex;gap:6px;align-items:center;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--line)}.gp i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
+.gp.ok i{background:#12a368}.gp.part i{background:#d99a00}.gp.bad i{background:#e02d3c}
 </style>
 </head>
 <body>
@@ -2426,12 +2429,11 @@ How to grade:
 2. For each part, decide if the student got the core idea right. Accept any correct wording, synonyms and plain language. Do not require exact textbook terms (e.g. "mimics oxytocin" counts as "synthetic oxytocin").
 3. Detail in the model answer or rubric that the question does not ask for is a bonus, never a deduction. Do not take points off for leaving it out.
 4. Take points off only for: a part that is missing, a factual error, or an explanation too vague to show understanding.
-Scale (0 to 1, steps of 0.1): 1.0 = every part answered correctly; 0.9 = all parts right, one small gap in precision; 0.7-0.8 = one part shaky or thin; 0.5 = one of two parts missing or wrong; 0.2-0.3 = mostly wrong with a correct idea; 0 = wrong or empty.
-In the feedback, say what they got right first. Mention extra detail only as an optional tip ("for a stronger answer you could add..."), and make clear it did not cost points.
-Give a score from 0 to 1 in steps of 0.1.
-Return ONLY JSON: {"score":0.9,"feedback":"2-4 sentences: what they got right, what (if anything) cost points and why, and one optional tip"}`,{modelTier:'complex',cache:false});
-    const g=parseJSON(r.text);let sc=Number(g.score);if(!isFinite(sc))sc=g.verdict==='correct'?1:g.verdict==='partial'?.5:0;sc=Math.round(Math.min(1,Math.max(0,sc))*10)/10;
-    t.answers[i]={text,score:sc,correct:sc>=1,partial:sc>0&&sc<1,feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);toVerdict();
+5. Make a checklist of every item the question asks for. If it asks for several things about several cases (e.g. "for each of A and B, give X, Y and Z"), every case x item is its own line. Give each line credit 1 (right), 0.5 (partly right, vague, or right but muddled) or 0 (missing or wrong). Judge each line on its own: one mistake must not drag down lines the student got right.
+In the feedback, say what they got right first, then what cost points. Mention extra detail only as an optional tip ("for a stronger answer you could add..."), and make clear it did not cost points.
+Return ONLY JSON: {"parts":[{"item":"short name of the checklist line","credit":1}],"feedback":"2-4 sentences: what they got right, what cost points and why, and one optional tip"}`,{modelTier:'complex',cache:false});
+    const g=parseJSON(r.text);const ps=Array.isArray(g.parts)?g.parts.filter(x=>x&&isFinite(Number(x.credit))):[];let sc=ps.length?ps.reduce((n,x)=>n+Math.min(1,Math.max(0,Number(x.credit))),0)/ps.length:Number(g.score);if(!isFinite(sc))sc=g.verdict==='correct'?1:g.verdict==='partial'?.5:0;sc=Math.round(Math.min(1,Math.max(0,sc))*10)/10;
+    t.answers[i]={text,score:sc,correct:sc>=1,partial:sc>0&&sc<1,feedback:g.feedback,parts:ps.map(x=>({item:String(x.item||''),credit:Number(x.credit)}))};await save('tests',run.id,t);revealShort(t,i);toVerdict();
   }catch(e){st.textContent=e.message;st.classList.add('err');$('#saGo').disabled=false;$('#saSkip').disabled=false}
 }
 function revealShort(t,i){
@@ -2439,7 +2441,9 @@ function revealShort(t,i){
   area.querySelector('textarea').readOnly=true;area.querySelector('.row')?.remove();$('#saStat')?.remove();
   const d=document.createElement('div');
   d.innerHTML=`<div class="box" style="margin-top:12px"><b>Feedback.</b> <span class="fb"></span></div><div class="box"><b>Model answer.</b> <span class="ma"></span></div>`;
-  d.querySelector('.fb').textContent=a.feedback||'';d.querySelector('.ma').textContent=q.answer||'';area.appendChild(d);
+  d.querySelector('.fb').textContent=a.feedback||'';d.querySelector('.ma').textContent=q.answer||'';
+  if(a.parts?.length>1){const ul=document.createElement('div');ul.className='gParts';ul.innerHTML='<b>How it was scored</b>'+a.parts.map(x=>`<span class="gp ${x.credit>=1?'ok':x.credit>0?'part':'bad'}"><i>${x.credit>=1?'✓':x.credit>0?'½':'✗'}</i>${esc(x.item)}</span>`).join('');d.firstChild.after(ul)}
+  area.appendChild(d);
   const sl=a.score!=null?` · ${fmtN(a.score)}/1`:'';after(t,i,a.correct?'ok':a.partial?'part':'bad',(a.correct?'Correct':a.partial?'Partly right':(a.text?'Not quite':'Here is the answer'))+sl);
 }
 function after(t,i,cls,label){
