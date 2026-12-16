@@ -571,6 +571,7 @@ details.grp{overflow:clip}
 /* sidebar hugs the left edge on wide screens; main gets the room */
 @media (min-width:821px){.wrap{max-width:none;margin:0}#main{max-width:1240px;min-width:0}}
 .idkBtn{margin-top:10px;font-size:14px}
+.svDet{margin:0 0 14px;max-width:none!important;width:auto}
 </style>
 </head>
 <body>
@@ -808,7 +809,6 @@ details.grp{overflow:clip}
 <div class="row" style="justify-content:space-between;align-items:flex-start">
 <div style="flex:1 1 300px">
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
-<details class="infobox" id="svBox"><summary><span>Test details</span><span class="prev" id="svPrev"></span></summary><div class="ib" id="svInfoShow"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="svEdit">Edit</button></div></details>
 </div>
 <div class="row"><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
 </div>
@@ -820,6 +820,7 @@ details.grp{overflow:clip}
 </div>
 
 <div id="tab-mat" class="tab">
+<details class="infobox svDet" id="svBox"><summary><span>📋 Test details</span><span class="prev" id="svPrev"></span></summary><div class="ib" id="svInfoShow"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="svEdit">Edit</button></div></details>
 <div class="grid2">
 <div class="card">
 <div class="row" style="justify-content:space-between"><h3>Class material on this test</h3><span class="muted small ui" id="incTotal"></span></div>
@@ -1354,7 +1355,7 @@ function openSet(id,tab){
   const c=S.classes[curC];$('#crumb').textContent='← '+c.name;
   $('#svName').textContent=unnum(s.name);$('#svType').textContent=s.type||'Test';$('#svType').className='type '+(s.type||'');
   const d=dueText(s.date);$('#svDue').textContent=d?d.txt:'';$('#svDue').className='due'+(d&&d.soon?' soon':'');
-  showSInfo();$('#svBox').open=false;
+  showSInfo();$('#svBox').open=true;
   tabs('#sTabs',tab||(s.guide||s.skim?'guide':'mat'));
   fcReset();for(const f of [renderInc,renderGuide,renderCards,renderTests]){try{f()}catch(e){console.error(e)}}$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');
 }
