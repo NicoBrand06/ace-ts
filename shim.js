@@ -149,7 +149,8 @@ window.ACE_SITE = true;
   const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   const gunz = async buf => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   function setDirty(v) { dirty = v; ls.set('ace_dirty', v ? '1' : ''); status(); }
-  function mark(key) { mt[key] = Date.now(); saveMeta(); setDirty(true); schedule(); }
+  let gen = 0;
+  function mark(key) { mt[key] = Date.now(); gen++; saveMeta(); setDirty(true); schedule(); }
   function schedule(soon) {
     if (localOnly || !session) return;
     if (soon) { clearTimeout(pushT); pushT = null; push(); return; }
@@ -199,7 +200,7 @@ window.ACE_SITE = true;
     pushing = (async () => {
       try {
         for (let i = 0; i < 3; i++) {
-          const started = Date.now();
+          const g0 = gen;
           const docs = {};
           for (const [k, v] of await allEntries()) if (isDoc(k)) docs[k] = v;
           const data = await gz(JSON.stringify({ v: 1, docs, mt }));
@@ -217,10 +218,11 @@ window.ACE_SITE = true;
           if (r.status === 409) { await pull(); continue; }
           if (!r.ok) throw new Error((await r.text()) || ('HTTP ' + r.status));
           etag = (await r.json()).etag || ''; ls.set('ace_etag', etag); lastPush = Date.now(); offline = false; lastErr = ''; ls.set('ace_synced', String(lastPush));
-          setDirty(Object.values(mt).some(t => t >= started));
+          setDirty(gen !== g0);
           if (dirty) schedule();
           return true;
         }
+        throw new Error('another device kept saving at the same moment, try again');
       } catch (e) { console.error('sync', e); offline = true; lastErr = String(e.message || e).slice(0, 160); status(); clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; push(); }, 60000); }
       finally { pushing = null; }
       return false;
@@ -371,7 +373,17 @@ window.ACE_SITE = true;
     await ready;
     if (localOnly) { q('#acWho').textContent = 'Cloud saving isn\'t set up on this site yet, so everything stays in this browser.'; q('#acSyncNow').hidden = true; q('#acOut').hidden = true; }
     else { q('#acWho').innerHTML = `Signed in as <b>${escH(session.user)}</b> · <span id="acSync"></span>`; status(); }
-    q('#acSyncNow').onclick = async () => { q('#acSyncNow').disabled = true; try { const ch = await pull(); offline = false; lastErr = ''; await push(); if (ch) showReload(); } catch (e) { offline = true; lastErr = 'download: ' + String(e.message || e).slice(0, 140); } q('#acSyncNow').disabled = false; status(); };
+    q('#acSyncNow').onclick = async () => {
+      const b = q('#acSyncNow'); b.disabled = true; b.textContent = 'Syncing…';
+      let ok = false;
+      try {
+        const ch = await pull(); offline = false; lastErr = '';
+        if (pushing) await Promise.race([pushing, new Promise(r => setTimeout(r, 90000))]);
+        pushing = null; setDirty(true);
+        ok = await push(); if (ch) showReload();
+      } catch (e) { offline = true; lastErr = 'download: ' + String(e.message || e).slice(0, 140); }
+      b.disabled = false; b.textContent = ok ? 'Synced ✓' : 'Sync failed, see below'; setTimeout(() => { b.textContent = 'Sync now'; }, 4000); status();
+    };
     q('#acOut').onclick = signOut;
   });
 
