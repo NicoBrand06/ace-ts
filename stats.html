@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ace.ly stats</title>
+<title>Ace.dat stats</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
@@ -51,7 +51,7 @@ async function load(pw){$('#msg').textContent='Loading…';
   const j=await r.json(),s=j.summary;$('#login').hidden=true;$('#out').hidden=false;
   const k=[['Students',s.users],['Active this week',s.weeklyActive],['Active this month',s.monthlyActive],['Returning',s.returningRate+'%'],['Practice tests taken',s.testsTaken],['Study guides made',s.guides],['Topics fully learned',s.topicsLearned],['Notes written',s.noteCards],['Improved scores',s.usersWith2Tests?`${s.improvedScores}/${s.usersWith2Tests}`:'—'],['Avg rating',s.avgRating?s.avgRating+' ★':'—']];
   $('#kpis').innerHTML=k.map(([a,b])=>`<div class="kpi"><b>${esc(b)}</b><small>${esc(a)}</small></div>`).join('');
-  $('#resume').textContent=`Built and launched Ace.ly, an AI study platform: ${s.users} student${s.users===1?'':'s'}, ${s.returningRate}% returning week to week, ${s.testsTaken} practice tests taken`+(s.usersWith2Tests?`, and ${Math.round(100*s.improvedScores/s.usersWith2Tests)}% of repeat testers improved their scores.`:'.');
+  $('#resume').textContent=`Built and launched Ace.dat, an AI study platform: ${s.users} student${s.users===1?'':'s'}, ${s.returningRate}% returning week to week, ${s.testsTaken} practice tests taken`+(s.usersWith2Tests?`, and ${Math.round(100*s.improvedScores/s.usersWith2Tests)}% of repeat testers improved their scores.`:'.');
   const mx=Math.max(1,...j.weekly.map(w=>w.activeUsers));
   $('#bars').innerHTML=j.weekly.slice(-16).map(w=>`<div class="bar" style="height:${Math.max(4,100*w.activeUsers/mx)}%"><span>${w.activeUsers}</span><i>${esc(w.week.slice(5))}</i></div>`).join('')||'<p class="muted">No activity yet.</p>';
   $('#users').innerHTML='<tr><th>Student</th><th>Joined</th><th>Last sync</th><th>Days active</th><th>Classes</th><th>Guides</th><th>Tests</th><th>Avg score</th><th>First → latest</th><th>Topics learned</th><th>Notes</th><th>AI uses</th></tr>'+

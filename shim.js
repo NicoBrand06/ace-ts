@@ -1,6 +1,6 @@
-// Ace.ly on its own site: stands in for the Claude-hosted features.
+// Ace.dat on its own site: stands in for the Claude-hosted features.
 // sample -> /api/ask (Claude via the server), db -> IndexedDB in this browser, synced to the user's
-// Ace.ly account (Vercel Blob) so it follows them to every device, assets -> IndexedDB + account files.
+// Ace.dat account (Vercel Blob) so it follows them to every device, assets -> IndexedDB + account files.
 window.ACE_SITE = true;
 (() => {
   const ls = {
@@ -28,7 +28,7 @@ window.ACE_SITE = true;
 <h3 style="margin:0 0 4px">Ace<span style="color:var(--logo,#ff6a3d)">.ly</span></h3>
 <div class="seg fcseg" style="margin:10px 0 12px"><button type="button" data-m="in">Sign in</button><button type="button" data-m="up">Create account</button></div>
 <p class="small" id="acMsg" style="min-height:1em"></p>
-<div id="acNameBox" class="hidden"><label for="acN">Your first name</label><input id="acN" autocomplete="given-name" maxlength="30" placeholder="So Ace.ly can say hi"><div style="height:8px"></div></div>
+<div id="acNameBox" class="hidden"><label for="acN">Your first name</label><input id="acN" autocomplete="given-name" maxlength="30" placeholder="So Ace.dat can say hi"><div style="height:8px"></div></div>
 <label for="acU">Username</label><input id="acU" autocomplete="username" autocapitalize="none" spellcheck="false" required>
 <div style="height:8px"></div><label for="acP">Password</label><input id="acP" type="password" required>
 <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="pri sm" id="acGo">Sign in</button></div>
@@ -70,7 +70,7 @@ window.ACE_SITE = true;
     pwGate = new Promise(resolve => {
       const o = document.createElement('div');
       o.className = 'overlay';
-      o.innerHTML = `<form class="card" style="max-width:420px;width:100%"><h3>Ace.ly password</h3>
+      o.innerHTML = `<form class="card" style="max-width:420px;width:100%"><h3>Ace.dat password</h3>
 <p class="muted small" id="pwMsg"></p><label for="pwIn">Password</label><input id="pwIn" type="password" autocomplete="current-password" required>
 <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri sm">Unlock</button></div></form>`;
       document.body.appendChild(o);
@@ -276,7 +276,7 @@ window.ACE_SITE = true;
   }
   async function restore(file) {
     const o = JSON.parse(await file.text());
-    if (o.app !== 'ace-ts') throw new Error('Not an Ace.ly backup');
+    if (o.app !== 'ace-ts') throw new Error('Not an Ace.dat backup');
     await ready;
     await tx('readwrite', st => Promise.all(o.docs.map(([k, v]) => req(st.put(v, k)))));
     const now = Date.now(); for (const [k] of o.docs) mt[k] = now; await saveMeta(); setDirty(true);
@@ -291,7 +291,7 @@ window.ACE_SITE = true;
   function feedbackBox() {
     const o = document.createElement('div'); o.className = 'overlay';
     o.innerHTML = `<form class="card" style="max-width:460px;width:100%"><h3 style="margin-top:0">Send feedback</h3>
-<label>How useful is Ace.ly for your studying?</label><div class="fbStars" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-r="${n}" aria-label="${n} out of 5">★</button>`).join('')}</div>
+<label>How useful is Ace.dat for your studying?</label><div class="fbStars" role="radiogroup">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-r="${n}" aria-label="${n} out of 5">★</button>`).join('')}</div>
 <div style="height:8px"></div><label for="fbT">What's working, what's annoying, what's missing?</label><textarea id="fbT" rows="4"></textarea>
 <div style="height:8px"></div><label for="fbI">Has it changed how you do on tests? <span class="muted small">(optional)</span></label><input id="fbI" placeholder="e.g. went from a B- to an A- on my midterm">
 <p class="small" id="fbMsg"></p><div class="row" style="justify-content:flex-end;gap:8px"><button type="button" class="sm ghost" id="fbX">Cancel</button><button class="sm pri">Send</button></div></form>`;
@@ -313,7 +313,7 @@ window.ACE_SITE = true;
   }
   onReady(() => {
     const hdr = document.querySelector('#hdrR'); if (!hdr) return;
-    const b = document.createElement('button'); b.className = 'sm fbBtn'; b.textContent = '✉ Feedback'; b.dataset.tip = 'Tell us what to fix or add. It goes straight to the person building Ace.ly.';
+    const b = document.createElement('button'); b.className = 'sm fbBtn'; b.textContent = '✉ Feedback'; b.dataset.tip = 'Tell us what to fix or add. It goes straight to the person building Ace.dat.';
     b.style.cssText = 'background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);flex:none;width:auto';
     const set = hdr.querySelector('#setOpen'); hdr.insertBefore(b, set || null); b.onclick = feedbackBox;
     const css = document.createElement('style');
