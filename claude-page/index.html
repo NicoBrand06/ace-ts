@@ -547,6 +547,8 @@ details.grp{overflow:clip}
 .cptFoot{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 0 8px;background:linear-gradient(transparent,var(--paper) 30%)}
 .cptFoot [data-known][aria-pressed=false]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .cptFoot [data-known][aria-pressed=true]{background:#e3f6ec;color:#11804a;border-color:#11804a}
+.frqList{display:flex;flex-direction:column;gap:6px;margin-top:10px}.frqRow{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);min-height:0;box-shadow:none}
+.frqRow .fq{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.frqSc{padding:2px 8px;border-radius:999px;font-size:13px}.frqSc.ok{background:#e3f6ec;color:#11804a}.frqSc.part{background:#fff4d6;color:#9a6700}.frqSc.bad{background:#fde7e9;color:#c0283a}
 </style>
 </head>
 <body>
@@ -2314,8 +2316,9 @@ Return ONLY valid JSON, no other text:
 function prepQ(q){if(q.options){q.type='mcq';if(q.options.length>2)q.options.sort(()=>Math.random()-.5)}return q}
 function updWriting(){const t=run&&S.tests[run.id];if(!t)return;const b=$('#nextQ');if(b&&run.waitNext===false&&!t.writing&&run.i+1>=t.questions.length)b.textContent='See my score';const p=$('#qOf');if(p)p.textContent=qOf(t,run.i)}
 function qOf(t,i){return `Question ${i+1} of ${t.writing?Math.max(t.expected||0,t.questions.length):t.questions.length}`+(t.writing?` · ${t.questions.length} written so far`:'')}
-function scoreOf(t){const a=Object.values(t.answers||{});return {got:a.reduce((s,x)=>s+(x.correct?1:x.partial?.5:0),0),answered:a.length,total:t.questions.length}}
-const fmtN=x=>Number.isInteger(x)?x:x.toFixed(1);
+const credit=a=>!a?0:a.score!=null?a.score:a.correct?1:a.partial?.5:0;
+function scoreOf(t){const a=Object.values(t.answers||{});return {got:a.reduce((s,x)=>s+credit(x),0),answered:a.length,total:t.questions.length}}
+const fmtN=x=>Number.isInteger(x)?x:String(Math.round(x*10)/10);
 function renderTests(){
   const ts=setTests(cur);
   $('#genMissed').classList.toggle('hidden',!missedConcepts().length);
@@ -2379,7 +2382,7 @@ function revealMcq(t,i){
 }
 async function gradeShort(t,i,text){
   const q=t.questions[i];const st=$('#saStat');$('#saGo').disabled=true;$('#saSkip').disabled=true;
-  if(!text.trim()){t.answers[i]={text:'',correct:false,feedback:'Skipped.'};await save('tests',run.id,t);return revealShort(t,i)}
+  if(!text.trim()){t.answers[i]={text:'',score:0,correct:false,feedback:'Skipped.'};await save('tests',run.id,t);return revealShort(t,i)}
   st.textContent='Grading…';
   try{
     const r=await ask(`Grade a student's short answer on a practice test. Be fair but strict, like the real grader would be.
@@ -2387,9 +2390,10 @@ Question: ${q.q}
 Model answer: ${q.answer}
 Rubric: ${q.rubric||''}
 Student answer: ${text}
-Return ONLY JSON: {"verdict":"correct|partial|incorrect","feedback":"2-4 sentences: what they got right, what is missing or wrong, and how to fix it"}`,{modelTier:'quick',cache:false});
-    const g=parseJSON(r.text);
-    t.answers[i]={text,correct:g.verdict==='correct',partial:g.verdict==='partial',feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);
+Give a score from 0 to 1 in steps of 0.1 (1 = full credit, 0.7 = mostly right with a gap, 0.5 = half the rubric points, 0 = wrong or empty), based on how much of the rubric the answer covers.
+Return ONLY JSON: {"score":0.7,"feedback":"2-4 sentences: what they got right, what is missing or wrong, and how to fix it"}`,{modelTier:'quick',cache:false});
+    const g=parseJSON(r.text);let sc=Number(g.score);if(!isFinite(sc))sc=g.verdict==='correct'?1:g.verdict==='partial'?.5:0;sc=Math.round(Math.min(1,Math.max(0,sc))*10)/10;
+    t.answers[i]={text,score:sc,correct:sc>=1,partial:sc>0&&sc<1,feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);
   }catch(e){st.textContent=e.message;st.classList.add('err');$('#saGo').disabled=false;$('#saSkip').disabled=false}
 }
 function revealShort(t,i){
@@ -2398,7 +2402,7 @@ function revealShort(t,i){
   const d=document.createElement('div');
   d.innerHTML=`<div class="box" style="margin-top:12px"><b>Feedback.</b> <span class="fb"></span></div><div class="box"><b>Model answer.</b> <span class="ma"></span></div>`;
   d.querySelector('.fb').textContent=a.feedback||'';d.querySelector('.ma').textContent=q.answer||'';area.appendChild(d);
-  after(t,i,a.correct?'ok':a.partial?'part':'bad',a.correct?'Correct':a.partial?'Partly right':(a.text?'Not quite':'Here is the answer'));
+  const sl=a.score!=null?` · ${fmtN(a.score)}/1`:'';after(t,i,a.correct?'ok':a.partial?'part':'bad',(a.correct?'Correct':a.partial?'Partly right':(a.text?'Not quite':'Here is the answer'))+sl);
 }
 function after(t,i,cls,label){
   const q=t.questions[i];const A=$('#after');
@@ -2419,17 +2423,20 @@ function after(t,i,cls,label){
 }
 function results(){
   const t=S.tests[run.id];const s=scoreOf(t);const pct=Math.round(100*s.got/s.total);
-  const by={};t.questions.forEach((q,i)=>{const c=q.concept||'General';const a=t.answers[i];(by[c]=by[c]||{g:0,n:0}).n++;if(a)by[c].g+=a.correct?1:a.partial?.5:0});
+  const by={};t.questions.forEach((q,i)=>{const c=q.concept||'General';const a=t.answers[i];(by[c]=by[c]||{g:0,n:0}).n++;if(a)by[c].g+=credit(a)});
   const rows=Object.entries(by).sort((a,b)=>a[1].g/a[1].n-b[1].g/b[1].n);
   const R=$('#testRun');
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
-<div class="resTop"><div class="score">${pct}%</div><div class="resTxt"><p class="ui" style="margin:0;font-weight:700">${fmtN(s.got)} of ${s.total} correct</p>
+<div class="resTop"><div class="score">${pct}%</div><div class="resTxt"><p class="ui" style="margin:0;font-weight:700">${fmtN(s.got)} / ${s.total} points</p>
 <p style="margin:4px 0 0">${pct>=90?(t.level<3?'You own this level. Step it up.':'That is mastery at the hardest level.'):pct>=70?'Solid. Drill what you missed, then go harder.':'Go back over the weak concepts below, then retest.'}</p></div></div>
 ${doneBar(t)}
+${(()=>{const fr=t.questions.map((q,i)=>({q,i,a:t.answers[i]})).filter(x=>x.q.type!=='mcq');if(!fr.length)return '';const tot=fr.reduce((n,x)=>n+credit(x.a),0);
+ return `<div class="card frqCard" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Written answers</h3><b class="ui">${fmtN(tot)} / ${fr.length}</b></div>
+ <div class="frqList">${fr.map(x=>`<button class="frqRow" data-goq="${x.i}"><span class="ui">Q${x.i+1}</span><span class="fq">${esc(x.q.q)}</span><b class="ui frqSc ${credit(x.a)>=1?'ok':credit(x.a)>0?'part':'bad'}">${x.a?fmtN(credit(x.a)):'—'}/1</b></button>`).join('')}</div></div>`})()}
 <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between"><h3 style="margin:0">By concept</h3><span class="muted small ui">Weakest first</span></div>
 ${(()=>{const bar=([c,v])=>`<div class="b"><span>${esc(c)}</span><span class="t"><i style="width:${100*v.g/v.n}%"></i></span><span>${fmtN(v.g)}/${v.n}</span></div>`;const weak=rows.filter(([,v])=>v.g<v.n),strong=rows.filter(([,v])=>v.g>=v.n);
 return `<div class="bars resBars">${(weak.length?weak:rows).slice(0,8).map(bar).join('')}</div>${rows.length>8||(weak.length&&strong.length)?`<details class="resMore"><summary class="ui">Show all ${rows.length} concepts${weak.length?` (${strong.length} fully right)`:''}</summary><div class="bars resBars">${rows.slice(weak.length?Math.min(8,weak.length):8).filter(r=>!(weak.length?weak:rows).slice(0,8).includes(r)).map(bar).join('')}</div></details>`:''}`})()}</div>`;
-  $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);if(pct>=90&&!t.confettied){t.confettied=true;save('tests',run.id,t);confetti()}
+  $('#quit').onclick=backToTests;run.only=null;wireDoneBar(t);R.querySelectorAll('[data-goq]').forEach(b=>b.onclick=()=>runTest(run.id,+b.dataset.goq));if(pct>=90&&!t.confettied){t.confettied=true;save('tests',run.id,t);confetti()}
   renderTests();
 }
 
