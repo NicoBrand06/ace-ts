@@ -544,6 +544,10 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
  body.inTest .opt .why{font-size:13.5px}
  .ccard h3{font-size:17px}
 }
+details.grp{overflow:clip}
+.cptFoot{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 0 8px;background:linear-gradient(transparent,var(--paper) 30%)}
+.cptFoot [data-known][aria-pressed=false]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cptFoot [data-known][aria-pressed=true]{background:#e3f6ec;color:#11804a;border-color:#11804a}
 </style>
 </head>
 <body>
@@ -1493,10 +1497,10 @@ function drawGroups(g){
 <summary><h3>${full?'✓ ':''}${esc(unnum(gr.name))}<span class="why">${esc(gr.why||'')}</span></h3><span class="meter">${full?'Learned':`${known}/${n} known`}</span></summary>
 <div class="concepts">${cs.map(c=>{const k=st.known.includes(c.id);if(k&&hideKnown)return '';
 return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><h4>${esc(unnum(c.name))}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
-<button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button></div>
+</div>
 <div class="body"><p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
 ${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
-<button class="sm ghost" data-askc>Ask about this concept</button><div class="chatSlot"></div></div></div>`}).join('')}</div></details>`};
+<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-askc>Ask about this concept</button></div></div></div>`}).join('')}</div></details>`};
   const active=groups.filter(gr=>!done(gr)),learned=groups.filter(done);
   $('#groups').innerHTML=active.map(one).join('')+(active.length?'':`<div class="allLearned">🎉 You've learned every topic in this guide. Review them below, or take a practice test.</div>`)+
     (learned.length?`<details class="learnedBox" id="learnedBox" ${learnedOpen||q?'open':''}><summary><span>✓ Learned</span><small>${learned.length} topic${learned.length===1?'':'s'} · tap to review</small></summary>${learned.map(one).join('')}</details>`:'');
@@ -1511,7 +1515,7 @@ $('#groups').addEventListener('click',e=>{
     const gr=curGuide().groups.find(g=>(g.concepts||[]).some(x=>x.id===id));
     if(adding&&gr&&gr.concepts.every(x=>st.known.includes(x.id))){const m=$('#guideStatus2');m.classList.remove('err');m.textContent=`✓ ${String(gr.name).replace(/^\d+\.\s*/,'')} learned! Moved to Learned at the bottom.`;setTimeout(()=>{if(m.textContent.startsWith('✓'))m.textContent=''},4000)}
     renderGuide()}
-  if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;const con=findConcept(id);
+  if(e.target.closest('[data-askc]')){const slot=c.querySelector('.chatSlot');if(slot.firstChild)return;e.target.closest('[data-askc]').classList.add('hidden');const con=findConcept(id);
     mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${con.name}\nExplanation: ${con.explain}\nKey points: ${(con.points||[]).join('; ')}\n${con.example?'Example: '+con.example:''}\n${con.trap?'Common trap: '+con.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?','Quiz me on it'],'Ask about this concept')}
 });
 function findConcept(id){for(const g of curGuide().groups)for(const c of g.concepts||[])if(c.id===id)return c}
@@ -1581,11 +1585,11 @@ function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k
   const p=$('#mPanel');p.classList.remove('hidden');
   p.innerHTML=`<button class="sm ghost x" data-x aria-label="Close">✕</button><h4>${esc(unnum(c.name))}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
 <p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
-<div class="row" style="margin-top:12px"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div><div class="chatSlot"></div>`;
+<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div>`;
   p.scrollTop=0;
   p.querySelector('[data-x]').onclick=()=>{p.classList.add('hidden');mSel=null;$$('#mBoard .mNote.sel').forEach(n=>n.classList.remove('sel'))};
-  p.querySelector('[data-known]').onclick=()=>{if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderMap(curGuide());mOpen(id)};
-  p.querySelector('[data-ask]').onclick=()=>{const slot=p.querySelector('.chatSlot');if(slot.firstChild)return;mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${c.name}\nExplanation: ${c.explain}\nKey points: ${(c.points||[]).join('; ')}\n${c.example?'Example: '+c.example:''}\n${c.trap?'Common trap: '+c.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?'],'Ask about this concept')};
+  p.querySelector('[data-known]').onclick=e=>{const btn=e.currentTarget;if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderMap(curGuide());const kk=st.known.includes(id);btn.setAttribute('aria-pressed',kk);btn.textContent=kk?'✓ Know it':'Mark as known';$$('#mBoard .mNote').forEach(n=>n.classList.toggle('sel',n.dataset.c===id))};
+  p.querySelector('[data-ask]').onclick=()=>{const slot=p.querySelector('.chatSlot');if(slot.firstChild)return;p.querySelector('[data-ask]').classList.add('hidden');mountChat(slot,`The student is reading this concept in their study guide:\nConcept: ${c.name}\nExplanation: ${c.explain}\nKey points: ${(c.points||[]).join('; ')}\n${c.example?'Example: '+c.example:''}\n${c.trap?'Common trap: '+c.trap:''}`,['Give me an easy way to remember it','Explain it more simply','Give me another example','How would this be tested?'],'Ask about this concept')};
 }
 
 // ---------- notes ----------
