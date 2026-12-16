@@ -559,6 +559,14 @@ details.grp{overflow:clip}
 .brkPie span{width:74px;height:74px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:800 20px var(--sans);font-variant-numeric:tabular-nums}
 .brkArc{display:block;text-decoration:none;color:var(--ink);background:var(--blueBg);border-radius:14px;padding:10px 12px}.brkArc b{display:block;color:var(--blue)}.brkArc small{color:var(--mute)}
 .brkArc:hover{outline:2px solid var(--blue)}
+.qGrid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
+.qSide{position:sticky;top:16px;align-self:start}
+.qSide .qnav{flex-direction:column-reverse;align-items:stretch;margin:6px 0 0;gap:8px}
+.qSide .qnav button{width:100%;justify-content:center;text-align:center}
+.qSide .qnav span:empty{display:none}
+@media (max-width:760px){.qGrid{grid-template-columns:minmax(0,1fr);gap:0}
+ .qSide{position:sticky;top:auto;bottom:0;z-index:5;padding:8px 0 10px;background:linear-gradient(transparent,var(--bg) 35%)}
+ .qSide .qnav{flex-direction:row;margin:0}.qSide .qnav button{width:auto;flex:1}}
 </style>
 </head>
 <body>
@@ -2371,9 +2379,9 @@ function runTest(id,i,keep){
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 <div class="prog"><i style="width:${100*i/Math.max(t.questions.length,t.writing?t.expected||0:0)}%"></i></div>
 <p class="muted small ui"><span id="qOf">${qOf(t,i)}</span>${q.concept?' · '+esc(q.concept):''}</p>
-<div class="qstem">${esc(q.q)}</div>
-<div id="qArea"></div>
-<div class="qnav"><button id="prevQ" ${i>0?'':'disabled'}>← Previous</button><span class="muted small ui">${t.done?'Reviewing':''}</span><button class="pri hidden" id="nextQ">Next question →</button></div>
+<div class="qGrid"><div class="qMain"><div class="qstem">${esc(q.q)}</div>
+<div id="qArea"></div></div>
+<div class="qSide"><div class="qnav"><button id="prevQ" ${i>0?'':'disabled'}>← Previous</button><span class="muted small ui">${t.done?'Reviewing':''}</span><button class="pri hidden" id="nextQ">Next question →</button></div></div></div>
 <div id="after"></div>`;
   $('#quit').onclick=backToTests;
   if(t.done)R.querySelector('.row').insertAdjacentHTML('afterend',doneBar(t));wireDoneBar(t);
