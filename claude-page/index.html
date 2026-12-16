@@ -567,6 +567,8 @@ details.grp{overflow:clip}
 @media (max-width:760px){.qGrid{grid-template-columns:minmax(0,1fr);gap:0}
  .qSide{position:sticky;top:auto;bottom:0;z-index:5;padding:8px 0 10px;background:linear-gradient(transparent,var(--bg) 35%)}
  .qSide .qnav{flex-direction:row;margin:0}.qSide .qnav button{width:auto;flex:1}}
+/* sidebar hugs the left edge on wide screens; main gets the room */
+@media (min-width:821px){.wrap{max-width:none;margin:0}#main{max-width:1240px;min-width:0}}
 </style>
 </head>
 <body>
