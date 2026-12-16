@@ -1050,6 +1050,7 @@ async function getSample(){
 }
 // On the website (paid per use), chats and flashcards use the lighter model. Study guides, tests and grading keep the strong one.
 const LITE=window.ACE_SITE?'quick':'';
+const FACTS="ACCURACY: The course material decides WHAT to cover and which terms and emphasis to use. You are also an expert in the subject: use your own knowledge to fill gaps, explain more fully, and answer anything related. If the material is clearly factually wrong (not just simplified the way intro courses normally do), do not repeat the error: use the correct fact and add a short note starting with \"Correction:\" that says what the notes say and what is actually true.";
 async function ask(input,opts={}){
   const s=await getSample();
   try{return await s(input,opts)}
@@ -1426,7 +1427,7 @@ async function buildGuide(st){if(!window.ACE_SITE)return buildGuidePar(st);
   let shown=0,kept=false;const setId=cur;const old=s[K];
   const live=()=>cur===setId&&gmode===mode;
   try{
-    const r=await ask(`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+    const r=await ask(`You are an expert tutor writing a study guide for a student's upcoming test, built from the course material below (the syllabus is for context about scope). ${FACTS} Put any correction in the concept's explanation.
 ${testInfo()}
 
 ${ctxBlocks(c)}
@@ -1454,7 +1455,7 @@ async function buildGuidePar(st){
   if(!c.mat&&!c.ex){stat.textContent='Tick some class material under “What\'s on it” first.';return}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=true);stat.textContent='Planning the topics…';
   const setId=cur,old=s[K];const live=()=>cur===setId&&gmode===mode;let made=false,wrote=0;
-  const head=`You are an expert tutor writing a study guide for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+  const head=`You are an expert tutor writing a study guide for a student's upcoming test, built from the course material below (the syllabus is for context about scope). ${FACTS} Put any correction in the concept's explanation.
 ${testInfo()}
 
 ${ctxBlocks(c)}
@@ -2114,7 +2115,7 @@ async function buildCards(st){if(!window.ACE_SITE)return buildCardsPar(st);
   const old=s.cards,oldSt=s.fState;let shown=0;const live=()=>cur===setId;
   const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||''),topic:x.topic?String(x.topic):undefined,key:!!x.key}));
   try{
-    const r=await ask(`You are an expert tutor making a flashcard deck for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+    const r=await ask(`You are an expert tutor making a flashcard deck for a student's upcoming test, built from the course material below (the syllabus is for context about scope). ${FACTS} Card backs must always be factually correct.
 ${testInfo()}
 
 ${ctxBlocks(c)}
@@ -2139,7 +2140,7 @@ async function buildCardsPar(st){
   $$('#fcGen,#fcRegen').forEach(b=>b.disabled=true);stat.textContent='Planning the topics…';
   const old=s.cards,oldSt=s.fState;const live=()=>cur===setId;let shown=0;
   const fix=a=>a.filter(x=>x&&(x.front||x.term)).map((x,i)=>({id:'k'+i,front:String(x.front||x.term||''),back:String(x.back||x.definition||''),topic:x.topic?String(x.topic):undefined,key:!!x.key}));
-  const head=`You are an expert tutor making a flashcard deck for a student's upcoming test, using ONLY the course material below (the syllabus is for context about scope).
+  const head=`You are an expert tutor making a flashcard deck for a student's upcoming test, built from the course material below (the syllabus is for context about scope). ${FACTS} Card backs must always be factually correct.
 ${testInfo()}
 
 ${ctxBlocks(c)}`;
@@ -2181,7 +2182,7 @@ function mountChat(slot,context,chips,title,focus=true){
   slot.appendChild(el);
   const hist=[];const msgs=el.querySelector('.msgs');const inp=el.querySelector('input');let busy=false;
   const {mat}=corpus(150000);
-  const sys=`You are a patient, sharp tutor helping a student master material for a test. Use the course material as the source of truth; if you go beyond it, say so. Be concise and concrete (aim for under 180 words unless asked for more), use short bullet lists where they help, and end with a quick check question only when useful. When asked for an easy way to remember something, give one short, vivid memory trick (a mnemonic, acronym, rhyme, analogy or story) tied to the exact fact, then one line on how it maps back.
+  const sys=`You are a patient, sharp tutor helping a student master material for a test. Stay consistent with the course material (its terms, emphasis and level), but answer every question fully with your own expert knowledge. Never say something "isn't in the notes" or "isn't covered", and don't label parts as beyond the notes; just teach it. If the notes contain a factual error, say so kindly ("Heads up: your notes say X, but it's actually Y") and teach the correct version. Be concise and concrete (aim for under 180 words unless asked for more), use short bullet lists where they help, and end with a quick check question only when useful. When asked for an easy way to remember something, give one short, vivid memory trick (a mnemonic, acronym, rhyme, analogy or story) tied to the exact fact, then one line on how it maps back.
 ${testInfo()}
 <material>\n${mat}\n</material>\n\nIf the student asks how the Ace.dat app works, use this guide:\n<app_guide>\n${APP_KNOWLEDGE}\n</app_guide>\n\n${context}\n\n`;
   async function send(q){
@@ -2277,7 +2278,7 @@ const LV={1:'Realistic',2:'Harder',3:'Hardest'};
 const LVTXT={
 1:'REALISTIC: mirror the real test as closely as possible: same question formats, same difficulty, same style of wording, same balance of topics. If old exams are provided, imitate their style closely (but do not copy their questions).',
 2:'HARDER than the real test: same topics, but questions require applying concepts to new scenarios, multi-step reasoning, and distinguishing between closely related ideas. Distractors must be plausible and close to the right answer.',
-3:'HARDEST: well beyond the real test. Edge cases, subtle distinctions, questions that combine two or more concepts, "which is NOT / EXCEPT" style, and distractors built from the most common misconceptions. Every question must still be answerable strictly from the material.'};
+3:'HARDEST: well beyond the real test. Edge cases, subtle distinctions, questions that combine two or more concepts, "which is NOT / EXCEPT" style, and distractors built from the most common misconceptions. Every question must still be about the material\'s topics, with correct answers.'};
 const FMT={match:'Match the formats of the real test (use the test details, class notes and old exams if given; otherwise mostly multiple choice with a few short answer).',mcq:'Multiple choice only, 4 options each (true/false allowed occasionally as 2 options).',mixed:'A mix: about 60% multiple choice with 4 options, 15% true/false (2 options), 25% short answer.',short:'Short answer only.'};
 $('#genTest').onclick=()=>makeTest({});
 $('#genMissed').onclick=()=>makeTest({missed:true});
@@ -2299,7 +2300,7 @@ async function makeTest({missed,from}){
   const test={setId:cur,classId:curC,level:lv,format,focus:focus||'',title:'Practice test',questions:[],answers:{},created:Date.now(),done:false,missed:!!missed,writing:true,expected:n};
   const gsrc=S.sets[cur].guide||S.sets[cur].skim;const guideConcepts=gsrc?gsrc.groups.flatMap(g=>(g.concepts||[]).map(c=>c.name)):[];
   try{
-    const r=await ask(`You are writing a practice test for a student, using ONLY the course material below as the source of truth (the syllabus is for context about scope).
+    const r=await ask(`You are writing a practice test for a student, built from the course material below (the syllabus is for context about scope). ${FACTS} Never write a question whose answer depends on a factual error in the notes; test the correct fact, and mention the correction in that question's explain field.
 ${testInfo()}
 
 ${ctxBlocks(c)}
