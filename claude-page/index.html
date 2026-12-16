@@ -559,14 +559,6 @@ details.grp{overflow:clip}
 .brkPie span{width:74px;height:74px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:800 20px var(--sans);font-variant-numeric:tabular-nums}
 .brkArc{display:block;text-decoration:none;color:var(--ink);background:var(--blueBg);border-radius:14px;padding:10px 12px}.brkArc b{display:block;color:var(--blue)}.brkArc small{color:var(--mute)}
 .brkArc:hover{outline:2px solid var(--blue)}
-.qGrid{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:start}
-.qSide{position:sticky;top:16px;align-self:start}
-.qSide .qnav{flex-direction:column-reverse;align-items:stretch;margin:6px 0 0;gap:8px}
-.qSide .qnav button{width:100%;justify-content:center;text-align:center}
-.qSide .qnav span:empty{display:none}
-@media (max-width:760px){.qGrid{grid-template-columns:minmax(0,1fr);gap:0}
- .qSide{position:sticky;top:auto;bottom:0;z-index:5;padding:8px 0 10px;background:linear-gradient(transparent,var(--bg) 35%)}
- .qSide .qnav{flex-direction:row;margin:0}.qSide .qnav button{width:auto;flex:1}}
 /* sidebar hugs the left edge on wide screens; main gets the room */
 @media (min-width:821px){.wrap{max-width:none;margin:0}#main{max-width:1240px;min-width:0}}
 .idkBtn{margin-top:10px;font-size:14px}
@@ -2373,8 +2365,10 @@ function wireDoneBar(t){$$('#testRun [data-db]').forEach(b=>b.onclick=()=>{const
   else if(k==='miss'){const m=missedIdx(t);if(!m.length)return;run.only=m;runTest(id,m[0],true)}
   else if(k==='retest'){backToTests();makeTest({missed:true})}
   else if(k==='harder')makeTest({from:t})})}
+const testTop=()=>{const R=$('#testRun');if(!R)return;const y=R.getBoundingClientRect().top+scrollY-12;if(Math.abs(scrollY-y)>4)scrollTo({top:Math.max(0,y),behavior:'smooth'})};
+const toVerdict=()=>setTimeout(()=>{const n=$('#testRun .qnav');if(!n)return;const y=n.getBoundingClientRect().top+scrollY-12;scrollTo({top:Math.max(0,y),behavior:'smooth'})},60);
 function runTest(id,i,keep){
-  document.body.classList.add('inTest');if(matchMedia('(max-width:600px)').matches)scrollTo(0,0);
+  document.body.classList.add('inTest');
   const only=keep?run?.only:null;
   run={id,i,waitNext:false,only:only||null};const t=S.tests[id];
   $('#testBuilder').classList.add('hidden');const R=$('#testRun');R.classList.remove('hidden');
@@ -2383,20 +2377,20 @@ function runTest(id,i,keep){
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 <div class="prog"><i style="width:${100*i/Math.max(t.questions.length,t.writing?t.expected||0:0)}%"></i></div>
 <p class="muted small ui"><span id="qOf">${qOf(t,i)}</span>${q.concept?' · '+esc(q.concept):''}</p>
-<div class="qGrid"><div class="qMain"><div class="qstem">${esc(q.q)}</div>
-<div id="qArea"></div></div>
-<div class="qSide"><div class="qnav"><button id="prevQ" ${i>0?'':'disabled'}>← Previous</button><span class="muted small ui">${t.done?'Reviewing':''}</span><button class="pri hidden" id="nextQ">Next question →</button></div></div></div>
+<div class="qstem">${esc(q.q)}</div>
+<div id="qArea"></div>
+<div class="qnav"><button id="prevQ" ${i>0?'':'disabled'}>← Previous</button><span class="muted small ui">${t.done?'Reviewing':''}</span><button class="pri hidden" id="nextQ">Next question →</button></div>
 <div id="after"></div>`;
-  $('#quit').onclick=backToTests;
+  $('#quit').onclick=backToTests;testTop();
   if(t.done)R.querySelector('.row').insertAdjacentHTML('afterend',doneBar(t));wireDoneBar(t);
   $('#prevQ').onclick=()=>{const j=navStep(t,i,-1);if(j!=null)runTest(id,j)};
   if(run.only&&navStep(t,i,-1)==null)$('#prevQ').disabled=true;
   const area=$('#qArea');
   if(q.type==='mcq'){
     area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>${a?'':'<button class="sm ghost idkBtn" id="idk">🤷 I don\'t know, show me</button>'}`;
-    area.querySelector('#idk')?.addEventListener('click',async()=>{if(t.answers[i])return;t.answers[i]={pick:-1,idk:true,correct:false};await save('tests',id,t);area.querySelector('#idk')?.remove();revealMcq(t,i)});
+    area.querySelector('#idk')?.addEventListener('click',async()=>{if(t.answers[i])return;t.answers[i]={pick:-1,idk:true,correct:false};await save('tests',id,t);area.querySelector('#idk')?.remove();revealMcq(t,i);toVerdict()});
     area.querySelector('.opts').addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||t.answers[i])return;
-      const k=+b.dataset.k;t.answers[i]={pick:k,correct:!!q.options[k].ok};await save('tests',id,t);revealMcq(t,i)});
+      const k=+b.dataset.k;t.answers[i]={pick:k,correct:!!q.options[k].ok};await save('tests',id,t);revealMcq(t,i);toVerdict()});
     if(a)revealMcq(t,i);
   }else{
     area.innerHTML=`<label for="sa">Your answer</label><textarea id="sa" rows="5"></textarea><div class="row" style="margin-top:10px"><button class="pri" id="saGo">Check my answer</button><button class="ghost" id="saSkip">I don't know, show me</button></div><div class="status" id="saStat"></div>`;
@@ -2415,7 +2409,7 @@ function revealMcq(t,i){
 }
 async function gradeShort(t,i,text){
   const q=t.questions[i];const st=$('#saStat');$('#saGo').disabled=true;$('#saSkip').disabled=true;
-  if(!text.trim()){t.answers[i]={text:'',score:0,correct:false,feedback:'Skipped.'};await save('tests',run.id,t);return revealShort(t,i)}
+  if(!text.trim()){t.answers[i]={text:'',score:0,correct:false,feedback:'Skipped.'};await save('tests',run.id,t);revealShort(t,i);return toVerdict()}
   st.textContent='Grading…';
   try{
     const r=await ask(`Grade a student's short answer on a practice test. Be fair but strict, like the real grader would be.
@@ -2426,7 +2420,7 @@ Student answer: ${text}
 Give a score from 0 to 1 in steps of 0.1 (1 = full credit, 0.7 = mostly right with a gap, 0.5 = half the rubric points, 0 = wrong or empty), based on how much of the rubric the answer covers.
 Return ONLY JSON: {"score":0.7,"feedback":"2-4 sentences: what they got right, what is missing or wrong, and how to fix it"}`,{modelTier:'quick',cache:false});
     const g=parseJSON(r.text);let sc=Number(g.score);if(!isFinite(sc))sc=g.verdict==='correct'?1:g.verdict==='partial'?.5:0;sc=Math.round(Math.min(1,Math.max(0,sc))*10)/10;
-    t.answers[i]={text,score:sc,correct:sc>=1,partial:sc>0&&sc<1,feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);
+    t.answers[i]={text,score:sc,correct:sc>=1,partial:sc>0&&sc<1,feedback:g.feedback};await save('tests',run.id,t);revealShort(t,i);toVerdict();
   }catch(e){st.textContent=e.message;st.classList.add('err');$('#saGo').disabled=false;$('#saSkip').disabled=false}
 }
 function revealShort(t,i){
