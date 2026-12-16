@@ -143,7 +143,7 @@ window.ACE_SITE = true;
   // ---------- sync with the account ----------
   // mt[key] = when this browser last changed that doc (a delete is a change with no doc). Newer side wins per doc.
   let mt = {}, etag = ls.get('ace_etag'), dirty = ls.get('ace_dirty') === '1', pushT = null, lastPush = 0, pushing = null, lastPull = 0, offline = false;
-  const PART = 3.5e6; let lastSize = 0, lastErr = '';
+  const PART = 3.5e6; let lastSize = 0, lastErr = '', remoteSize = -1;
   const PUSH_EVERY = 180000; // at most one upload every 3 minutes while editing (free plan: 2,000 uploads a month)
   const saveMeta = () => tx('readwrite', st => req(st.put(mt, 'meta/mt')));
   const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -175,10 +175,24 @@ window.ACE_SITE = true;
   async function pull() {
     const r = await api('/api/sync?op=load', undefined, {});
     lastPull = Date.now();
-    if (r.status === 204) return false;
+    if (r.status === 204) { remoteSize = 0; return false; }
     if (!r.ok) throw new Error((await r.text()) || 'Sync failed');
+    let buf;
+    if (r.status === 206) { // big account: download it in parts, then join
+      const n = +r.headers.get('x-parts'), bufs = [];
+      for (let i = 0; i < n; i++) {
+        const pr = await api('/api/sync?op=load&i=' + i, undefined, {});
+        if (!pr.ok) throw new Error('Download part failed: ' + (await pr.text()));
+        if (pr.headers.get('x-etag') !== r.headers.get('x-etag')) return pull(); // changed mid-download: start over
+        bufs.push(new Uint8Array(await pr.arrayBuffer()));
+      }
+      buf = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0)); let o = 0;
+      for (const b of bufs) { buf.set(b, o); o += b.length; }
+    } else buf = await r.arrayBuffer();
+    remoteSize = buf.byteLength || buf.length;
+    const changed = await merge(JSON.parse(await gunz(buf)));
     etag = r.headers.get('x-etag') || ''; ls.set('ace_etag', etag);
-    return merge(JSON.parse(await gunz(await r.arrayBuffer())));
+    return changed;
   }
   function push() {
     if (pushing || localOnly || !session) return pushing;
@@ -222,7 +236,7 @@ window.ACE_SITE = true;
     n.dataset.tip = `Signed in as ${session.user}. Changes save in this browser instantly and sync to your account every few minutes (and when you leave), so they're on every device you sign in on.` + (offline ? ' The last sync failed (' + (lastErr || 'no connection') + '); it will retry. Other devices won\'t see new changes until it works.' : '');
     const last = +ls.get('ace_synced') || 0;
     if (offline) n.style.color = '#ffb37a';
-    const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent + (last ? ' · last synced ' + new Date(last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') + (offline && lastErr ? ' · ' + lastErr : '');
+    const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent + (last ? ' · last synced ' + new Date(last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') + (offline && lastErr ? ' · ' + lastErr : '') + ' · account: ' + session.user + (remoteSize > 0 ? ' (' + (remoteSize / 1e6).toFixed(1) + ' MB)' : '');
   }
   window.aceStatus = status;
   async function clearLocal() { await tx('readwrite', st => req(st.clear())); mt = {}; etag = ''; ls.set('ace_etag', ''); setDirty(false); }
@@ -241,7 +255,7 @@ window.ACE_SITE = true;
       }
       ls.set('ace_owner', session.user);
     }
-    try { await pull(); } catch (e) { console.error(e); offline = true; }
+    try { await pull(); } catch (e) { console.error(e); offline = true; lastErr = 'download: ' + String(e.message || e).slice(0, 140); }
     await bumpStats(st => { const d = new Date(); const day = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); st.days = st.days || []; if (st.days.includes(day)) return false; st.days.push(day); return true; });
     if (dirty) schedule(true);
   })();
@@ -273,7 +287,7 @@ window.ACE_SITE = true;
     if (localOnly || !session) return;
     if (document.visibilityState === 'hidden') { if (dirty) schedule(true); return; }
     if (Date.now() - lastPull > 60000 && !dirty) {
-      try { if (await pull()) showReload(); } catch {}
+      try { if (await pull()) showReload(); } catch (e) { offline = true; lastErr = 'download: ' + String(e.message || e).slice(0, 140); status(); }
     }
   });
   window.addEventListener('beforeunload', e => { if (dirty && !localOnly && session) { schedule(true); e.preventDefault(); e.returnValue = ''; } });
@@ -357,7 +371,7 @@ window.ACE_SITE = true;
     await ready;
     if (localOnly) { q('#acWho').textContent = 'Cloud saving isn\'t set up on this site yet, so everything stays in this browser.'; q('#acSyncNow').hidden = true; q('#acOut').hidden = true; }
     else { q('#acWho').innerHTML = `Signed in as <b>${escH(session.user)}</b> · <span id="acSync"></span>`; status(); }
-    q('#acSyncNow').onclick = async () => { q('#acSyncNow').disabled = true; try { const ch = await pull(); await push(); if (ch) showReload(); } catch {} q('#acSyncNow').disabled = false; status(); };
+    q('#acSyncNow').onclick = async () => { q('#acSyncNow').disabled = true; try { const ch = await pull(); offline = false; lastErr = ''; await push(); if (ch) showReload(); } catch (e) { offline = true; lastErr = 'download: ' + String(e.message || e).slice(0, 140); } q('#acSyncNow').disabled = false; status(); };
     q('#acOut').onclick = signOut;
   });
 

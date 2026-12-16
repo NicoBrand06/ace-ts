@@ -7,6 +7,7 @@ export const config = { maxDuration: 60 };
 const path = u => `data/${u}/snapshot.json.gz`;
 // Vercel caps a request at 4.5 MB, so big snapshots arrive in parts and are joined here.
 const partPath = (u, id, i) => `sync-parts/${u}/${id}/${i}`;
+const PART = 3.5e6;
 const okId = id => /^[\w-]{4,40}$/.test(id || '');
 
 export async function POST(req) {
@@ -16,9 +17,15 @@ export async function POST(req) {
   const op = new URL(req.url).searchParams.get('op');
 
   if (op === 'load') {
+    // Responses are capped at 4.5 MB too, so a big snapshot is handed out in parts (op=load&i=0..n-1).
     const r = await get(path(u), { access: 'private', useCache: false });
     if (!r || r.statusCode !== 200) return new Response(null, { status: 204 });
-    return new Response(r.stream, { headers: { 'content-type': 'application/octet-stream', 'x-etag': r.blob.etag, 'cache-control': 'no-store' } });
+    const buf = Buffer.from(await new Response(r.stream).arrayBuffer());
+    const n = Math.ceil(buf.length / PART), q = new URL(req.url).searchParams, i = q.get('i');
+    const h = { 'content-type': 'application/octet-stream', 'x-etag': r.blob.etag, 'x-parts': String(n), 'x-size': String(buf.length), 'cache-control': 'no-store' };
+    if (i == null) return n <= 1 ? new Response(buf, { headers: h }) : new Response(null, { status: 206, headers: h });
+    if (!(+i >= 0 && +i < n)) return new Response('Bad part', { status: 400 });
+    return new Response(buf.subarray(+i * PART, (+i + 1) * PART), { headers: h });
   }
 
   if (op === 'part') {
