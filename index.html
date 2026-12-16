@@ -550,6 +550,16 @@ details.grp{overflow:clip}
 .cptFoot [data-known][aria-pressed=true]{background:#e3f6ec;color:#11804a;border-color:#11804a}
 .frqList{display:flex;flex-direction:column;gap:6px;margin-top:10px}.frqRow{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--paper);min-height:0;box-shadow:none}
 .frqRow .fq{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.frqSc{padding:2px 8px;border-radius:999px;font-size:13px}.frqSc.ok{background:#e3f6ec;color:#11804a}.frqSc.part{background:#fff4d6;color:#9a6700}.frqSc.bad{background:#fde7e9;color:#c0283a}
+.tmPie{width:22px;height:22px;border-radius:50%;flex:none;background:conic-gradient(var(--tmc,#e02d3c) calc(var(--f,1)*360deg),var(--line) 0);box-shadow:inset 0 0 0 2px var(--paper),0 0 0 1px var(--line);transition:background .3s}
+.timer.brk .tmPie{--tmc:var(--ok,#12a368)}
+.brkPop{position:fixed;right:16px;bottom:72px;z-index:70;width:min(320px,calc(100vw - 32px));background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);padding:18px 18px 16px;text-align:center;font-family:var(--sans);animation:brkIn .25s ease-out}
+.brkPop.hidden{display:none}@keyframes brkIn{from{transform:translateY(12px);opacity:0}}
+.brkPop h3{margin:10px 0 4px;font-size:18px}.brkPop p{margin:0 0 10px;font-size:14px}
+.brkX{position:absolute;right:8px;top:8px;min-height:0!important;padding:4px 8px!important}
+.brkPie{width:96px;height:96px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--ok,#12a368) calc(var(--f,1)*360deg),var(--line) 0)}
+.brkPie span{width:74px;height:74px;border-radius:50%;background:var(--paper);display:grid;place-items:center;font:800 20px var(--sans);font-variant-numeric:tabular-nums}
+.brkArc{display:block;text-decoration:none;color:var(--ink);background:var(--blueBg);border-radius:14px;padding:10px 12px}.brkArc b{display:block;color:var(--blue)}.brkArc small{color:var(--mute)}
+.brkArc:hover{outline:2px solid var(--blue)}
 </style>
 </head>
 <body>
@@ -942,7 +952,7 @@ details.grp{overflow:clip}
 <div class="setRow"><span>Start flashcards definition-first</span><button class="tog" data-tog="defFirst" aria-label="Definition first"></button></div>
 <p class="muted small" style="margin-top:14px">Settings are saved with your classes.</p>
 </aside>
-<div class="timer hidden" id="timer"><span id="tmLbl">Focus</span><span class="tm" id="tmT">25:00</span><button class="sm" id="tmGo">Start</button><button class="sm ghost" id="tmReset" aria-label="Reset timer">↺</button></div>
+<div class="timer hidden" id="timer"><span class="tmPie" id="tmPie" aria-hidden="true"></span><span id="tmLbl">Focus</span><span class="tm" id="tmT">25:00</span><button class="sm" id="tmGo">Start</button><button class="sm ghost" id="tmReset" aria-label="Reset timer">↺</button></div>
 <button id="gcBtn" class="gcBtn" aria-expanded="false">💬 Ask Claude anything</button>
 <aside id="gcPanel" class="gcPanel hidden" aria-label="Chat with Claude"><div class="gcHd"><b>Ask Claude anything</b><button class="sm ghost" id="gcNew">New chat</button><button class="sm ghost" id="gcX" aria-label="Close">✕</button></div><div class="msgs" id="gcMsgs"><p class="muted small">Ask about anything: other classes, homework, planning your week, how to study. This chat doesn't need any class material.</p></div><form id="gcForm"><input id="gcIn" placeholder="Type anything…" aria-label="Your message"><button class="sm pri">Send</button></form></aside>
 <input type="file" id="fileIn" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,.csv,.html,.htm,.rtf,image/*">
@@ -961,6 +971,11 @@ details.grp{overflow:clip}
 </details>
 </template>
 
+<div class="brkPop hidden" id="brkPop" role="dialog" aria-labelledby="brkH"><button class="sm ghost brkX" id="brkX" aria-label="Close">✕</button>
+<div class="brkPie" id="brkPie"><span id="brkT">5:00</span></div>
+<h3 id="brkH">25 minutes done. Take 5.</h3><p class="muted">Stand up, grab water, rest your eyes. Your 5 minute break has started.</p>
+<a class="brkArc" href="https://nicobrand06.github.io/" target="_blank" rel="noopener"><b>🕹 Play a quick game</b><small>Pocket Arcade: pixel games for a spare minute</small></a>
+<div class="row" style="justify-content:center;gap:8px;margin-top:12px"><button class="sm" id="brkSkip">Skip break, keep studying</button><button class="sm ghost" id="brkHide">Hide</button></div></div>
 <div class="overlay hidden" id="dlg"><div class="card" role="dialog" aria-modal="true">
 <h3 id="dlgT"></h3><div id="dlgB" style="margin:10px 0"></div>
 <div class="row" style="justify-content:flex-end"><button class="sm ghost" id="dlgNo">Cancel</button><button class="sm pri" id="dlgYes">OK</button></div>
@@ -2216,10 +2231,14 @@ $('#setPanel').addEventListener('click',e=>{let b=e.target.closest('button');con
   if(g){PREFS[g.dataset.set]=b.dataset.v;savePrefs()}else if(b.dataset.tog){PREFS[b.dataset.tog]=!PREFS[b.dataset.tog];savePrefs()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#setPanel').classList.add('hidden')});
 // focus timer
-{let left=25*60,brk=false,tick=null;const show=()=>{$('#tmT').textContent=`${String(Math.floor(left/60)).padStart(2,'0')}:${String(left%60).padStart(2,'0')}`;$('#tmLbl').textContent=brk?'Break':'Focus';$('#timer').classList.toggle('brk',brk)};
+{let left=25*60,brk=false,tick=null;const tot=()=>(brk?5:25)*60;const mmss=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;const show=()=>{$('#tmT').textContent=mmss(left);$('#tmLbl').textContent=brk?'Break':'Focus';$('#timer').classList.toggle('brk',brk);const f=left/tot();$('#tmPie').style.setProperty('--f',f);$('#brkPie').style.setProperty('--f',f);$('#brkT').textContent=brk?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'0:00'};
+  const chime=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}};
+  const pop=on=>$('#brkPop').classList.toggle('hidden',!on);
+  $('#brkX').onclick=$('#brkHide').onclick=()=>pop(false);
+  $('#brkSkip').onclick=()=>{brk=false;left=25*60;pop(false);show()};
   $('#tmGo').onclick=()=>{if(tick){clearInterval(tick);tick=null;$('#tmGo').textContent='Start';return}$('#tmGo').textContent='Pause';
-    tick=setInterval(()=>{left--;if(left<=0){brk=!brk;left=(brk?5:25)*60;try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}show()},1000)};
-  $('#tmReset').onclick=()=>{clearInterval(tick);tick=null;brk=false;left=25*60;$('#tmGo').textContent='Start';show()};show()}
+    tick=setInterval(()=>{left--;if(left<=0){brk=!brk;left=tot();chime();pop(brk)}show()},1000)};
+  $('#tmReset').onclick=()=>{clearInterval(tick);tick=null;brk=false;left=25*60;pop(false);$('#tmGo').textContent='Start';show()};show();window.__tmSet=x=>{left=x}}
 function confetti(){if(!PREFS.confetti||PREFS.motion)return;const c=document.createElement('canvas');c.className='confetti';c.width=innerWidth;c.height=innerHeight;document.body.appendChild(c);const x=c.getContext('2d');
   const cs=getComputedStyle(document.documentElement);const cols=[cs.getPropertyValue('--blue'),cs.getPropertyValue('--hi'),'#ffd400','#12a368'];
   const ps=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*16,vy:-Math.random()*14-4,r:Math.random()*6+4,c:cols[Math.floor(Math.random()*4)],a:Math.random()*6}));let f=0;
