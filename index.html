@@ -570,6 +570,7 @@ details.grp{overflow:clip}
  .qSide .qnav{flex-direction:row;margin:0}.qSide .qnav button{width:auto;flex:1}}
 /* sidebar hugs the left edge on wide screens; main gets the room */
 @media (min-width:821px){.wrap{max-width:none;margin:0}#main{max-width:1240px;min-width:0}}
+.idkBtn{margin-top:10px;font-size:14px}
 </style>
 </head>
 <body>
@@ -2393,7 +2394,8 @@ function runTest(id,i,keep){
   if(run.only&&navStep(t,i,-1)==null)$('#prevQ').disabled=true;
   const area=$('#qArea');
   if(q.type==='mcq'){
-    area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>`;
+    area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>${a?'':'<button class="sm ghost idkBtn" id="idk">🤷 I don\'t know, show me</button>'}`;
+    area.querySelector('#idk')?.addEventListener('click',async()=>{if(t.answers[i])return;t.answers[i]={pick:-1,idk:true,correct:false};await save('tests',id,t);area.querySelector('#idk')?.remove();revealMcq(t,i)});
     area.querySelector('.opts').addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||t.answers[i])return;
       const k=+b.dataset.k;t.answers[i]={pick:k,correct:!!q.options[k].ok};await save('tests',id,t);revealMcq(t,i)});
     if(a)revealMcq(t,i);
@@ -2409,7 +2411,8 @@ function revealMcq(t,i){
   $$('#qArea .opt').forEach((b,k)=>{b.disabled=true;const o=q.options[k];
     b.classList.add(o.ok?'right':(k===a.pick?'wrong':'x'));if(k===a.pick)b.classList.add('picked');
     const w=document.createElement('span');w.className='why';w.innerHTML=`<b>${o.ok?'Right.':'Wrong.'}</b> `;w.append(document.createTextNode(o.why||''));b.children[1].appendChild(w)});
-  after(t,i,a.correct?'ok':'bad',a.correct?'Correct':'Not quite');
+  $('#idk')?.remove();
+  after(t,i,a.correct?'ok':'bad',a.correct?'Correct':a.idk?'Here is the answer':'Not quite');
 }
 async function gradeShort(t,i,text){
   const q=t.questions[i];const st=$('#saStat');$('#saGo').disabled=true;$('#saSkip').disabled=true;
@@ -2437,7 +2440,7 @@ function revealShort(t,i){
 }
 function after(t,i,cls,label){
   const q=t.questions[i];const A=$('#after');
-  const yourAns=q.type==='mcq'?`The student picked: ${q.options[t.answers[i].pick].t} (${t.answers[i].correct?'correct':'wrong'})`:`The student wrote: ${t.answers[i].text||'(skipped)'}\nGrader feedback: ${t.answers[i].feedback||''}`;
+  const yourAns=q.type==='mcq'?(t.answers[i].idk?`The student didn't know the answer and asked to see it explained.`:`The student picked: ${q.options[t.answers[i].pick].t} (${t.answers[i].correct?'correct':'wrong'})`):`The student wrote: ${t.answers[i].text||'(skipped)'}\nGrader feedback: ${t.answers[i].feedback||''}`;
   const ctx=`The student just answered this practice test question.\nQuestion: ${q.q}\n${q.type==='mcq'?'Options:\n'+q.options.map((o,k)=>`${'ABCDEFGH'[k]}. ${o.t} ${o.ok?'(CORRECT)':''} — ${o.why}`).join('\n'):'Model answer: '+q.answer}\nExplanation: ${q.explain||''}\n${yourAns}`;
   A.innerHTML=`<div class="verdict ${cls}">${label}</div><p class="ex"></p>
 <div id="qChat"></div>`;
@@ -2445,7 +2448,7 @@ function after(t,i,cls,label){
   nx.textContent=run.only?(nstep==='end'?'Done reviewing missed →':'Next missed →'):(i+1<t.questions.length||t.writing?'Next question →':(t.done?'Back to my score →':'See my score →'));
   A.querySelector('.ex').textContent=q.explain||'';
   const wrong=!t.answers[i].correct;
-  mountChat($('#qChat'),ctx,['Give me an easy way to remember it','Why is that the answer?',...(wrong?['Why is my answer wrong?']:[]),'Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
+  mountChat($('#qChat'),ctx,['Give me an easy way to remember it','Why is that the answer?',...(wrong&&!t.answers[i].idk?['Why is my answer wrong?']:[]),'Explain the concept behind it','Give me a similar question','How could this be asked differently?'],'Ask about this question',false);
   $('#nextQ').onclick=async()=>{
     if(run.only){const j=navStep(t,i,1);run.only=j==='end'?null:run.only;return runTest(run.id,j==='end'?t.questions.length:j,true)}
     if(i+1<t.questions.length)return runTest(run.id,i+1);
