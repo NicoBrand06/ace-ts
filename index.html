@@ -568,6 +568,8 @@ details.grp{overflow:clip}
 .gParts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0;align-items:center;font:600 13px var(--sans)}.gParts>b{width:100%;font-size:13px}
 .gp{display:inline-flex;gap:6px;align-items:center;padding:3px 10px 3px 4px;border-radius:999px;border:1px solid var(--line)}.gp i{font-style:normal;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff}
 .gp.ok i{background:#12a368}.gp.part i{background:#d99a00}.gp.bad i{background:#e02d3c}
+.rvH{margin:16px 0 8px}.rvList{display:flex;flex-direction:column;gap:14px}
+.rvQ{border:1px solid var(--line);border-radius:20px;padding:16px 18px;background:var(--paper)}.rvQ .qstem{font-size:19px;margin:2px 0 12px}.rvQ .verdict{font-size:18px;margin:12px 0 2px}.rvQ .opt{cursor:default}.rvQ .box{margin:8px 0}.rvChat{margin-top:8px}
 </style>
 </head>
 <body>
@@ -2368,12 +2370,33 @@ function missedIdx(t){return t.questions.map((q,i)=>i).filter(i=>{const a=t.answ
 function doneBar(t){const m=missedIdx(t).length;return `<div class="doneBar"><button class="sm" data-db="score">📊 My score</button><button class="sm" data-db="all">Review all answers</button><button class="sm" data-db="miss" ${m?'':'disabled'}>Review what I missed (${m})</button><button class="sm" data-db="retest" ${m?'':'disabled'}>Test me on what I missed</button>${t.level<3?`<button class="sm pri" data-db="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}</div>`}
 function wireDoneBar(t){$$('#testRun [data-db]').forEach(b=>b.onclick=()=>{const k=b.dataset.db,id=run.id;
   if(k==='score'){run.only=null;runTest(id,t.questions.length)}
-  else if(k==='all'){run.only=null;runTest(id,0)}
-  else if(k==='miss'){const m=missedIdx(t);if(!m.length)return;run.only=m;runTest(id,m[0],true)}
+  else if(k==='all'){run.only=null;reviewList(t,t.questions.map((q,i)=>i),'All answers')}
+  else if(k==='miss'){const m=missedIdx(t);if(!m.length)return;run.only=null;reviewList(t,m,'What I missed')}
   else if(k==='retest'){backToTests();makeTest({missed:true})}
   else if(k==='harder')makeTest({from:t})})}
 const testTop=()=>{const R=$('#testRun');if(!R)return;const y=R.getBoundingClientRect().top+scrollY-12;if(Math.abs(scrollY-y)>4)scrollTo({top:Math.max(0,y),behavior:'smooth'})};
 const toVerdict=()=>setTimeout(()=>{const n=$('#testRun .qnav');if(!n)return;const y=n.getBoundingClientRect().top+scrollY-12;scrollTo({top:Math.max(0,y),behavior:'smooth'})},60);
+
+function qCtx(t,i){const q=t.questions[i],a=t.answers[i]||{};
+  const yourAns=q.type==='mcq'?(a.idk?`The student didn't know the answer and asked to see it explained.`:(a.pick!=null&&q.options[a.pick]?`The student picked: ${q.options[a.pick].t} (${a.correct?'correct':'wrong'})`:'The student did not answer.')):`The student wrote: ${a.text||'(skipped)'}\nGrader feedback: ${a.feedback||''}`;
+  return `The student is reviewing this practice test question.\nQuestion: ${q.q}\n${q.type==='mcq'?'Options:\n'+q.options.map((o,k)=>`${'ABCDEFGH'[k]}. ${o.t} ${o.ok?'(CORRECT)':''} — ${o.why}`).join('\n'):'Model answer: '+q.answer}\nExplanation: ${q.explain||''}\n${yourAns}`}
+function reviewList(t,idx,title){
+  document.body.classList.add('inTest');const R=$('#testRun');const id=run.id;
+  const card=i=>{const q=t.questions[i],a=t.answers[i];let body='',v='';
+    if(q.type==='mcq'){body=`<div class="opts">${q.options.map((o,k)=>{const cls=o.ok?'right':(a&&k===a.pick?'wrong':'x');return `<div class="opt ${cls} ${a&&k===a.pick?'picked':''}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}<span class="why"><b>${o.ok?'Right.':'Wrong.'}</b> ${esc(o.why||'')}</span></span></div>`}).join('')}</div>`;
+      v=!a?['bad','Not answered']:a.correct?['ok','Correct']:a.idk?['bad','Didn\'t know']:['bad','Not quite']}
+    else{const sc=credit(a);body=`<div class="box"><b>Your answer.</b> ${esc(a?.text||'(no answer)')}</div>${a?.feedback?`<div class="box"><b>Feedback.</b> ${esc(a.feedback)}</div>`:''}${a?.parts?.length>1?`<div class="gParts"><b>How it was scored</b>${a.parts.map(x=>`<span class="gp ${x.credit>=1?'ok':x.credit>0?'part':'bad'}"><i>${x.credit>=1?'✓':x.credit>0?'½':'✗'}</i>${esc(x.item)}</span>`).join('')}</div>`:''}<div class="box"><b>Model answer.</b> ${esc(q.answer||'')}</div>`;
+      v=[sc>=1?'ok':sc>0?'part':'bad',(sc>=1?'Correct':sc>0?'Partly right':'Not quite')+(a?` · ${fmtN(sc)}/1`:'')]}
+    return `<article class="rvQ" data-i="${i}"><p class="muted small ui">Question ${i+1} of ${t.questions.length}${q.concept?' · '+esc(q.concept):''}</p><div class="qstem">${esc(q.q)}</div>${body}
+<div class="verdict ${v[0]}">${v[1]}</div>${q.explain?`<p class="ex">${esc(q.explain)}</p>`:''}<button class="sm ghost" data-rvask>💬 Ask about this question</button><div class="rvChat"></div></article>`};
+  R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
+${doneBar(t)}<h3 class="rvH">${esc(title)} <span class="muted small ui">${idx.length} question${idx.length===1?'':'s'} · scroll to review</span></h3>
+<div class="rvList">${idx.map(card).join('')}</div>
+<div class="row" style="justify-content:center;margin:18px 0"><button class="sm" id="rvTop">↑ Back to top</button></div>`;
+  $('#quit').onclick=backToTests;wireDoneBar(t);testTop();$('#rvTop').onclick=testTop;
+  R.querySelectorAll('[data-rvask]').forEach(b=>b.onclick=()=>{const art=b.closest('.rvQ'),i=+art.dataset.i;b.remove();
+    mountChat(art.querySelector('.rvChat'),qCtx(t,i),['Give me an easy way to remember it','Why is that the answer?',...(!t.answers[i]?.correct&&!t.answers[i]?.idk?['Why is my answer wrong?']:[]),'Explain the concept behind it','Give me a similar question'],'Ask about this question',false)});
+}
 function runTest(id,i,keep){
   document.body.classList.add('inTest');
   const only=keep?run?.only:null;
