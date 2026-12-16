@@ -143,6 +143,7 @@ window.ACE_SITE = true;
   // ---------- sync with the account ----------
   // mt[key] = when this browser last changed that doc (a delete is a change with no doc). Newer side wins per doc.
   let mt = {}, etag = ls.get('ace_etag'), dirty = ls.get('ace_dirty') === '1', pushT = null, lastPush = 0, pushing = null, lastPull = 0, offline = false;
+  const PART = 3.5e6; let lastSize = 0, lastErr = '';
   const PUSH_EVERY = 180000; // at most one upload every 3 minutes while editing (free plan: 2,000 uploads a month)
   const saveMeta = () => tx('readwrite', st => req(st.put(mt, 'meta/mt')));
   const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
@@ -153,7 +154,7 @@ window.ACE_SITE = true;
     if (localOnly || !session) return;
     if (soon) { clearTimeout(pushT); pushT = null; push(); return; }
     if (pushT) return;
-    pushT = setTimeout(() => { pushT = null; push(); }, Math.max(20000, PUSH_EVERY - (Date.now() - lastPush)));
+    pushT = setTimeout(() => { pushT = null; push(); }, Math.max(20000, PUSH_EVERY * Math.max(1, Math.ceil(lastSize / PART)) - (Date.now() - lastPush)));
   }
   async function merge(remote) {
     const rmt = remote.mt || {}, rdocs = remote.docs || {};
@@ -187,15 +188,26 @@ window.ACE_SITE = true;
           const started = Date.now();
           const docs = {};
           for (const [k, v] of await allEntries()) if (isDoc(k)) docs[k] = v;
-          const r = await api('/api/sync?op=save', await gz(JSON.stringify({ v: 1, docs, mt })), { etag });
+          const data = await gz(JSON.stringify({ v: 1, docs, mt }));
+          let r;
+          if (data.length <= PART) r = await api('/api/sync?op=save', data, { etag });
+          else { // bigger than one request allows: send it in parts, then join them
+            const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = Math.ceil(data.length / PART);
+            for (let i = 0; i < n; i++) {
+              const pr = await api(`/api/sync?op=part&id=${id}&i=${i}`, data.subarray(i * PART, (i + 1) * PART), {});
+              if (!pr.ok) throw new Error('Sync part failed: ' + (await pr.text()));
+            }
+            r = await api(`/api/sync?op=save&id=${id}&n=${n}`, new Uint8Array(0), { etag });
+          }
+          lastSize = data.length;
           if (r.status === 409) { await pull(); continue; }
-          if (!r.ok) throw new Error(await r.text());
-          etag = (await r.json()).etag || ''; ls.set('ace_etag', etag); lastPush = Date.now(); offline = false;
+          if (!r.ok) throw new Error((await r.text()) || ('HTTP ' + r.status));
+          etag = (await r.json()).etag || ''; ls.set('ace_etag', etag); lastPush = Date.now(); offline = false; lastErr = ''; ls.set('ace_synced', String(lastPush));
           setDirty(Object.values(mt).some(t => t >= started));
           if (dirty) schedule();
           return true;
         }
-      } catch (e) { console.error('sync', e); offline = true; status(); clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; push(); }, 60000); }
+      } catch (e) { console.error('sync', e); offline = true; lastErr = String(e.message || e).slice(0, 160); status(); clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; push(); }, 60000); }
       finally { pushing = null; }
       return false;
     })();
@@ -206,9 +218,11 @@ window.ACE_SITE = true;
     n.style.color = '';
     if (localOnly) { n.textContent = 'Saved in this browser'; return; }
     if (!session) return;
-    n.textContent = offline ? 'Offline · saved here' : dirty ? 'Saved · syncing soon' : 'Synced to your account';
-    n.dataset.tip = `Signed in as ${session.user}. Changes save in this browser instantly and sync to your account every few minutes (and when you leave), so they're on every device you sign in on.` + (offline ? ' The last sync failed; it will retry.' : '');
-    const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent;
+    n.textContent = offline ? 'Not synced · saved here' : dirty ? 'Saved · syncing soon' : 'Synced to your account';
+    n.dataset.tip = `Signed in as ${session.user}. Changes save in this browser instantly and sync to your account every few minutes (and when you leave), so they're on every device you sign in on.` + (offline ? ' The last sync failed (' + (lastErr || 'no connection') + '); it will retry. Other devices won\'t see new changes until it works.' : '');
+    const last = +ls.get('ace_synced') || 0;
+    if (offline) n.style.color = '#ffb37a';
+    const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent + (last ? ' · last synced ' + new Date(last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') + (offline && lastErr ? ' · ' + lastErr : '');
   }
   window.aceStatus = status;
   async function clearLocal() { await tx('readwrite', st => req(st.clear())); mt = {}; etag = ''; ls.set('ace_etag', ''); setDirty(false); }
