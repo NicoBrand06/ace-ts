@@ -282,6 +282,25 @@ pre.prompt{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line
 .cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:16px}
 .ccard{display:flex;flex-direction:column;text-align:left;padding:0;border:1px solid var(--line);border-radius:22px;background:var(--paper);overflow:hidden;cursor:pointer;box-shadow:var(--shadow);transition:transform .12s;color:var(--ink)}
 .ccard:hover{transform:translateY(-2px)}
+.ccWrap{position:relative;display:flex}.ccWrap>.ccard{flex:1}
+.cDots{position:absolute;z-index:2;top:10px;right:10px;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:0;background:rgba(0,0,0,.28);color:#fff;font:800 18px/1 var(--sans);display:grid;place-items:center;cursor:pointer}
+.cDots:hover{background:rgba(0,0,0,.45)}
+.cls{position:relative}#sets .cls>.cDots{position:absolute;top:26px;right:6px;left:auto;transform:translateY(-50%);width:28px!important;height:28px;min-height:0;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--mute);font-size:16px;display:grid!important;flex:none}
+#sets .cls>.cDots:hover{background:var(--blueBg)!important;color:var(--ink)}
+.cls>button[data-c]{padding-right:34px!important}
+.cMenu{position:fixed;z-index:60;background:var(--paper);border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:8px;display:flex;flex-direction:column;gap:6px;min-width:210px}
+.cMenu b{font:700 13px var(--sans);color:var(--mute);padding:4px 6px}
+.cMenu button{text-align:left;width:100%}
+.hold{position:relative;overflow:hidden;isolation:isolate;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.hold::before{content:'';position:absolute;inset:0;width:var(--p,0%);background:color-mix(in srgb,var(--hc,#ff6a3d) 35%,transparent);z-index:-1;pointer-events:none}
+.hold.arc{--hc:#3b4bff}
+.hold.nudge{animation:holdNudge .35s}
+@keyframes holdNudge{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.trRow{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-family:var(--sans)}
+.trRow>span{flex:1;min-width:140px}.trRow{flex-wrap:wrap}.trRow small{display:block;color:var(--mute);font-size:12px}
+.trRow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.aceToast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:70;background:#0d1330;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;display:flex;gap:10px;align-items:center;font:600 14px var(--sans);box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.aceToast button{background:#fff;color:#0d1330;border:0}
 .ccard .cover{height:92px;position:relative;background:radial-gradient(circle at 80% 20%,color-mix(in srgb,var(--cc) 40%,#fff) 0 18%,transparent 19%),radial-gradient(circle at 15% 110%,color-mix(in srgb,var(--cc) 70%,#000) 0 30%,transparent 31%),linear-gradient(135deg,var(--cc),color-mix(in srgb,var(--cc) 55%,#0b0d18))}
 .ccard .ini{position:absolute;left:16px;bottom:-18px;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--paper);color:var(--ink);font:800 16px var(--sans);box-shadow:var(--shadow)}
 .ccard .cbody{display:flex;flex-direction:column;gap:4px;padding:28px 16px 16px;font-family:var(--sans)}
@@ -647,7 +666,7 @@ details.grp{overflow:clip}
 <section id="noteView" class="hidden">
 <div class="row" style="justify-content:space-between;align-items:center">
 <button class="crumb" id="nvBack">← Class</button>
-<div class="row"><span class="muted small ui" id="nvSaved"></span><button class="sm" id="nvToMat" title="Save this note's text as class material so study guides, flashcards and practice tests use it">Use in study guides</button><button class="sm ghost" id="nvDel">Delete</button></div>
+<div class="row"><span class="muted small ui" id="nvSaved"></span><button class="sm" id="nvToMat" title="Save this note's text as class material so study guides, flashcards and practice tests use it">Use in study guides</button><button class="sm ghost hold" id="nvDel">Hold to delete</button></div>
 </div>
 <input id="nvTitle" class="nvTitle" aria-label="Note title" placeholder="Untitled note">
 <div id="nvDoc" class="hidden">
@@ -722,7 +741,7 @@ details.grp{overflow:clip}
 <h2 id="cvName"></h2>
 <details class="infobox" id="cvBox"><summary><span>Class notes</span><span class="prev" id="cvPrev"></span></summary><div class="ib" id="cvInfo"></div><div class="row" style="padding:0 14px 12px"><button class="sm" id="cvEdit">Edit</button></div></details>
 </div>
-<div class="row"><button class="sm pri" id="cvAdd">+ Add files</button><button class="sm" id="editClass">Edit class</button><button class="sm ghost" id="delClass">Delete</button></div>
+<div class="row"><button class="sm pri" id="cvAdd">+ Add files</button><button class="sm" id="editClass">Edit class</button><button class="sm hold arc" id="arcClass">Hold to archive</button><button class="sm ghost hold" id="delClass">Hold to delete</button></div>
 </div>
 <div class="tabs" id="cTabs">
 <button data-tab="ctests">Quizzes &amp; exams</button>
@@ -810,7 +829,7 @@ details.grp{overflow:clip}
 <div style="flex:1 1 300px">
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
 </div>
-<div class="row"><button class="sm" id="shareSet">🔗 Share</button><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost" id="delSet">Delete</button></div>
+<div class="row"><button class="sm" id="shareSet">🔗 Share</button><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost hold" id="delSet">Hold to delete</button></div>
 </div>
 <div class="tabs" id="sTabs">
 <button data-tab="mat">What's on it</button>
@@ -962,7 +981,7 @@ details.grp{overflow:clip}
 <div class="setRow"><span>Confetti<small>Celebrate scores of 90% and up</small></span><button class="tog" data-tog="confetti" aria-label="Confetti"></button></div>
 <div class="setRow"><span>Reduce motion<small>Turn off animations</small></span><button class="tog" data-tog="motion" aria-label="Reduce motion"></button></div>
 <div class="setRow"><span>Start flashcards definition-first</span><button class="tog" data-tog="defFirst" aria-label="Definition first"></button></div>
-<p class="muted small" style="margin-top:14px">Settings are saved with your classes.</p>
+<h3>Archived classes</h3><p class="muted small" style="margin:0 0 4px">Old classes you're not taking anymore. They're hidden from your home page but nothing is deleted.</p><div id="arcList"></div><h3>Trash</h3><p class="muted small" style="margin:0 0 4px">Deleted things stay here for 7 days, then they're gone for good.</p><div id="trList"></div><p class="muted small" style="margin-top:14px">Settings are saved with your classes.</p>
 </aside>
 <div class="timer hidden" id="timer"><span class="tmPie" id="tmPie" aria-hidden="true"></span><span id="tmLbl">Focus</span><span class="tm" id="tmT">25:00</span><button class="sm" id="tmGo">Start</button><button class="sm ghost" id="tmReset" aria-label="Reset timer">↺</button></div>
 <button id="gcBtn" class="gcBtn" aria-expanded="false">💬 Ask Claude anything</button>
@@ -1015,10 +1034,58 @@ function dueText(date){if(!date)return '';const [y,m,d]=date.split('-').map(Numb
 
 // ---------- storage ----------
 let db=null, me=null;
-const S={classes:{},sets:{},mats:{},tests:{},notes:{},prefs:{}};
+const S={classes:{},sets:{},mats:{},tests:{},notes:{},prefs:{},trash:{}};
 const col=n=>db.collection('data/users/'+me+'/lists/'+n);
 async function save(kind,id,data){S[kind][id]=data;if(!db)return;try{await col(kind).doc(id).set(data)}catch(e){console.error(e);note('Could not save: '+(e.message||e.code),true)}}
 async function remove(kind,id){delete S[kind][id];if(!db)return;try{await col(kind).doc(id).delete()}catch(e){console.error(e)}}
+// ---------- trash, archive, hold-to-confirm ----------
+const TRASH_DAYS=7;
+const liveC=id=>S.classes[id]&&!S.classes[id].archived;
+// move docs to the trash as one group, so they come back together
+async function toTrash(what,label,items){const g=uid(),at=Date.now();let i=0;
+  for(const [kind,id] of items){const data=S[kind]?.[id];if(!data)continue;await save('trash',g+'_'+(i++),{g,what,label,at,kind,id,data});await remove(kind,id)}
+  renderTrash();toast(`${what} moved to Trash`,()=>restoreTrash(g));return g}
+async function restoreTrash(g){const items=Object.entries(S.trash).filter(([,t])=>t.g===g);
+  for(const [k,t] of items){await save(t.kind,t.id,t.data);await remove('trash',k)}
+  renderTrash();renderArc();if(curC&&!S.classes[curC])curC=null;if(!$('#homeView').classList.contains('hidden')||!curC)openHome();else renderSide()}
+async function purgeTrash(g){const old=Date.now()-TRASH_DAYS*864e5;for(const [k,t] of Object.entries(S.trash))if(g?t.g===g:(t.at||0)<old)await remove('trash',k);renderTrash()}
+function trashGroups(){const m=new Map();for(const t of Object.values(S.trash)){if(!m.has(t.g))m.set(t.g,{g:t.g,what:t.what,label:t.label,at:t.at,n:0});m.get(t.g).n++}return [...m.values()].sort((a,b)=>b.at-a.at)}
+function renderTrash(){const el=$('#trList');if(!el)return;const gs=trashGroups();
+  el.innerHTML=gs.map(x=>{const left=Math.max(1,Math.ceil((x.at+TRASH_DAYS*864e5-Date.now())/864e5));
+    return `<div class="trRow"><span><b>${esc(unnum(x.label||'Untitled'))}</b><small>${esc(x.what)} · deleted ${relTime(x.at)} · gone in ${left} day${left===1?'':'s'}</small></span><button class="sm" data-trback="${esc(x.g)}">Restore</button><button class="sm ghost hold" data-trgone="${esc(x.g)}" title="Hold to delete forever">Delete now</button></div>`}).join('')||'<p class="muted small">Trash is empty.</p>'}
+function renderArc(){const el=$('#arcList');if(!el)return;const ids=Object.keys(S.classes).filter(id=>S.classes[id].archived);
+  el.innerHTML=ids.map(id=>{const c=S.classes[id];return `<div class="trRow"><span><b>${esc(unnum(c.name))}</b><small>${esc(c.term||'No term')} · archived ${relTime(c.archivedAt)}</small></span><button class="sm" data-unarc="${esc(id)}">Unarchive</button></div>`}).join('')||'<p class="muted small">No archived classes.</p>'}
+function classItems(id){const it=[];for(const s of classSets(id)){for(const t of setTests(s.id))it.push(['tests',t.id]);it.push(['sets',s.id])}for(const m of classMats(id))it.push(['mats',m.id]);for(const n of classNotes(id))it.push(['notes',n.id]);it.push(['classes',id]);return it}
+async function trashClass(id){const name=S.classes[id]?.name;if(curC===id){curC=null;cur=null}await toTrash('Class',name,classItems(id));openHome()}
+async function archiveClass(id,on){const c=S.classes[id];if(!c)return;c.archived=!!on;c.archivedAt=on?Date.now():0;await save('classes',id,c);renderArc();
+  if(on){if(curC===id){curC=null;cur=null}openHome();toast('Class archived (find it in Settings)',()=>archiveClass(id,false))}else{renderSide();if(!$('#homeView').classList.contains('hidden'))openHome()}}
+let toastT=null;
+function toast(msg,undo){$('.aceToast')?.remove();clearTimeout(toastT);const t=document.createElement('div');t.className='aceToast';t.setAttribute('role','status');t.innerHTML=`<span>${esc(msg)}</span>`;
+  if(undo){const b=document.createElement('button');b.className='sm';b.textContent='Undo';b.onclick=()=>{t.remove();undo()};t.append(b)}
+  document.body.append(t);toastT=setTimeout(()=>t.remove(),6000)}
+// Any button with class "hold" must be pressed and held; when full it fires a "held" event instead of a click.
+{const HOLD_MS=900;let hb=null,t0=0,raf=0,fired=null;
+  const stop=()=>{cancelAnimationFrame(raf);if(hb)hb.style.setProperty('--p','0%');hb=null};
+  const tick=()=>{if(!hb)return;const p=Math.min(1,(performance.now()-t0)/HOLD_MS);hb.style.setProperty('--p',p*100+'%');
+    if(p>=1){const b=hb;stop();fired=b;b.dispatchEvent(new CustomEvent('held',{bubbles:true}));return}raf=requestAnimationFrame(tick)};
+  const start=b=>{stop();hb=b;t0=performance.now();raf=requestAnimationFrame(tick)};
+  document.addEventListener('pointerdown',e=>{const b=e.target.closest('.hold');if(!b||e.button>0||b.disabled)return;start(b)});
+  for(const ev of ['pointerup','pointercancel'])document.addEventListener(ev,stop);
+  document.addEventListener('pointerout',e=>{if(hb&&e.target.closest('.hold')===hb&&!hb.contains(e.relatedTarget))stop()});
+  document.addEventListener('keydown',e=>{const b=e.target.closest?.('.hold');if(!b||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();if(!e.repeat)start(b)});
+  document.addEventListener('keyup',e=>{if(e.key==='Enter'||e.key===' ')stop()});
+  document.addEventListener('contextmenu',e=>{if(e.target.closest('.hold'))e.preventDefault()});
+  document.addEventListener('click',e=>{const b=e.target.closest('.hold');if(!b)return;e.preventDefault();e.stopImmediatePropagation();
+    if(fired===b){fired=null;return}b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');
+    const o=b.dataset.tipo??(b.dataset.tipo=b.textContent);if(o.length>2&&!/^Hold/.test(o)){b.textContent='Hold to '+o.toLowerCase();setTimeout(()=>{b.textContent=o},1400)}},true)}
+// class ⋮ menu
+function classMenu(btn,id){$('#cMenu')?.remove();const c=S.classes[id];if(!c)return;const m=document.createElement('div');m.className='cMenu';m.id='cMenu';
+  m.innerHTML=`<b>${esc(unnum(c.name))}</b><button class="sm" data-cmo>Open</button><button class="sm hold arc" data-cmarc>Hold to archive</button><button class="sm ghost hold" data-cmdel>Hold to delete</button>`;
+  document.body.append(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(r.bottom+6,innerHeight-m.offsetHeight-8)+'px';m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';
+  const close=()=>{m.remove();document.removeEventListener('pointerdown',out,true)};const out=e=>{if(!m.contains(e.target)&&e.target!==btn)close()};setTimeout(()=>document.addEventListener('pointerdown',out,true));
+  m.querySelector('[data-cmo]').onclick=()=>{close();openClass(id)};
+  m.addEventListener('held',e=>{close();if(e.target.matches('[data-cmarc]'))archiveClass(id,true);else trashClass(id)})}
+document.addEventListener('click',e=>{const d=e.target.closest('.cDots');if(!d)return;e.preventDefault();e.stopPropagation();if($('#cMenu'))$('#cMenu').remove();else classMenu(d,d.dataset.cm)},true);
 function note(t,bad){const n=$('#saveNote');n.textContent=t;n.style.color=bad?'#ff9a7a':''}
 
 let curC=null, cur=null, sample=null, imagesOk=false;
@@ -1063,14 +1130,15 @@ async function boot(){
   try{const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(d&&u){me=await u.id();db=d}}catch(e){console.error(e)}
   if(!db){note('Not saving (sign in to keep your classes)',true);render();return}
   note('Loading…');
-  try{for(const k of ['classes','sets','mats','tests','notes','prefs']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}if(window.aceStatus){window.aceStatus()}else{note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}}
+  try{for(const k of ['classes','sets','mats','tests','notes','prefs','trash']){const snap=await col(k).get();for(const d of snap.docs)S[k][d.id]=JSON.parse(JSON.stringify(d.data()))}if(window.aceStatus){window.aceStatus()}else{note(window.ACE_SITE?'Saved in this browser':'Saved to your account');$('#saveNote').dataset.tip=window.ACE_SITE?'Everything saves automatically, but only in this browser on this device. Use Back up to keep a copy or move to another device.':'Your classes, tests, notes and progress save automatically to your Claude account, so they follow you to any device.'}}
   catch(e){console.error(e);note('Could not load saved classes',true)}
   if(S.prefs.me){Object.assign(PREFS,S.prefs.me);try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs()}
   try{const nn=localStorage.getItem('ace_new_name');if(nn){if(!PREFS.name){PREFS.name=nn;savePrefs()}localStorage.setItem('ace_new_name','')}}catch(e){}
   greet();
   for(const t of Object.values(S.tests))if(t.writing)t.writing=false;
   await migrate();
-  const first=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
+  purgeTrash();
+  const first=Object.keys(S.classes).filter(liveC).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0))[0];
   if(first)openHome();else render();
   try{const sh=new URLSearchParams(location.search).get('share');if(sh&&window.aceShare)openShare(sh)}catch(e){}
 }
@@ -1123,9 +1191,9 @@ const KIND={syllabus:'Syllabus',material:'Material',example:'Old exam'};
 // ---------- sidebar & views ----------
 function render(){renderSide()}
 function renderSide(){$('#homeBtn')?.classList.remove('on');
-  const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[a].created||0)-(S.classes[b].created||0));
+  const ids=Object.keys(S.classes).filter(id=>liveC(id)||id===curC).sort((a,b)=>(S.classes[a].created||0)-(S.classes[b].created||0));
   $('#sets').innerHTML=ids.map(id=>{const c=S.classes[id];const ts=classSets(id);const on=id===curC;
-    return `<div class="cls"><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(unnum(c.name))}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
+    return `<div class="cls"><button class="cDots" data-cm="${esc(id)}" aria-label="Class options" title="Archive or delete">⋮</button><button data-c="${esc(id)}" class="${on&&!cur?'on':''}"><span class="ic" style="background:${COLORS[(c.color||0)%COLORS.length]}">${esc((c.name||'?').trim().slice(0,2).toUpperCase())}</span><span>${esc(unnum(c.name))}<small>${esc(c.term||'')}${c.term?' · ':''}${ts.length} test${ts.length===1?'':'s'}</small></span></button>
 ${on&&ts.length?`<div class="tl2">${ts.map(t=>{const d=dueText(t.date);return `<button data-s="${esc(t.id)}" class="${t.id===cur?'on':''}">${esc(unnum(t.name))}${d?`<small class="${d.soon?'due soon':''}">${esc(d.txt)}</small>`:''}</button>`}).join('')}</div>`:''}${on?sideTree(id):''}</div>`}).join('')||'<p class="muted small">No classes yet.</p>';
 }
 $('#sets').addEventListener('toggle',e=>{const d=e.target;if(!d.dataset?.tf)return;if(d.open)sideOpen.add(d.dataset.tf);else sideOpen.delete(d.dataset.tf)},true);
@@ -1137,11 +1205,11 @@ $('#sets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 function show(v){if(v!=='noteView'&&rec)stopRec();document.body.classList.toggle('noteMode',v==='noteView');for(const x of ['empty','homeView','importView','classView','setView','noteView'])$('#'+x).classList.toggle('hidden',x!==v)}
 function relTime(t){if(!t)return '';const d=Math.round((Date.now()-t)/864e5);return d<=0?'today':d===1?'yesterday':d<30?d+' days ago':new Date(t).toLocaleDateString()}
 function openHome(){curC=null;cur=null;renderSide();show('homeView');$('#homeBtn').classList.add('on');
-  const ids=Object.keys(S.classes).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0));
+  const ids=Object.keys(S.classes).filter(liveC).sort((a,b)=>(S.classes[b].updated||0)-(S.classes[a].updated||0));
   $('#cgrid').innerHTML=ids.map(id=>{const c=S.classes[id],ts=classSets(id),gs=matGroups(id),col=COLORS[(c.color||0)%COLORS.length];
     const next=ts.map(t=>({t,d:dueText(t.date)})).filter(x=>x.d&&!/ago/.test(x.d.txt)).sort((a,b)=>(a.t.date>b.t.date?1:-1))[0];
-    return `<button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc(c.emoji||unnum(c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(unnum(c.name))}</b><small>${esc(c.term||'No term set')}</small>
-<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>🧪 ${ts.length} test${ts.length===1?'':'s'}</span>${classNotes(id).length?`<span>📝 ${classNotes(id).length} note${classNotes(id).length===1?'':'s'}</span>`:''}</span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(unnum(next.t.name))}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
+    return `<div class="ccWrap"><button class="cDots" data-cm="${esc(id)}" aria-label="Class options" title="Archive or delete">⋮</button><button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc(c.emoji||unnum(c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(unnum(c.name))}</b><small>${esc(c.term||'No term set')}</small>
+<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>🧪 ${ts.length} test${ts.length===1?'':'s'}</span>${classNotes(id).length?`<span>📝 ${classNotes(id).length} note${classNotes(id).length===1?'':'s'}</span>`:''}</span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(unnum(next.t.name))}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button></div>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
 }
 $('#homeBtn').onclick=openHome;
 $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(!b)return;if(b.id==='cgAdd')$('#newClass').click();else openClass(b.dataset.c)});
@@ -1165,8 +1233,8 @@ $('#editClass').onclick=()=>{const c=S.classes[curC];
   dialog('Edit class',`<label for="eN">Class name</label><input id="eN" value="${esc(c.name)}"><div style="height:10px"></div><label for="eT">Term</label><input id="eT" value="${esc(c.term||'')}" placeholder="Spring 2027"><div style="height:10px"></div><label>Cover</label><div class="cvCols" id="eCols">${COLORS.map((x,i)=>`<button type="button" class="pc ${i===(c.color||0)%COLORS.length?'on':''}" data-cc="${i}" style="background:${x}" aria-label="Cover color ${i+1}"></button>`).join('')}<input id="eE" maxlength="4" style="width:150px;margin-left:8px" placeholder="Emoji, like 🧬" value="${esc(c.emoji||'')}" aria-label="Cover emoji"></div><div style="height:10px"></div><label for="eI">About the class and professor</label><textarea id="eI" rows="5">${esc(c.info||'')}</textarea>`,'Save',async()=>{
     c.name=$('#eN').value.trim()||c.name;c.term=$('#eT').value.trim();c.emoji=$('#eE').value.trim();const on=$('#eCols .pc.on');if(on)c.color=+on.dataset.cc;c.info=$('#eI').value.trim();await touchC();openClass(curC)})};
 $('#dlgB').addEventListener('click',e=>{const b=e.target.closest('[data-cc]');if(!b)return;$$('#eCols .pc').forEach(x=>x.classList.toggle('on',x===b))});
-$('#delClass').onclick=()=>dialog('Delete this class?',`<p>“${esc(unnum(S.classes[curC].name))}” and everything in it (material, tests, study guides, practice tests) will be removed.</p>`,'Delete',async()=>{
-  const id=curC;for(const s of classSets(id)){for(const t of setTests(s.id))await remove('tests',t.id);await remove('sets',s.id)}for(const m of classMats(id))await remove('mats',m.id);await remove('classes',id);curC=null;cur=null;renderSide();show('empty')});
+$('#delClass').addEventListener('held',()=>trashClass(curC));
+$('#arcClass').addEventListener('held',()=>archiveClass(curC,true));
 function dialog(t,body,yes,fn){$('#dlgT').textContent=t;$('#dlgB').innerHTML=body;$('#dlgYes').textContent=yes;$('#dlg').classList.remove('hidden');
   $('#dlgYes').onclick=async()=>{$('#dlg').classList.add('hidden');await fn()};$('#dlgNo').onclick=()=>$('#dlg').classList.add('hidden')}
 
@@ -1237,7 +1305,7 @@ function renderMats(){
   const order=['Syllabus','Lectures','Readings','Assignments','Notes','Old exams'];const ICON={Syllabus:'📋',Lectures:'🎓',Readings:'📚',Assignments:'✏️',Notes:'🗒️','Old exams':'📝'};
   const open=matOpen[curC]||(matOpen[curC]=new Set(order));
   $('#matList').innerHTML=order.map(k=>{const xs=gs.filter(g=>fk(g)===k);if(!xs.length)return '';
-    return `<details class="fold" data-f="${k}" ${open.has(k)?'open':''}><summary>${ICON[k]} ${k}<span>${xs.length}</span></summary>`+xs.map(g=>`<div class="mat" data-mg="${esc(g.id)}"><span class="nm">${esc(unnum(g.name))}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><select class="mv" data-mv="${esc(g.id)}" aria-label="Move ${esc(unnum(g.name))} to folder">${order.map(o=>`<option ${o===k?'selected':''}>${o}</option>`).join('')}</select><button class="sm ghost" data-del="${esc(g.id)}" aria-label="Remove ${esc(unnum(g.name))}">✕</button></div>`).join('')+'</details>'}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
+    return `<details class="fold" data-f="${k}" ${open.has(k)?'open':''}><summary>${ICON[k]} ${k}<span>${xs.length}</span></summary>`+xs.map(g=>`<div class="mat" data-mg="${esc(g.id)}"><span class="nm">${esc(unnum(g.name))}</span><span class="muted small ui">${Math.max(1,Math.round(g.t.length/1000))}k</span><select class="mv" data-mv="${esc(g.id)}" aria-label="Move ${esc(unnum(g.name))} to folder">${order.map(o=>`<option ${o===k?'selected':''}>${o}</option>`).join('')}</select><button class="sm ghost hold" data-del="${esc(g.id)}" aria-label="Hold to remove ${esc(unnum(g.name))}" title="Hold to delete">✕</button></div>`).join('')+'</details>'}).join('')||'<p class="muted">Nothing yet. Start with the syllabus.</p>';
   if(curC&&!cur)renderSide();
 }
 const matOpen={};
@@ -1252,9 +1320,8 @@ $('#matList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('de
 $('#matList').addEventListener('change',async e=>{const sel=e.target.closest('[data-mv]');if(!sel)return;const g=sel.dataset.mv,v=sel.value;
   const kind=v==='Syllabus'?'syllabus':v==='Old exams'?'example':'material',folder=kind==='material'?v:'';
   for(const m of classMats(curC))if((m.group||m.id)===g){m.kind=kind;m.folder=folder;await save('mats',m.id,m)}await touchC();renderMats();renderClassTests()});
-$('#matList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const g=b.dataset.del;const name=matGroups(curC).find(x=>x.id===g)?.name;
-  dialog('Remove this file?',`<p>“${esc(name)}” will be removed from the class and from every test that uses it.</p>`,'Remove',async()=>{
-    for(const m of classMats(curC))if((m.group||m.id)===g)await remove('mats',m.id);await touchC();renderMats();renderClassTests()})});
+$('#matList').addEventListener('held',async e=>{const b=e.target.closest('[data-del]');if(!b)return;const g=b.dataset.del;const name=matGroups(curC).find(x=>x.id===g)?.name;
+  await toTrash('File',name,classMats(curC).filter(m=>(m.group||m.id)===g).map(m=>['mats',m.id]));await touchC();renderMats();renderClassTests()});
 async function addMaterial(name,text,kind,folder){
   if(String(kind).startsWith('f:')){folder=kind.slice(2);kind='material'}
   text=text.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
@@ -1402,8 +1469,7 @@ async function touch(){const s=S.sets[cur];s.updated=Date.now();await save('sets
 $('#editSet').onclick=()=>{const s=S.sets[cur];
   dialog('Edit test',`<label for="eN">Name</label><input id="eN" value="${esc(s.name)}"><div style="height:10px"></div><div class="grid2"><div><label for="eTy">Type</label><select id="eTy">${['Quiz','Midterm','Final','Exam','Other'].map(t=>`<option ${t===s.type?'selected':''}>${t}</option>`).join('')}</select></div><div><label for="eD">Date</label><input id="eD" type="date" value="${esc(s.date||'')}"></div></div><div style="height:10px"></div><label for="eI">What's on it and what's it like?</label><textarea id="eI" rows="5">${esc(s.info||'')}</textarea>`,'Save',async()=>{
     s.name=$('#eN').value.trim()||s.name;s.type=$('#eTy').value;s.date=$('#eD').value;s.info=$('#eI').value.trim();await touch();openSet(cur)})};
-$('#delSet').onclick=()=>dialog('Delete this test?',`<p>“${esc(unnum(S.sets[cur].name))}”, its study guide and practice tests will be removed. The class material stays.</p>`,'Delete',async()=>{
-  const id=cur;for(const t of setTests(id))await remove('tests',t.id);await remove('sets',id);openClass(curC,'ctests')});
+$('#delSet').addEventListener('held',async()=>{const id=cur;await toTrash('Test',S.sets[id].name,[...setTests(id).map(t=>['tests',t.id]),['sets',id]]);cur=null;openClass(curC,'ctests')});
 function renderInc(){
   const s=S.sets[cur];const gs=matGroups(curC);const inc=new Set(s.include||[]);
   const on=gs.filter(g=>g.kind==='syllabus'||inc.has(g.id));const chars=on.reduce((a,g)=>a+g.t.length,0);
@@ -1692,7 +1758,7 @@ $('#nvBack').onclick=async()=>{await stopRec();await nFlush();stopMic();const c=
 $('#nvTitle').oninput=()=>{S.notes[curN].title=$('#nvTitle').value;nTouch()};
 $('#aiUndo').onclick=async()=>{const n=S.notes[curN];if(!n)return;const back=n.from,c=n.classId;await remove('notes',curN);curN=null;if(back&&S.notes[back])openNote(back);else openClass(c,'cnotes')};
 $('#aiKeep').onclick=()=>{const n=S.notes[curN];if(!n)return;n.kept=true;nTouch();$('#aiBar').classList.add('hidden')};
-$('#nvDel').onclick=()=>dialog('Delete this note?','<p>This can\'t be undone.</p>','Delete',async()=>{const c=S.notes[curN].classId;await remove('notes',curN);curN=null;openClass(c,'cnotes')});
+$('#nvDel').addEventListener('held',async()=>{const n=S.notes[curN],c=n.classId,id=curN;curN=null;await toTrash('Note',n.title||'Untitled note',[['notes',id]]);openClass(c,'cnotes')});
 $('#nvToMat').onclick=async()=>{const n=S.notes[curN];let text=n.type==='doc'?cardsText(n):Object.entries(n.ann||{}).map(([p,a])=>(a.texts||[]).map(t=>`Page ${+p+1}: ${t.t}`).join('\n')).join('\n');
   if(!text.trim()){$('#nvSaved').textContent='Nothing to add yet';return}
   target='class';const prev=matGroups(n.classId).find(g=>g.id===n.matGroup);if(prev)for(const m of classMats(n.classId))if((m.group||m.id)===prev.id)await remove('mats',m.id);
@@ -2276,7 +2342,10 @@ function applyPrefs(){const r=document.documentElement;
   if(typeof fcBackFirst!=='undefined'&&!fcBackFirstTouched){fcBackFirst=!!PREFS.defFirst;const b=$('#fcSide');if(b){b.setAttribute('aria-pressed',fcBackFirst);b.textContent=fcBackFirst?'Term first':'Definition first'}}}
 let fcBackFirstTouched=false;
 function savePrefs(){try{localStorage.setItem('ace-prefs',JSON.stringify(PREFS))}catch(e){}applyPrefs();save('prefs','me',{...PREFS})}
-$('#setOpen').onclick=()=>$('#setPanel').classList.toggle('hidden');$('#setX').onclick=()=>$('#setPanel').classList.add('hidden');
+$('#setOpen').onclick=()=>{$('#setPanel').classList.toggle('hidden');renderTrash();renderArc()};
+$('#trList').addEventListener('click',e=>{const b=e.target.closest('[data-trback]');if(b)restoreTrash(b.dataset.trback)});
+$('#trList').addEventListener('held',e=>{const b=e.target.closest('[data-trgone]');if(b)purgeTrash(b.dataset.trgone)});
+$('#arcList').addEventListener('click',e=>{const b=e.target.closest('[data-unarc]');if(b)archiveClass(b.dataset.unarc,false)});$('#setX').onclick=()=>$('#setPanel').classList.add('hidden');
 $('#setPanel').addEventListener('click',e=>{let b=e.target.closest('button');const row=e.target.closest('.setRow');if(!b&&row)b=row.querySelector('[data-tog]');if(!b)return;const g=b.closest('[data-set]');
   if(g){PREFS[g.dataset.set]=b.dataset.v;savePrefs()}else if(b.dataset.tog){PREFS[b.dataset.tog]=!PREFS[b.dataset.tog];savePrefs()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#setPanel').classList.add('hidden')});
@@ -2395,12 +2464,13 @@ function renderTests(){
   $('#genMissed').classList.toggle('hidden',!missedConcepts().length);
   $('#testList').innerHTML=ts.map(t=>{const s=scoreOf(t);
     return `<div class="tl"><span class="lvl l${t.level}">${LV[t.level]}</span><span class="nm">${esc(unnum(t.title))}<br><span class="muted small">${new Date(t.created).toLocaleDateString()} · ${t.writing?'Still being written · ':''}${t.done?`Score ${fmtN(s.got)}/${s.total} (${Math.round(100*s.got/s.total)}%)`:`${s.answered} of ${s.total} answered`}</span></span>
-<button class="sm" data-run="${esc(t.id)}">${t.done?'Review':'Continue'}</button>${t.done?`<button class="sm" data-retake="${esc(t.id)}">Retake</button>`:''}<button class="sm ghost" data-deltest="${esc(t.id)}" aria-label="Delete practice test">✕</button></div>`}).join('')||'<p class="muted">None yet.</p>';
+<button class="sm" data-run="${esc(t.id)}">${t.done?'Review':'Continue'}</button>${t.done?`<button class="sm" data-retake="${esc(t.id)}">Retake</button>`:''}<button class="sm ghost hold" data-deltest="${esc(t.id)}" aria-label="Hold to delete practice test" title="Hold to delete">✕</button></div>`}).join('')||'<p class="muted">None yet.</p>';
 }
 $('#testList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.run){const t=S.tests[b.dataset.run];runTest(b.dataset.run,t.done?-1:Object.keys(t.answers).length)}
   if(b.dataset.retake){const t=S.tests[b.dataset.retake];t.answers={};t.done=false;await save('tests',b.dataset.retake,t);runTest(b.dataset.retake,0)}
-  if(b.dataset.deltest){await remove('tests',b.dataset.deltest);renderTests()}});
+});
+$('#testList').addEventListener('held',async e=>{const b=e.target.closest('[data-deltest]');if(!b)return;const t=S.tests[b.dataset.deltest];await toTrash('Practice test',(t.title||'Practice test')+(S.sets[t.setId]?' · '+unnum(S.sets[t.setId].name):''),[['tests',b.dataset.deltest]]);renderTests()});
 
 let run=null;
 function backToTests(){document.body.classList.remove('inTest');$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
