@@ -603,7 +603,7 @@ details.grp{overflow:clip}
 </style>
 </head>
 <body>
-<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">⚙ Settings</button></div><div class="row">
+<header class="top"><div class="hdrR" id="hdrR"><span id="saveNote" tabindex="0">Connecting…</span><button class="sm setBtn" id="setOpen" aria-label="Settings">Settings</button></div><div class="row">
 <div class="brand">
 <h1>Ace<mark>.dat</mark></h1>
 <p class="greet" id="greet" aria-live="polite"></p>
@@ -629,7 +629,7 @@ details.grp{overflow:clip}
 <aside>
 <button class="sideX" id="sideX" title="Hide the sidebar" aria-label="Hide the sidebar">⟨</button>
 <h3>Your classes</h3>
-<button class="homeBtn" id="homeBtn">▦ All classes</button>
+<button class="homeBtn" id="homeBtn">All classes</button>
 <div id="sets"></div>
 <button class="pri" id="newClass" style="width:100%">+ New class</button>
 <div class="imp"><button id="impClass">Import a class</button><span class="tip"><button type="button" id="impTipBtn" aria-label="What does Import a class do?" aria-describedby="impTip">i</button><span class="bubble" role="tooltip" id="impTip">Already studied for this class in a Claude chat? Ask that chat to compile everything (class, tests, topics, slides, old questions, what you got wrong) into one file, then import it. Ace.dat turns it into a class with its tests, material and weak spots ready to go.</span></span></div>
@@ -681,13 +681,13 @@ details.grp{overflow:clip}
 <div id="nvDoc" class="hidden">
 <div class="ntb" id="ntb">
 <div class="recWrap"><button id="nvRec" title="Record the lecture. Each note you send is linked to that moment in the audio." aria-haspopup="true"><span class="recDot"></span> Record</button>
-<div class="recMenu hidden" id="recMenu" role="menu"><b>In person</b><button data-src="mic" role="menuitem">🎙 Microphone</button><b>Online class</b><button data-src="screen" role="menuitem">🖥 Screen audio</button><button data-src="both" role="menuitem">🖥 Screen audio + mic</button></div></div>
+<div class="recMenu hidden" id="recMenu" role="menu"><b>In person</b><button data-src="mic" role="menuitem">Microphone</button><b>Online class</b><button data-src="screen" role="menuitem">Screen audio</button><button data-src="both" role="menuitem">Screen audio + mic</button></div></div>
 <button id="nvSpeed" class="hidden" title="Playback speed">1x</button><button id="nvCC" class="hidden" title="Show the lecture transcript">CC</button>
-<button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">🎤 Dictate</button>
-<span class="sep"></span><button id="nvAI">✨ Make clean notes</button><span class="tip aiTip"><button type="button" aria-label="What does Make clean notes do?" aria-describedby="aiTipB">i</button><span class="bubble" role="tooltip" id="aiTipB"><b>Make clean notes</b> turns this note (plus the lecture transcript, if you recorded one) into a tidy, organized version: headings, bullet points, key terms, a summary and a few check-yourself questions.<br><br>It makes a <b>new note</b>. Your original stays exactly as it is, and you can hit <b>Undo</b> afterward to throw the clean version away.</span></span>
+<button id="nvMic" class="hidden" title="Talk instead of typing: what you say goes into the note box">Dictate</button>
+<span class="sep"></span><button id="nvAI">Make clean notes</button><span class="tip aiTip"><button type="button" aria-label="What does Make clean notes do?" aria-describedby="aiTipB">i</button><span class="bubble" role="tooltip" id="aiTipB"><b>Make clean notes</b> turns this note (plus the lecture transcript, if you recorded one) into a tidy, organized version: headings, bullet points, key terms, a summary and a few check-yourself questions.<br><br>It makes a <b>new note</b>. Your original stays exactly as it is, and you can hit <b>Undo</b> afterward to throw the clean version away.</span></span>
 <label class="ui small nvBeside">Beside: <select id="nvRef"><option value="">Nothing</option></select></label>
 </div>
-<div class="aiBar hidden" id="aiBar"><span>✨ Clean notes made from <b id="aiFrom"></b>. Your original is untouched.</span><button class="sm" id="aiUndo">↶ Undo</button><button class="sm ghost" id="aiKeep">Keep</button></div>
+<div class="aiBar hidden" id="aiBar"><span>Clean notes made from <b id="aiFrom"></b>. Your original is untouched.</span><button class="sm" id="aiUndo">↶ Undo</button><button class="sm ghost" id="aiKeep">Keep</button></div>
 <div class="nvPlay hidden" id="nvPlay"><span aria-hidden="true">🎧</span><select id="nvRecSel" aria-label="Recording"></select><audio id="nvAudio" controls preload="metadata"></audio><span class="muted small ui">Tap a time beside a note to hear that moment.</span></div>
 <div class="muted small ui hidden" id="nvVid" style="margin:-4px 0 10px"></div>
 <div class="nvSplit" id="nvSplit"><div class="nvRef hidden" id="nvRefPane"></div>
@@ -695,10 +695,10 @@ details.grp{overflow:clip}
 <div class="nvFilt" id="nvFilt"></div>
 <div class="nvCards" id="nvCards"></div>
 <div class="nvComp" id="nvComp">
-<div class="nvKinds" id="nvKinds"><button type="button" data-k="head" title="Make this line a heading"><span class="kH">H</span>Heading</button><button type="button" data-k="imp" title="Mark this note important"><span class="kI">!</span>Important</button><button type="button" data-k="rev" title="Mark this note to review later"><span>🤔</span>Review</button>
-<span class="sep"></span><button type="button" data-k="img" class="ico" title="Add an image">🖼</button><button type="button" data-k="def" class="ico" title="Definition">📖</button><button type="button" data-k="todo" class="ico" title="To-do list">☑</button></div>
+<div class="nvKinds" id="nvKinds"><button type="button" data-k="head" title="Make this line a heading"><span class="kH">H</span>Heading</button><button type="button" data-k="imp" title="Mark this note important"><span class="kI">!</span>Important</button><button type="button" data-k="rev" title="Mark this note to review later"><span class="kI">?</span>Review</button>
+<span class="sep"></span><button type="button" data-k="img" class="ico" title="Add an image">Image</button><button type="button" data-k="def" class="ico" title="Definition">Definition</button><button type="button" data-k="todo" class="ico" title="To-do list">To-do</button></div>
 <div class="nvBox">
-<div class="nvFmt" id="nvFmt"><button type="button" data-f="bold" title="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline"><u>U</u></button><span class="sep"></span><button type="button" data-f="hl" title="Highlight">🖍</button><span class="sep"></span><button type="button" data-f="ul" title="Bullets">•≡</button><button type="button" data-f="ol" title="Numbered list">1≡</button><span class="sep"></span><button type="button" data-f="fx" title="Formula (select text first)"><i>fx</i></button>
+<div class="nvFmt" id="nvFmt"><button type="button" data-f="bold" title="Bold"><b>B</b></button><button type="button" data-f="italic" title="Italic"><i>I</i></button><button type="button" data-f="underline" title="Underline"><u>U</u></button><span class="sep"></span><button type="button" data-f="hl" title="Highlight"><span style="background:#ffe066;color:#111;padding:0 3px;border-radius:3px">A</span></button><span class="sep"></span><button type="button" data-f="ul" title="Bullets">•≡</button><button type="button" data-f="ol" title="Numbered list">1≡</button><span class="sep"></span><button type="button" data-f="fx" title="Formula (select text first)"><i>fx</i></button>
 <span class="nvMode" id="nvMode"></span></div>
 <div id="nvIn" class="nvIn" contenteditable="true" role="textbox" aria-multiline="true" aria-label="New note" spellcheck="true"></div>
 <div class="nvBoxFoot"><small class="muted ui" id="nvCtx"></small><button type="button" class="pri" id="nvSend" title="Add to notes (Shift+Enter)">Add ↵</button></div>
@@ -790,7 +790,7 @@ details.grp{overflow:clip}
 
 <div id="tab-cnotes" class="tab hidden">
 <div class="card">
-<div class="row" style="justify-content:space-between"><h3>Notes</h3><div class="row"><button class="sm pri" id="nNew">+ New notes</button><button class="sm" id="nFrom">✨ Notes from…</button><button class="sm" id="nPdf">🖍 Mark up a PDF</button></div></div>
+<div class="row" style="justify-content:space-between"><h3>Notes</h3><div class="row"><button class="sm pri" id="nNew">+ New notes</button><button class="sm" id="nFrom">Notes from…</button><button class="sm" id="nPdf">Mark up a PDF</button></div></div>
 <p class="muted small">Type notes like a doc (with your slides beside them, and dictation), or write, draw and highlight right on a PDF. Tap "Use in study guides" in a note to feed it into your guides, flashcards and tests.</p>
 <div id="noteList"></div>
 </div>
@@ -838,7 +838,7 @@ details.grp{overflow:clip}
 <div style="flex:1 1 300px">
 <div class="row" style="gap:8px"><h2 id="svName" style="margin:0"></h2><span class="type" id="svType"></span><span class="due" id="svDue"></span></div>
 </div>
-<div class="row"><button class="sm" id="shareSet">🔗 Share</button><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost hold" id="delSet">Hold to delete</button></div>
+<div class="row"><button class="sm" id="shareSet">Share</button><button class="sm pri" id="svAdd">+ Add files</button><button class="sm" id="editSet">Edit test</button><button class="sm ghost hold" id="delSet">Hold to delete</button></div>
 </div>
 <div class="tabs" id="sTabs">
 <button data-tab="mat">What's on it</button>
@@ -979,7 +979,7 @@ details.grp{overflow:clip}
 <aside class="setPanel hidden" id="setPanel" aria-label="Settings">
 <div class="row" style="justify-content:space-between"><h2 style="margin:0">Settings</h2><button class="sm ghost" id="setX" aria-label="Close">✕</button></div>
 <h3>Your name</h3><input id="setName" maxlength="30" placeholder="What should Ace.dat call you?" autocomplete="given-name" style="max-width:280px">
-<h3>Appearance</h3><div class="opts2" data-set="theme"><button data-v="system">🖥 Match device</button><button data-v="light">☀️ Light</button><button data-v="dark">🌙 Dark</button></div>
+<h3>Appearance</h3><div class="opts2" data-set="theme"><button data-v="system">Match device</button><button data-v="light">Light</button><button data-v="dark">Dark</button></div>
 <h3>Color scheme</h3><div class="opts2" data-set="accent" id="accSet"></div>
 <h3>Font</h3><div class="opts2" data-set="font"><button data-v="" style="font-family:'Plus Jakarta Sans'">Jakarta</button><button data-v="lexend" style="font-family:Lexend">Lexend</button><button data-v="atkinson" style="font-family:'Atkinson Hyperlegible'">Atkinson (easy reading)</button><button data-v="grotesk" style="font-family:'Space Grotesk'">Space Grotesk</button><button data-v="serif" style="font-family:Fraunces">Bookish serif</button><button data-v="system" style="font-family:system-ui,-apple-system,'Segoe UI',sans-serif">System</button></div>
 <h3>Text size</h3><div class="opts2" data-set="size"><button data-v="0.9">Small</button><button data-v="1">Normal</button><button data-v="1.1">Large</button><button data-v="1.2">Extra large</button></div>
@@ -993,7 +993,7 @@ details.grp{overflow:clip}
 <h3>Archived classes</h3><p class="muted small" style="margin:0 0 4px">Old classes you're not taking anymore. They're hidden from your home page but nothing is deleted.</p><div id="arcList"></div><h3>Trash</h3><p class="muted small" style="margin:0 0 4px">Deleted things stay here for 7 days, then they're gone for good.</p><div id="trList"></div><p class="muted small" style="margin-top:14px">Settings are saved with your classes.</p>
 </aside>
 <div class="timer hidden" id="timer"><span class="tmPie" id="tmPie" aria-hidden="true"></span><span id="tmLbl">Focus</span><span class="tm" id="tmT">25:00</span><button class="sm" id="tmGo">Start</button><button class="sm ghost" id="tmReset" aria-label="Reset timer">↺</button></div>
-<button id="gcBtn" class="gcBtn" aria-expanded="false">💬 Ask Claude anything</button>
+<button id="gcBtn" class="gcBtn" aria-expanded="false">Ask Claude anything</button>
 <aside id="gcPanel" class="gcPanel hidden" aria-label="Chat with Claude"><div class="gcHd"><b>Ask Claude anything</b><button class="sm ghost" id="gcNew">New chat</button><button class="sm ghost" id="gcX" aria-label="Close">✕</button></div><div class="msgs" id="gcMsgs"><p class="muted small">Ask about anything: other classes, homework, planning your week, how to study. This chat doesn't need any class material.</p></div><form id="gcForm"><input id="gcIn" placeholder="Type anything…" aria-label="Your message"><button class="sm pri">Send</button></form></aside>
 <input type="file" id="fileIn" multiple class="hidden" accept=".pdf,.pptx,.docx,.txt,.md,.csv,.html,.htm,.rtf,image/*">
 
@@ -1218,7 +1218,7 @@ function openHome(){curC=null;cur=null;renderSide();show('homeView');$('#homeBtn
   $('#cgrid').innerHTML=ids.map(id=>{const c=S.classes[id],ts=classSets(id),gs=matGroups(id),col=COLORS[(c.color||0)%COLORS.length];
     const next=ts.map(t=>({t,d:dueText(t.date)})).filter(x=>x.d&&!/ago/.test(x.d.txt)).sort((a,b)=>(a.t.date>b.t.date?1:-1))[0];
     return `<div class="ccWrap"><button class="cDots" data-cm="${esc(id)}" aria-label="Class options" title="Archive or delete">⋮</button><button class="ccard" data-c="${esc(id)}"><span class="cover" style="--cc:${col}"><span class="ini">${esc(c.emoji||unnum(c.name||'?').trim().slice(0,2).toUpperCase())}</span></span><span class="cbody"><b>${esc(unnum(c.name))}</b><small>${esc(c.term||'No term set')}</small>
-<span class="cmeta"><span>📄 ${gs.length} file${gs.length===1?'':'s'}</span><span>🧪 ${ts.length} test${ts.length===1?'':'s'}</span>${classNotes(id).length?`<span>📝 ${classNotes(id).length} note${classNotes(id).length===1?'':'s'}</span>`:''}</span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(unnum(next.t.name))}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button></div>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
+<span class="cmeta"><span>${gs.length} file${gs.length===1?'':'s'}</span><span>${ts.length} test${ts.length===1?'':'s'}</span>${classNotes(id).length?`<span>${classNotes(id).length} note${classNotes(id).length===1?'':'s'}</span>`:''}</span>${next?`<span class="cnext ${next.d.soon?'soon':''}">${esc(unnum(next.t.name))}: ${esc(next.d.txt)}</span>`:''}<span class="cupd">Updated ${relTime(c.updated)}</span></span></button></div>`}).join('')+`<button class="ccard add" id="cgAdd"><span>+ New class</span></button>`;
 }
 $('#homeBtn').onclick=openHome;
 $('#cgrid').addEventListener('click',e=>{const b=e.target.closest('.ccard');if(!b)return;if(b.id==='cgAdd')$('#newClass').click();else openClass(b.dataset.c)});
@@ -1324,7 +1324,7 @@ const sideOpen=new Set();
 function sideTree(id){const gs=matGroups(id),ns=classNotes(id);
   const fs=FOLD_ORDER.map(k=>({k,xs:gs.filter(g=>foldOf(g)===k)})).filter(f=>f.xs.length);
   const d=(key,label,n,inner)=>`<details data-tf="${esc(id+'|'+key)}" ${sideOpen.has(id+'|'+key)?'open':''}><summary>${label}<span>${n}</span></summary>${inner}</details>`;
-  return `<div class="tree">${fs.map(f=>d(f.k,FOLD_ICON[f.k]+' '+f.k,f.xs.length,f.xs.map(g=>`<button data-mf="${esc(g.id)}" title="${esc(g.name)}">${esc(unnum(g.name))}</button>`).join(''))).join('')}${d('__notes','📝 My notes',ns.length,ns.map(n=>`<button data-nt="${esc(n.id)}" class="${n.id===curN?'on':''}">${n.type==='pdf'?'🖍 ':''}${esc(unnum(n.title)||'Untitled note')}</button>`).join('')||'<small class="muted" style="padding:4px 10px;display:block">No notes yet</small>')}</div>`}
+  return `<div class="tree">${fs.map(f=>d(f.k,FOLD_ICON[f.k]+' '+f.k,f.xs.length,f.xs.map(g=>`<button data-mf="${esc(g.id)}" title="${esc(g.name)}">${esc(unnum(g.name))}</button>`).join(''))).join('')}${d('__notes','📝 My notes',ns.length,ns.map(n=>`<button data-nt="${esc(n.id)}" class="${n.id===curN?'on':''}">${esc(unnum(n.title)||'Untitled note')}</button>`).join('')||'<small class="muted" style="padding:4px 10px;display:block">No notes yet</small>')}</div>`}
 $('#matList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.fold'))return;const o=matOpen[curC];if(!o)return;if(d.open)o.add(d.dataset.f);else o.delete(d.dataset.f)},true);
 $('#matList').addEventListener('change',async e=>{const sel=e.target.closest('[data-mv]');if(!sel)return;const g=sel.dataset.mv,v=sel.value;
   const kind=v==='Syllabus'?'syllabus':v==='Old exams'?'example':'material',folder=kind==='material'?v:'';
@@ -1632,7 +1632,7 @@ async function slImg(a,p,w){const k=a+'|'+p+'|'+w;if(slImgs.has(k))return slImgs
 async function slLocal(a){const A=await getAssets();return !(A&&A.local)||await A.local(a)}
 async function slFill(el){if(el.dataset.done)return;el.dataset.done=1;const refs=JSON.parse(el.dataset.sl);
   if(!el.dataset.go&&!(await Promise.all([...new Set(refs.map(r=>r.a))].map(slLocal))).every(Boolean)){
-    el.innerHTML='<button class="slLoad" data-slgo>🖼 Show slides</button>';return}
+    el.innerHTML='<button class="slLoad" data-slgo>Show slides</button>';return}
   el.innerHTML=refs.map((r,i)=>`<button data-sli="${i}" aria-label="Enlarge ${esc(r.name)} page ${r.p}"><img alt=""><small>${r.name.length>18?'p.':esc(r.name)+' · p.'} ${r.p}</small></button>`).join('');
   refs.forEach((r,i)=>slImg(r.a,r.p,300*Math.min(2,devicePixelRatio||1)).then(u=>{const b=el.querySelector(`[data-sli="${i}"]`);if(!u){b?.remove();return}b.querySelector('img').src=u}).catch(()=>el.querySelector(`[data-sli="${i}"]`)?.remove()))}
 let slObs=null;
@@ -1790,7 +1790,7 @@ const sideMin=v=>{document.body.classList.toggle('sideMin',v);$('#sideX').textCo
 $('#sideX').onclick=()=>sideMin(!document.body.classList.contains('sideMin'));
 try{if(localStorage.getItem('ace-side')==='min')sideMin(true)}catch(e){}
 $('#nPdf').onclick=()=>{const ps=classPdfs(curC);
-  dialog('Mark up a PDF',`<p class="small">Pick a PDF from this class, or add a new one.</p>${ps.map(g=>`<button class="sm" style="display:block;margin:6px 0;text-align:left" data-pick="${esc(g.id)}">📄 ${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No saved PDFs in this class yet. PDFs you add from now on can be marked up.</p>'}<button class="sm pri" data-pick="__new" style="margin-top:8px">+ Add a PDF</button>`,'Cancel',()=>{});
+  dialog('Mark up a PDF',`<p class="small">Pick a PDF from this class, or add a new one.</p>${ps.map(g=>`<button class="sm" style="display:block;margin:6px 0;text-align:left" data-pick="${esc(g.id)}">${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No saved PDFs in this class yet. PDFs you add from now on can be marked up.</p>'}<button class="sm pri" data-pick="__new" style="margin-top:8px">+ Add a PDF</button>`,'Cancel',()=>{});
   $('#dlgB').onclick=e=>{const b=e.target.closest('[data-pick]');if(!b)return;$('#dlg').classList.add('hidden');
     if(b.dataset.pick==='__new'){target='notepdf';fileIn.accept='.pdf';fileIn.click();return}
     const g=classPdfs(curC).find(x=>x.id===b.dataset.pick);newNote({type:'pdf',asset:g.asset,pdfName:g.name,title:g.name.replace(/\.pdf$/i,'')+' (notes)',ann:{}})}};
@@ -1837,7 +1837,7 @@ function migrateCards(n){for(const c of n.cards||[]){if(c.h&&!/<(ul|ol|h[1-6]|bl
 function openDoc(n){
   if(!n.cards){n.cards=n.html&&htmlToText(n.html).trim()?[{id:uid(),h:cleanHtml(n.html),at:n.updated||Date.now()}]:[];}
   migrateCards(n);
-  const sel=$('#nvRef');sel.innerHTML='<option value="">Nothing</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>📄 ${esc(unnum(g.name))}</option>`).join('');
+  const sel=$('#nvRef');sel.innerHTML='<option value="">Nothing</option>'+classPdfs(n.classId).map(g=>`<option value="${esc(g.asset)}" ${g.asset===n.ref?'selected':''}>${esc(unnum(g.name))}</option>`).join('');
   if(n.video&&window.ACE_SITE)sel.innerHTML+=`<option value="yt:${esc(n.video)}" ${n.ref==='yt:'+n.video?'selected':''}>▶️ The video</option>`;
   $('#nvVid').classList.toggle('hidden',!n.video);$('#nvVid').innerHTML=n.video?`From <a href="https://www.youtube.com/watch?v=${esc(n.video)}" target="_blank" rel="noopener">this YouTube video</a>`:'';
   nKind='';nTodo=false;nFilter='';curSlide=0;composeT=null;resetIn();renderKinds();
@@ -1953,7 +1953,7 @@ $('#nvCards').addEventListener('paste',e=>{if(!e.target.closest?.('.ncb'))return
 function openBlockMenu(btn,n,c){$('#nbMenu')?.remove();const isTodo=/class="chk"/.test(c.h||'');
   const m=document.createElement('div');m.id='nbMenu';m.className='nbMenu';
   m.innerHTML=`${Object.entries(LABS).map(([k,l])=>`<button data-a="lab:${k}" class="${c.lab===k?'on':''}">${l.i} ${l.n}</button>`).join('')}${c.lab?'<button data-a="lab:">Remove label</button>':''}
-<button data-a="todo">${isTodo?'• Turn into bullets':'☑ Turn into to-do'}</button><label class="nbDueIn">📅 Due <input type="date" value="${esc(c.due||'')}"></label><button data-a="del" class="danger">🗑 Delete</button>`;
+<button data-a="todo">${isTodo?'• Turn into bullets':'Turn into to-do'}</button><label class="nbDueIn">Due <input type="date" value="${esc(c.due||'')}"></label><button data-a="del" class="danger">Delete</button>`;
   document.body.appendChild(m);const r=btn.getBoundingClientRect();m.style.top=Math.min(innerHeight-m.offsetHeight-8,r.bottom+4)+'px';m.style.left=Math.max(8,r.right-m.offsetWidth)+'px';
   const close=()=>{m.remove();document.removeEventListener('mousedown',out,true)};const out=ev=>{if(!m.contains(ev.target))close()};setTimeout(()=>document.addEventListener('mousedown',out,true));
   m.querySelector('input[type=date]').onchange=ev=>{c.due=ev.target.value||undefined;if(!c.due)delete c.due;nTouch();renderNCards();close()};
@@ -2007,7 +2007,7 @@ async function startRec(src='mic'){const n=S.notes[curN];if(!n||rec)return false
   if(src!=='mic'&&!navigator.mediaDevices.getDisplayMedia){$('#nvSaved').textContent='This browser can\'t record screen audio. Use Microphone instead.';return false}
   let stream,extra=[];try{({stream,extra}=await grabAudio(src))}
   catch(e){if(e.noaudio){$('#nvSaved').textContent='No sound was shared. Pick the tab with your class and turn on "Share tab audio".';return false}
-    $('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use 🎤 Dictate here, or record on your Ace.dat website.';return false}
+    $('#nvSaved').textContent=window.ACE_SITE?'Microphone blocked. Allow it from the icon in your address bar, then try again.':'Recording audio isn\'t allowed inside Claude. Use Dictate here, or record on your Ace.dat website.';return false}
   const mt=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(t=>MediaRecorder.isTypeSupported?.(t));const mr=mt?new MediaRecorder(stream,{mimeType:mt}):new MediaRecorder(stream);const chunks=[];mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
   n.recs=n.recs||[];rec={mr,stream,extra,chunks,t0:Date.now(),idx:n.recs.length,note:curN};mr.start(1000);
   for(const x of extra)for(const t of x.getTracks?.()||[])t.addEventListener('ended',()=>{if(rec&&rec.mr===mr&&t.kind==='audio')stopRec()});
@@ -2069,9 +2069,9 @@ $('#nvAI').onclick=async()=>{const n=S.notes[curN];if(!n)return;const srcId=curN
 const ytId=u=>{const m=String(u).match(/(?:youtu\.be\/|v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/);return m?m[1]:(/^[\w-]{11}$/.test(u.trim())?u.trim():'')};
 $('#nFrom').onclick=()=>{const gs=matGroups(curC);
   dialog('New notes from…',`<div class="nfOpts">
-<button type="button" class="nfOpt" data-from="rec"><b>🎙 A lecture, live</b><small>Starts recording right away. Type notes as you listen and send each one: it's linked to that moment in the audio and to the slide you're on.</small></button>
-<details class="nfOpt"><summary><b>📄 A file in this class</b><small>Claude writes clean notes from slides, a reading or a PDF.</small></summary><div class="nfList">${gs.map(g=>`<button type="button" class="sm" data-from="file" data-g="${esc(g.id)}">${FOLD_ICON[foldOf(g)]} ${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No files in this class yet. Add some under Materials first.</p>'}</div></details>
-<details class="nfOpt"><summary><b>▶️ A YouTube video</b><small>Paste a link. Claude turns the video's transcript into notes.</small></summary>
+<button type="button" class="nfOpt" data-from="rec"><b>A lecture, live</b><small>Starts recording right away. Type notes as you listen and send each one: it's linked to that moment in the audio and to the slide you're on.</small></button>
+<details class="nfOpt"><summary><b>A file in this class</b><small>Claude writes clean notes from slides, a reading or a PDF.</small></summary><div class="nfList">${gs.map(g=>`<button type="button" class="sm" data-from="file" data-g="${esc(g.id)}">${esc(unnum(g.name))}</button>`).join('')||'<p class="muted small">No files in this class yet. Add some under Materials first.</p>'}</div></details>
+<details class="nfOpt"><summary><b>A YouTube video</b><small>Paste a link. Claude turns the video's transcript into notes.</small></summary>
 <input id="nfYt" placeholder="https://www.youtube.com/watch?v=…" style="margin:8px 0"><textarea id="nfTr" rows="4" placeholder="${window.ACE_SITE?'Optional: paste the transcript yourself if the video has no captions.':'Paste the transcript here. On YouTube: click …more under the video, then Show transcript, and copy it.'}"></textarea>
 <p class="err small" id="nfErr"></p><button type="button" class="sm pri" data-from="yt">Make notes</button></details></div>`,'Cancel',()=>{});
   const box=$('#dlgB');box.onclick=async e=>{const b=e.target.closest('[data-from]');if(!b)return;const k=b.dataset.from;
@@ -2094,7 +2094,7 @@ async function getDictation(){if(dict!==null)return dict;try{dict=(await claude.
   if(dict){dict.onFinal(({text})=>{if(!micOn||!text)return;
     if(dictMode==='tr'){const n=rec&&S.notes[rec.note];if(!n)return;(n.transcript=n.transcript||[]).push({t:Math.round((Date.now()-rec.t0)/100)/10,r:rec.idx,text:text.trim()});nTouch();if(curN===rec.note&&nFilter==='tr')renderNCards();return}
     const ed=$('#nvIn');if(document.activeElement!==ed)focusIn();document.execCommand('insertText',false,text.trim()+' ')});
-    dict.onState(({state})=>{micOn=state==='listening';if(!micOn)dictMode='in';const mine=micOn&&dictMode==='in';$('#nvMic').textContent=mine?'⏹ Stop dictating':'🎤 Dictate';$('#nvMic').classList.toggle('rec',mine)})}return dict}
+    dict.onState(({state})=>{micOn=state==='listening';if(!micOn)dictMode='in';const mine=micOn&&dictMode==='in';$('#nvMic').textContent=mine?'Stop dictating':'Dictate';$('#nvMic').classList.toggle('rec',mine)})}return dict}
 $('#nvMic').onclick=()=>{if(!dict)return;if(micOn&&dictMode==='tr'){$('#nvSaved').textContent='Dictation is busy writing the lecture transcript while you record.';return}if(micOn){dict.stop().catch(()=>{});return}dictMode='in';dict.start().catch(e=>{$('#nvSaved').textContent=e?.code==='not_granted'?'Microphone not allowed':'Could not start dictation'})};
 function stopMic(){if(dict&&micOn)dict.stop().catch(()=>{})}
 
@@ -2524,7 +2524,7 @@ let run=null;
 function backToTests(){document.body.classList.remove('inTest');$('#testRun').classList.add('hidden');$('#testBuilder').classList.remove('hidden');renderTests()}
 function navStep(t,i,d){if(!run.only)return (i+d>=0)?i+d:null;const k=run.only.indexOf(i);const j=k<0?run.only.findIndex(x=>d>0?x>i:x>=i)+(d>0?0:-1):k+d;return (j>=0&&j<run.only.length)?run.only[j]:(d>0?'end':null)}
 function missedIdx(t){return t.questions.map((q,i)=>i).filter(i=>{const a=t.answers[i];return !a||!a.correct})}
-function doneBar(t){const m=missedIdx(t).length;return `<div class="doneBar"><button class="sm" data-db="score">📊 My score</button><button class="sm" data-db="all">Review all answers</button><button class="sm" data-db="miss" ${m?'':'disabled'}>Review what I missed (${m})</button><button class="sm" data-db="retest" ${m?'':'disabled'}>Test me on what I missed</button>${t.level<3?`<button class="sm pri" data-db="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}</div>`}
+function doneBar(t){const m=missedIdx(t).length;return `<div class="doneBar"><button class="sm" data-db="score">My score</button><button class="sm" data-db="all">Review all answers</button><button class="sm" data-db="miss" ${m?'':'disabled'}>Review what I missed (${m})</button><button class="sm" data-db="retest" ${m?'':'disabled'}>Test me on what I missed</button>${t.level<3?`<button class="sm pri" data-db="harder">Make a ${LV[t.level+1].toLowerCase()} test</button>`:''}</div>`}
 function wireDoneBar(t){$$('#testRun [data-db]').forEach(b=>b.onclick=()=>{const k=b.dataset.db,id=run.id;
   if(k==='score'){run.only=null;runTest(id,t.questions.length)}
   else if(k==='all'){run.only=null;reviewList(t,t.questions.map((q,i)=>i),'All answers')}
@@ -2545,7 +2545,7 @@ function reviewList(t,idx,title){
     else{const sc=credit(a);body=`<div class="box"><b>Your answer.</b> ${esc(a?.text||'(no answer)')}</div>${a?.feedback?`<div class="box"><b>Feedback.</b> ${esc(a.feedback)}</div>`:''}${a?.parts?.length>1?`<div class="gParts"><b>How it was scored</b>${a.parts.map(x=>`<span class="gp ${x.credit>=1?'ok':x.credit>0?'part':'bad'}"><i>${x.credit>=1?'✓':x.credit>0?'½':'✗'}</i>${esc(x.item)}</span>`).join('')}</div>`:''}<div class="box"><b>Model answer.</b> ${esc(q.answer||'')}</div>`;
       v=[sc>=1?'ok':sc>0?'part':'bad',(sc>=1?'Correct':sc>0?'Partly right':'Not quite')+(a?` · ${fmtN(sc)}/1`:'')]}
     return `<article class="rvQ" data-i="${i}"><p class="muted small ui">Question ${i+1} of ${t.questions.length}${q.concept?' · '+esc(q.concept):''}</p><div class="qstem">${esc(q.q)}</div>${body}
-<div class="verdict ${v[0]}">${v[1]}</div>${q.explain?`<p class="ex">${esc(q.explain)}</p>`:''}<button class="sm ghost" data-rvask>💬 Ask about this question</button><div class="rvChat"></div></article>`};
+<div class="verdict ${v[0]}">${v[1]}</div>${q.explain?`<p class="ex">${esc(q.explain)}</p>`:''}<button class="sm ghost" data-rvask>Ask about this question</button><div class="rvChat"></div></article>`};
   R.innerHTML=`<div class="row" style="justify-content:space-between"><div class="row"><span class="lvl l${t.level}">${LV[t.level]}</span><b class="ui">${esc(unnum(t.title))}</b></div><button class="sm ghost" id="quit">Back to practice tests</button></div>
 ${doneBar(t)}<h3 class="rvH">${esc(title)} <span class="muted small ui">${idx.length} question${idx.length===1?'':'s'} · scroll to review</span></h3>
 <div class="rvList">${idx.map(card).join('')}</div>
@@ -2574,7 +2574,7 @@ function runTest(id,i,keep){
   if(run.only&&navStep(t,i,-1)==null)$('#prevQ').disabled=true;
   const area=$('#qArea');
   if(q.type==='mcq'){
-    area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>${a?'':'<button class="sm ghost idkBtn" id="idk">🤷 I don\'t know, show me</button>'}`;
+    area.innerHTML=`<div class="opts">${q.options.map((o,k)=>`<button class="opt" data-k="${k}"><span class="k">${'ABCDEFGH'[k]}</span><span>${esc(o.t)}</span></button>`).join('')}</div>${a?'':'<button class="sm ghost idkBtn" id="idk">I don\'t know, show me</button>'}`;
     area.querySelector('#idk')?.addEventListener('click',async()=>{if(t.answers[i])return;t.answers[i]={pick:-1,idk:true,correct:false};await save('tests',id,t);area.querySelector('#idk')?.remove();revealMcq(t,i);toVerdict()});
     area.querySelector('.opts').addEventListener('click',async e=>{const b=e.target.closest('.opt');if(!b||b.disabled||t.answers[i])return;
       const k=+b.dataset.k;t.answers[i]={pick:k,correct:!!q.options[k].ok};await save('tests',id,t);revealMcq(t,i);toVerdict()});

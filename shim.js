@@ -380,7 +380,7 @@ window.ACE_SITE = true;
   }
   onReady(() => {
     const hdr = document.querySelector('#hdrR'); if (!hdr) return;
-    const b = document.createElement('button'); b.className = 'sm fbBtn'; b.textContent = '✉ Feedback'; b.dataset.tip = 'Tell us what to fix or add. It goes straight to the person building Ace.dat.';
+    const b = document.createElement('button'); b.className = 'sm fbBtn'; b.textContent = 'Feedback'; b.dataset.tip = 'Tell us what to fix or add. It goes straight to the person building Ace.dat.';
     b.style.cssText = 'background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25);flex:none;width:auto';
     const set = hdr.querySelector('#setOpen'); hdr.insertBefore(b, set || null); b.onclick = feedbackBox;
     const css = document.createElement('style');
