@@ -463,6 +463,7 @@ details.nfOpt>summary{list-style:none}details.nfOpt>summary::-webkit-details-mar
 .setBtn{flex:none!important;width:auto!important;align-self:flex-start;background:rgba(255,255,255,.1)!important;color:#fff!important;border-color:rgba(255,255,255,.25)!important}
 .setPanel{position:fixed;right:16px;top:16px;bottom:16px;z-index:70;width:min(420px,calc(100vw - 32px));overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:20px 22px}
 .setPanel.hidden{display:none}
+@media(max-width:600px){.setPanel{top:72px;bottom:12px;right:12px;width:calc(100vw - 24px)}body:has(#setPanel:not(.hidden))::before{content:'';position:fixed;inset:0;z-index:69;background:rgba(5,8,25,.45)}}
 .setPanel h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
 .setPanel .opts2{display:flex;flex-wrap:wrap;gap:8px}
 .setPanel .opts2 button{min-height:38px;border:1.5px solid var(--line);background:var(--bg)}
@@ -2414,6 +2415,13 @@ const APP_KNOWLEDGE="# How Ace.dat works (for the in-app assistant)\n\n## Core f
 {let hist=[],busy=false;const P=$('#gcPanel'),M=$('#gcMsgs'),I=$('#gcIn'),intro=M.innerHTML;
 $('#gcBtn').onclick=()=>{const open=P.classList.toggle('hidden')===false;$('#gcBtn').setAttribute('aria-expanded',open);if(open)I.focus()};
 $('#gcX').onclick=()=>{P.classList.add('hidden');$('#gcBtn').setAttribute('aria-expanded','false')};
+// Tap or click outside a panel or a pop-up to close it (the ✕ still works too).
+document.addEventListener('pointerdown',e=>{const t=e.target;if(!(t instanceof Element))return;
+  if(t.closest('.overlay,.aceToast,.cMenu,.slBox,#aceReload,.brkPop'))return; // clicks in pop-ups and their notices don't close the panel behind them
+  const sp=$('#setPanel');if(!sp.classList.contains('hidden')&&!sp.contains(t)&&!t.closest('#setOpen'))sp.classList.add('hidden');
+  if(!P.classList.contains('hidden')&&!P.contains(t)&&!t.closest('#gcBtn')){P.classList.add('hidden');$('#gcBtn').setAttribute('aria-expanded','false')}});
+document.addEventListener('click',e=>{const o=e.target;if(!(o instanceof Element)||!o.classList.contains('overlay')||o.classList.contains('acctGate'))return;
+  const x=o.querySelector('#dlgNo:not(.hidden),#fbX,[data-close]');if(x)x.click()});
 $('#gcNew').onclick=()=>{if(busy)return;hist=[];M.innerHTML=intro;I.focus()};
 $('#gcForm').addEventListener('submit',async e=>{e.preventDefault();const q=I.value.trim();if(!q||busy)return;busy=true;I.value='';
   const u=document.createElement('div');u.className='msg u';u.textContent=q;M.appendChild(u);
