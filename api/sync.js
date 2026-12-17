@@ -12,7 +12,7 @@ const path = u => `data/${u}/snapshot.json.gz`;
 const bigPath = (u, id) => `data/${u}/big/${id}.gz`;
 const partPath = (u, id, i) => `sync-parts/${u}/${id}/${i}`;
 const okId = id => /^[\w-]{4,60}$/.test(id || '');
-const bin = { 'content-type': 'application/octet-stream', 'cache-control': 'no-store' };
+const bin = { 'content-type': 'application/octet-stream', 'cache-control': 'no-store', 'x-build': (process.env.VERCEL_GIT_COMMIT_SHA || '').slice(0, 7) };
 
 // the request body, or (with &pid=&n=) the parts uploaded before with op=part
 async function readBody(u, q, req) {
@@ -90,16 +90,28 @@ async function handle(req) {
     if (!body.length) return new Response('Empty', { status: 400 });
     const cleanup = () => parts.length ? del(parts).catch(() => {}) : null;
     const etag = req.headers.get('x-etag') || '';
+    const save = tag => put(path(u), body, {
+      access: 'private', contentType: 'application/octet-stream', addRandomSuffix: false,
+      ...(tag ? { allowOverwrite: true, ifMatch: tag } : { allowOverwrite: false }),
+    });
+    const conflict = e => /precondition failed|already exists/i.test(String(e && e.message));
     try {
-      const r = await put(path(u), body, {
-        access: 'private', contentType: 'application/octet-stream', addRandomSuffix: false,
-        ...(etag ? { allowOverwrite: true, ifMatch: etag } : { allowOverwrite: false }),
-      });
+      let r;
+      try { r = await save(etag); }
+      catch (e) {
+        if (!conflict(e) || !etag) throw e;
+        // Same version written in a different form ("abc" vs W/"abc")? Then it isn't a real conflict.
+        const cur = await get(path(u), { access: 'private', useCache: false }).catch(() => null);
+        const norm = t => String(t || '').replace(/^W\//, '').replace(/"/g, '');
+        if (cur && cur.stream) cur.stream.cancel().catch(() => {});
+        if (!cur || !cur.blob.etag || norm(cur.blob.etag) !== norm(etag)) throw e;
+        r = await save(cur.blob.etag);
+      }
       await cleanup();
       return Response.json({ etag: r.etag });
     } catch (e) {
       await cleanup();
-      if (/precondition failed|already exists/i.test(String(e.message))) return Response.json({ conflict: true }, { status: 409 });
+      if (conflict(e)) return Response.json({ conflict: true }, { status: 409 });
       console.error('sync save', e);
       return new Response('Save failed: ' + String(e.message || e).slice(0, 150), { status: 500 });
     }

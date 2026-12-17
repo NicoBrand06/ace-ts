@@ -143,8 +143,8 @@ window.ACE_SITE = true;
   // ---------- sync with the account ----------
   // mt[key] = when this browser last changed that doc (a delete is a change with no doc). Newer side wins per doc.
   let mt = {}, etag = ls.get('ace_etag'), dirty = ls.get('ace_dirty') === '1', pushT = null, lastPush = 0, pushing = null, lastPull = 0, offline = false;
-  const PART = 3.5e6; let lastSize = 0, lastErr = '', remoteSize = -1;
-  const PUSH_EVERY = 600000; // at most one upload every 10 minutes while editing (free plan: 2,000 uploads a month)
+  const PART = 3.5e6; let lastSize = 0, lastErr = '', remoteSize = -1, seenBuild = '';
+  const PUSH_EVERY = 120000; // at most one upload every 2 minutes (big files only go up when they change, so each upload is small) while editing (free plan: 2,000 uploads a month)
   const saveMeta = () => tx('readwrite', st => req(st.put(mt, 'meta/mt')));
   const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
   async function sendBuf(op, buf, extra) { // op=save / op=bigput, in parts when too big
@@ -215,6 +215,8 @@ window.ACE_SITE = true;
   async function pull(force) {
     const r = await api('/api/sync?op=load', undefined, { have: force ? '' : (etag || '') });
     lastPull = Date.now();
+    const build = r.headers.get('x-build');
+    if (build) { if (!seenBuild) seenBuild = build; else if (build !== seenBuild) showReload('A new version of Ace.dat is out'); }
     if (r.status === 204) { remoteSize = 0; return false; }
     if (!r.ok) throw new Error((await r.text()) || 'Sync failed');
     if (r.headers.get('x-same')) return false; // nothing new: no download
@@ -325,11 +327,11 @@ window.ACE_SITE = true;
     }
   });
   window.addEventListener('beforeunload', e => { if (dirty && !localOnly && session) { schedule(true); e.preventDefault(); e.returnValue = ''; } });
-  function showReload() {
+  function showReload(msg) {
     if (document.querySelector('#aceReload')) return;
     const d = document.createElement('div'); d.id = 'aceReload';
     d.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:90;background:#16181d;color:#fff;padding:10px 14px;border-radius:999px;font:600 14px var(--sans,system-ui);box-shadow:0 8px 30px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center';
-    d.innerHTML = 'Updated from another device <button class="sm pri" style="min-height:0;padding:4px 12px">Reload</button>';
+    d.innerHTML = (msg || 'Updated from another device') + ' <button class="sm pri" style="min-height:0;padding:4px 12px">Reload</button>';
     d.querySelector('button').onclick = () => location.reload();
     document.body.appendChild(d);
   }
