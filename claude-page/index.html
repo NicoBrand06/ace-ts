@@ -563,6 +563,15 @@ details.grp.learned>summary .meter{background:var(--ok);color:var(--bg)}
  .ccard h3{font-size:17px}
 }
 details.grp{overflow:clip}
+.slThumbs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 2px}
+.slThumbs button{padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);width:150px;min-height:0;position:relative;cursor:zoom-in;box-shadow:var(--shadow)}
+.slThumbs button img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:var(--line)}.slThumbs button img[src]{aspect-ratio:auto;background:#fff}
+.slThumbs button small{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font:700 11px var(--sans);padding:2px 6px;border-radius:999px}
+.slThumbs .slLoad{width:auto;padding:6px 12px;cursor:pointer;font:600 13px var(--sans);box-shadow:none}
+.slBox{position:fixed;inset:0;z-index:80;background:rgba(5,8,25,.86);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.slBox img{max-width:min(1100px,96vw);max-height:80vh;border-radius:10px;background:#fff;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.slBox .row{gap:8px}.slBox p{color:#fff;margin:0;font:600 14px var(--sans);text-align:center}
+@media(max-width:600px){.slThumbs button{width:calc(50% - 4px)}}
 .cptFoot{position:sticky;bottom:0;z-index:3;display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;padding:10px 0 8px;background:linear-gradient(transparent,var(--paper) 30%)}
 .cptFoot [data-known][aria-pressed=false]{background:var(--blue);color:#fff;border-color:var(--blue)}
 .cptFoot [data-known][aria-pressed=true]{background:#e3f6ec;color:#11804a;border-color:#11804a}
@@ -1519,6 +1528,7 @@ function gst(){const s=S.sets[cur];const k=GM[gmode].st;const o=s[k]||{};if(!Arr
 $('#gMode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;gmode=b.dataset.m;$$('#gMode button').forEach(x=>x.classList.toggle('on',x===b));$('#guideStatus').textContent='';$('#guideStatus2').textContent='';renderGuide()});
 $('#genGuide').onclick=()=>buildGuide('#guideStatus');
 $('#regenGuide').onclick=()=>dialog(gmode==='full'?'Rebuild the full study guide?':'Rebuild the quick review?','<p>This replaces it (and what you marked as known in it) with a fresh one from the material on this test.</p>','Rebuild',()=>buildGuide('#guideStatus2'));
+const SRC_ASK='For each concept, "src" lists where it is in the material: the exact document name and up to 3 page or slide numbers taken from its [Page n] / [Slide n] markers, preferring pages with a diagram, figure, chart or table that helps picture it. Use [] if unsure.';
 const GUIDE_ASK={
 full:`Write a FULLY COMPREHENSIVE study guide: the thing the student studies to lock in everything. Cover EVERY concept, definition, term, formula, process, list, number, date, example and distinction in the material that could possibly be tested; leave nothing out. Group concepts into topic groups in a logical study order (as many groups as the material needs). For each concept give a thorough explanation in plain language (3-8 sentences), all the key facts to memorize, a worked example or problem where it helps, and the most common mistake or trap.`,
 skim:`Write a QUICK REVIEW sheet: something to skim when first starting to study or in the last minutes before the test. Keep only the essentials: the core idea of each concept in ONE short sentence, plus at most 2 must-know facts, formulas or terms. No examples. Add a trap only if students very often get it wrong. Cover every major concept, but be ruthless about length. Group concepts into topic groups in study order.`};
@@ -1539,7 +1549,8 @@ ${ctxBlocks(c)}
 ${GUIDE_ASK[mode]} Mark how likely each concept is to be tested (high, medium, low) based on emphasis in the material${c.ex?' and the style of the old exams':''}.
 
 Return ONLY valid JSON, no other text, in this shape:
-{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name (no numbering)","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}]}`,
+{"overview":"2-3 sentences on what this test covers and where to focus","groups":[{"name":"Topic group name (no numbering)","why":"one line on how this topic is likely tested","concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string","src":[{"doc":"document name","pages":[3]}]}]}]}
+${SRC_ASK}`,
     {modelTier:'complex',onText:({text})=>{const n=(text.match(/"explain"/g)||[]).length;const msg=n?`Writing… ${n} concept${n===1?'':'s'} so far. Sections appear as they're done.`:'Thinking it through…';if(live())stat.textContent=msg;
       const gs=streamItems(text,'groups');
       if(gs.length>shown){shown=gs.length;gs.forEach((gr,i)=>{gr.id='g'+i;(gr.concepts||[]).forEach((c,j)=>c.id=`c${i}-${j}`)});
@@ -1585,7 +1596,8 @@ ${planTxt}
 
 Write ONLY the group "${pg.name}": every concept listed for it, in that order, plus any concept from the material that belongs in this group and is missing from the plan. Do not write concepts that belong to other groups.
 Return ONLY valid JSON, no other text, in this shape:
-{"concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string"}]}`,{modelTier:'complex',onText:({text})=>{const cs=streamItems(text,'concepts');const gr=g.groups[i];
+{"concepts":[{"name":"Concept","weight":"high|medium|low","explain":"explanation","points":["key fact"],"example":"example or worked problem, or empty string","trap":"common mistake, or empty string","src":[{"doc":"document name","pages":[3]}]}]}
+${SRC_ASK}`,{modelTier:'complex',onText:({text})=>{const cs=streamItems(text,'concepts');const gr=g.groups[i];
         if(cs.length>gr.concepts.length){wrote+=cs.length-gr.concepts.length;gr.concepts=cs.map((x,j)=>({...x,id:`c${i}-${j}`}));say(`Writing ${plan.groups.length} topics at once… ${wrote} of about ${total} concepts`);if(live())renderGuide()}}});
       let r;try{r=await ask1()}catch(e){try{g.groups[i].concepts=[];r=await ask1()}catch(e2){fails.push(pg.name);return}}
       let cs;try{cs=parseJSON(r.text).concepts}catch(e){cs=streamItems(r.text,'concepts')}
@@ -1599,6 +1611,41 @@ Return ONLY valid JSON, no other text, in this shape:
     if(live())renderGuide();const st2=(live()&&s[K])?$('#guideStatus2'):stat;st2.textContent=e.message;st2.classList.add('err')}
   $$('#genGuide,#regenGuide').forEach(b=>b.disabled=false);
 }
+// ---------- slide pictures in the study guide ----------
+// The guide tags each concept with its pages; the pictures are drawn here from the PDF already saved
+// with the class (no extra AI, nothing new stored or synced).
+const normDoc=x=>String(x||'').toLowerCase().replace(/\.(pdf|pptx?)$/,'').replace(/[^a-z0-9]+/g,'');
+function slRefs(c){if(!Array.isArray(c.src)||!curC)return [];const pdfs=classPdfs(curC);const out=[];
+  for(const r of c.src){const n=normDoc(r?.doc);if(!n)continue;const g=pdfs.find(x=>normDoc(x.name)===n)||pdfs.find(x=>{const m=normDoc(x.name);return m.includes(n)||n.includes(m)});if(!g)continue;
+    for(const p of (Array.isArray(r.pages)?r.pages:[r.pages]).map(Number).filter(p=>p>0).slice(0,3))if(!out.some(o=>o.a===g.asset&&o.p===p))out.push({a:g.asset,p,name:unnum(g.name)})}
+  return out.slice(0,3)}
+function slSlot(c){const r=slRefs(c);if(r.length)setTimeout(watchSlides);return r.length?`<div class="slThumbs" data-sl='${esc(JSON.stringify(r))}'></div>`:''}
+const slPdfs=new Map(),slImgs=new Map();
+function slPdf(a){if(!slPdfs.has(a))slPdfs.set(a,(async()=>{const lib=await pdfLib();return lib.getDocument({data:await assetBytes(a)}).promise})().catch(e=>{slPdfs.delete(a);throw e}));return slPdfs.get(a)}
+async function slImg(a,p,w){const k=a+'|'+p+'|'+w;if(slImgs.has(k))return slImgs.get(k);
+  const pr=(async()=>{const pdf=await slPdf(a);if(p>pdf.numPages)return '';const pg=await pdf.getPage(p);const v0=pg.getViewport({scale:1});const v=pg.getViewport({scale:w/v0.width});
+    const cv=document.createElement('canvas');cv.width=Math.round(v.width);cv.height=Math.round(v.height);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;
+    return URL.createObjectURL(await new Promise(r=>cv.toBlob(r,'image/jpeg',.85)))})();
+  slImgs.set(k,pr);pr.catch(()=>slImgs.delete(k));return pr}
+async function slLocal(a){const A=await getAssets();return !(A&&A.local)||await A.local(a)}
+async function slFill(el){if(el.dataset.done)return;el.dataset.done=1;const refs=JSON.parse(el.dataset.sl);
+  if(!el.dataset.go&&!(await Promise.all([...new Set(refs.map(r=>r.a))].map(slLocal))).every(Boolean)){
+    el.innerHTML='<button class="slLoad" data-slgo>🖼 Show slides</button>';return}
+  el.innerHTML=refs.map((r,i)=>`<button data-sli="${i}" aria-label="Enlarge ${esc(r.name)} page ${r.p}"><img alt=""><small>${r.name.length>18?'p.':esc(r.name)+' · p.'} ${r.p}</small></button>`).join('');
+  refs.forEach((r,i)=>slImg(r.a,r.p,300*Math.min(2,devicePixelRatio||1)).then(u=>{const b=el.querySelector(`[data-sli="${i}"]`);if(!u){b?.remove();return}b.querySelector('img').src=u}).catch(()=>el.querySelector(`[data-sli="${i}"]`)?.remove()))}
+let slObs=null;
+function watchSlides(){if(!('IntersectionObserver' in window)){$$('.slThumbs').forEach(slFill);return}
+  slObs=slObs||new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){slObs.unobserve(e.target);slFill(e.target)}},{rootMargin:'200px'});
+  $$('.slThumbs:not([data-done])').forEach(el=>slObs.observe(el))}
+function slOpen(refs,i){$('.slBox')?.remove();const b=document.createElement('div');b.className='slBox';b.setAttribute('role','dialog');b.setAttribute('aria-label','Slide');
+  const draw=async()=>{const r=refs[i];b.innerHTML=`<img alt="${esc(r.name)}, page ${r.p}"><p>${esc(r.name)} · page ${r.p}</p><div class="row">${refs.length>1?'<button class="sm" data-slp>‹ Prev</button><button class="sm" data-sln>Next ›</button>':''}<button class="sm" data-slx>Close</button></div>`;
+    const u=await slImg(r.a,r.p,Math.min(2200,Math.max(innerWidth,900)*Math.min(2,devicePixelRatio||1)));const im=b.querySelector('img');if(im)im.src=u};
+  b.onclick=e=>{if(e.target===b||e.target.closest('[data-slx]')){b.remove();return}if(e.target.closest('[data-slp]')){i=(i+refs.length-1)%refs.length;draw()}if(e.target.closest('[data-sln]')){i=(i+1)%refs.length;draw()}};
+  document.body.append(b);draw()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('.slBox')?.remove()});
+document.addEventListener('click',e=>{const t=e.target.closest('.slThumbs');if(!t)return;
+  if(e.target.closest('[data-slgo]')){t.dataset.go=1;delete t.dataset.done;slFill(t);return}
+  const b=e.target.closest('[data-sli]');if(b)slOpen(JSON.parse(t.dataset.sl),+b.dataset.sli)});
 let hideKnown=false;
 function renderGuide(){
   const g=curGuide();
@@ -1631,8 +1678,9 @@ return `<div class="cpt ${k?'known':''}" data-c="${esc(c.id)}"><div class="hd"><
 </div>
 <div class="body"><p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
 ${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
-<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-askc>Ask about this concept</button></div></div></div>`}).join('')}</div></details>`};
+${slSlot(c)}<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-askc>Ask about this concept</button></div></div></div>`}).join('')}</div></details>`};
   const active=groups.filter(gr=>!done(gr)),learned=groups.filter(done);
+  setTimeout(watchSlides);
   $('#groups').innerHTML=active.map(one).join('')+(active.length?'':`<div class="allLearned">🎉 You've learned every topic in this guide. Review them below, or take a practice test.</div>`)+
     (learned.length?`<details class="learnedBox" id="learnedBox" ${learnedOpen||q?'open':''}><summary><span>✓ Learned</span><small>${learned.length} topic${learned.length===1?'':'s'} · tap to review</small></summary>${learned.map(one).join('')}</details>`:'');
 }
@@ -1716,7 +1764,7 @@ function mOpen(id){const c=findConcept(id);if(!c)return;mSel=id;const st=gst(),k
   const p=$('#mPanel');p.classList.remove('hidden');
   p.innerHTML=`<button class="sm ghost x" data-x aria-label="Close">✕</button><h4>${esc(unnum(c.name))}</h4><span class="w ${esc(c.weight||'medium')}">${c.weight==='high'?'Likely on test':c.weight==='low'?'Less likely':'Could show up'}</span>
 <p>${esc(c.explain)}</p>${c.points?.length?`<ul>${c.points.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${c.example?`<div class="box"><b>Example.</b> ${esc(c.example)}</div>`:''}${c.trap?`<div class="box trap"><b>Watch out.</b> ${esc(c.trap)}</div>`:''}
-<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div>`;
+${slSlot(c)}<div class="chatSlot"></div><div class="cptFoot"><button class="sm" data-known aria-pressed="${k}">${k?'✓ Know it':'Mark as known'}</button><button class="sm ghost" data-ask>Ask about this</button></div>`;
   p.scrollTop=0;
   p.querySelector('[data-x]').onclick=()=>{p.classList.add('hidden');mSel=null;$$('#mBoard .mNote.sel').forEach(n=>n.classList.remove('sel'))};
   p.querySelector('[data-known]').onclick=e=>{const btn=e.currentTarget;if(st.known.includes(id))st.known=st.known.filter(x=>x!==id);else st.known.push(id);touch();renderMap(curGuide());const kk=st.known.includes(id);btn.setAttribute('aria-pressed',kk);btn.textContent=kk?'✓ Know it':'Mark as known';$$('#mBoard .mNote').forEach(n=>n.classList.toggle('sel',n.dataset.c===id))};

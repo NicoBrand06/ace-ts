@@ -438,6 +438,7 @@ window.ACE_SITE = true;
       return b;
     },
     delete: id => tx('readwrite', st => req(st.delete('blob/' + id))),
+    local: async id => !!(await tx('readonly', st => req(st.getKey('blob/' + id)))), // already on this device (no download)
   };
 
   // ---------- dictation (the browser's own speech recognition, where it exists) ----------
