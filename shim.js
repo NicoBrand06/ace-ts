@@ -92,7 +92,7 @@ window.ACE_SITE = true;
       if (!session && !localOnly) await signIn();
       const h = localOnly ? { 'x-ace-key': ls.get('ace_pw') } : { 'x-ace-session': session.token };
       let b = body;
-      if (raw) { h['content-type'] = raw.type || 'application/octet-stream'; if (raw.etag != null) h['x-etag'] = raw.etag; }
+      if (raw) { h['content-type'] = raw.type || 'application/octet-stream'; if (raw.etag != null) h['x-etag'] = raw.etag; if (raw.have) h['x-have'] = raw.have; }
       else { h['content-type'] = 'application/json'; b = JSON.stringify(body); }
       const r = await fetch(path, { method: 'POST', headers: h, body: b });
       if (r.status === 401 && !r.headers.get('x-canvas-error')) {
@@ -144,9 +144,37 @@ window.ACE_SITE = true;
   // mt[key] = when this browser last changed that doc (a delete is a change with no doc). Newer side wins per doc.
   let mt = {}, etag = ls.get('ace_etag'), dirty = ls.get('ace_dirty') === '1', pushT = null, lastPush = 0, pushing = null, lastPull = 0, offline = false;
   const PART = 3.5e6; let lastSize = 0, lastErr = '', remoteSize = -1;
-  const PUSH_EVERY = 180000; // at most one upload every 3 minutes while editing (free plan: 2,000 uploads a month)
+  const PUSH_EVERY = 600000; // at most one upload every 10 minutes while editing (free plan: 2,000 uploads a month)
   const saveMeta = () => tx('readwrite', st => req(st.put(mt, 'meta/mt')));
   const gz = async str => new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());
+  async function sendBuf(op, buf, extra) { // op=save / op=bigput, in parts when too big
+    if (buf.length <= PART) return api(`/api/sync?op=${op}${extra.q || ''}`, buf, extra.raw || {});
+    const pid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = Math.ceil(buf.length / PART);
+    for (let i = 0; i < n; i++) {
+      const pr = await api(`/api/sync?op=part&id=${pid}&i=${i}`, buf.subarray(i * PART, (i + 1) * PART), {});
+      if (!pr.ok) throw new Error('Sync part failed: ' + (await pr.text()));
+    }
+    return api(`/api/sync?op=${op}${extra.q || ''}&pid=${pid}&n=${n}`, new Uint8Array(0), extra.raw || {});
+  }
+  async function getBuf(url, r) { // r = first response; 206 means "ask for the parts"
+    if (r.status !== 206) return new Uint8Array(await r.arrayBuffer());
+    const n = +r.headers.get('x-parts'), bufs = [];
+    for (let i = 0; i < n; i++) {
+      const pr = await api(url + '&i=' + i, undefined, {});
+      if (!pr.ok) throw new Error('Download part failed: ' + (await pr.text()));
+      if (r.headers.get('x-etag') && pr.headers.get('x-etag') !== r.headers.get('x-etag')) throw new Error('changed mid-download');
+      bufs.push(new Uint8Array(await pr.arrayBuffer()));
+    }
+    const buf = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0)); let o = 0;
+    for (const b of bufs) { buf.set(b, o); o += b.length; }
+    return buf;
+  }
+  // Big docs (long lecture files etc.) live in their own file and only travel when they change.
+  const BIG = 40000;
+  let bigMeta = null; // key -> id of the copy already in the account
+  const loadBig = async () => bigMeta || (bigMeta = (await tx('readonly', st => req(st.get('meta/big')))) || {});
+  const saveBig = () => tx('readwrite', st => req(st.put(bigMeta, 'meta/big')));
+  const hk = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
   const gunz = async buf => new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   function setDirty(v) { dirty = v; ls.set('ace_dirty', v ? '1' : ''); status(); }
   let gen = 0;
@@ -160,9 +188,20 @@ window.ACE_SITE = true;
   async function merge(remote) {
     const rmt = remote.mt || {}, rdocs = remote.docs || {};
     const local = new Set((await allEntries()).map(([k]) => k).filter(isDoc));
+    await loadBig();
+    const need = Object.keys(rdocs).filter(k => rdocs[k] && rdocs[k].__big && ((rmt[k] || 1) > (mt[k] || 0) || (!mt[k] && !local.has(k))));
+    for (const k of need) { // fetch only the big docs that are newer than ours
+      const id = rdocs[k].__big, url = '/api/sync?op=bigget&id=' + id;
+      const r = await api(url, undefined, {});
+      if (!r.ok) throw new Error('Download failed: ' + (await r.text()));
+      rdocs[k] = JSON.parse(await gunz(await getBuf(url, r))); bigMeta[k] = id;
+    }
+    const skip = new Set(Object.keys(rdocs).filter(k => rdocs[k] && rdocs[k].__big)); // not newer: keep ours
+    if (need.length) await saveBig();
     let changed = false;
     await tx('readwrite', st => {
       for (const k of new Set([...Object.keys(rdocs), ...Object.keys(rmt)])) {
+        if (skip.has(k)) continue;
         const rt = rmt[k] || 1, lt = mt[k] || 0;
         if (rt > lt || (!lt && !local.has(k))) {
           if (k in rdocs) st.put(rdocs[k], k); else if (local.has(k)) st.delete(k); else continue;
@@ -174,23 +213,13 @@ window.ACE_SITE = true;
     return changed;
   }
   async function pull() {
-    const r = await api('/api/sync?op=load', undefined, {});
+    const r = await api('/api/sync?op=load', undefined, { have: etag || '' });
     lastPull = Date.now();
     if (r.status === 204) { remoteSize = 0; return false; }
     if (!r.ok) throw new Error((await r.text()) || 'Sync failed');
-    let buf;
-    if (r.status === 206) { // big account: download it in parts, then join
-      const n = +r.headers.get('x-parts'), bufs = [];
-      for (let i = 0; i < n; i++) {
-        const pr = await api('/api/sync?op=load&i=' + i, undefined, {});
-        if (!pr.ok) throw new Error('Download part failed: ' + (await pr.text()));
-        if (pr.headers.get('x-etag') !== r.headers.get('x-etag')) return pull(); // changed mid-download: start over
-        bufs.push(new Uint8Array(await pr.arrayBuffer()));
-      }
-      buf = new Uint8Array(bufs.reduce((a, b) => a + b.length, 0)); let o = 0;
-      for (const b of bufs) { buf.set(b, o); o += b.length; }
-    } else buf = await r.arrayBuffer();
-    remoteSize = buf.byteLength || buf.length;
+    if (r.headers.get('x-same')) return false; // nothing new: no download
+    const buf = await getBuf('/api/sync?op=load', r);
+    remoteSize = buf.length;
     const changed = await merge(JSON.parse(await gunz(buf)));
     etag = r.headers.get('x-etag') || ''; ls.set('ace_etag', etag);
     return changed;
@@ -202,18 +231,21 @@ window.ACE_SITE = true;
         for (let i = 0; i < 3; i++) {
           const g0 = gen;
           const docs = {};
-          for (const [k, v] of await allEntries()) if (isDoc(k)) docs[k] = v;
-          const data = await gz(JSON.stringify({ v: 1, docs, mt }));
-          let r;
-          if (data.length <= PART) r = await api('/api/sync?op=save', data, { etag });
-          else { // bigger than one request allows: send it in parts, then join them
-            const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), n = Math.ceil(data.length / PART);
-            for (let i = 0; i < n; i++) {
-              const pr = await api(`/api/sync?op=part&id=${id}&i=${i}`, data.subarray(i * PART, (i + 1) * PART), {});
-              if (!pr.ok) throw new Error('Sync part failed: ' + (await pr.text()));
+          await loadBig();
+          for (const [k, v] of await allEntries()) {
+            if (!isDoc(k)) continue;
+            const js = JSON.stringify(v);
+            if (js.length < BIG) { docs[k] = v; continue; }
+            const id = hk(k) + '-' + (mt[k] || 0).toString(36);
+            if (bigMeta[k] !== id) { // changed since it was last uploaded
+              const br = await sendBuf('bigput', await gz(js), { q: `&id=${id}` + (bigMeta[k] ? '&old=' + bigMeta[k] : '') });
+              if (!br.ok) throw new Error('Upload failed: ' + (await br.text()));
+              bigMeta[k] = id; await saveBig();
             }
-            r = await api(`/api/sync?op=save&id=${id}&n=${n}`, new Uint8Array(0), { etag });
+            docs[k] = { __big: id };
           }
+          const data = await gz(JSON.stringify({ v: 2, docs, mt }));
+          const r = await sendBuf('save', data, { raw: { etag } });
           lastSize = data.length;
           if (r.status === 409) { await pull(); continue; }
           if (!r.ok) throw new Error((await r.text()) || ('HTTP ' + r.status));
@@ -241,7 +273,7 @@ window.ACE_SITE = true;
     const a = document.querySelector('#acSync'); if (a) a.textContent = n.textContent + (last ? ' · last synced ' + new Date(last).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '') + (offline && lastErr ? ' · ' + lastErr : '') + ' · account: ' + session.user + (remoteSize > 0 ? ' (' + (remoteSize / 1e6).toFixed(1) + ' MB)' : '');
   }
   window.aceStatus = status;
-  async function clearLocal() { await tx('readwrite', st => req(st.clear())); mt = {}; etag = ''; ls.set('ace_etag', ''); setDirty(false); }
+  async function clearLocal() { await tx('readwrite', st => req(st.clear())); mt = {}; bigMeta = null; etag = ''; ls.set('ace_etag', ''); setDirty(false); }
 
   const ready = (async () => {
     if (!session) await signIn();
