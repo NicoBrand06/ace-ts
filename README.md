@@ -13,3 +13,14 @@ Study tool: classes with syllabus and material, study guides, and practice tests
 - Each account's data syncs as one compressed snapshot (`data/<user>/snapshot.json.gz`); PDFs up to 4 MB go to `files/<user>/`.
 - Usage stats: `/stats.html` (needs the site password, or sign in with an unlimited account). Feedback comes from the ✉ Feedback button.
 - Page views: enable Web Analytics in the Vercel dashboard.
+
+## Tests
+
+Page-load checks run in Playwright on a desktop browser and an iPhone 13 screen.
+
+```
+npm install
+npx playwright install chromium   # first time only
+npm test                          # local copy of the site
+npm run test:live                 # the live site
+```

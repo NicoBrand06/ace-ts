@@ -6,8 +6,15 @@
     "node": "24.x"
   },
   "dependencies": {
-    "ai": "7.1.5",
     "@ai-sdk/anthropic": "4.0.120",
-    "@vercel/blob": "2.9.0"
+    "@vercel/blob": "2.9.0",
+    "ai": "7.1.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.63.0"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:live": "BASE_URL=https://ace-ts.vercel.app playwright test"
   }
 }
