@@ -212,8 +212,8 @@ window.ACE_SITE = true;
     await saveMeta();
     return changed;
   }
-  async function pull() {
-    const r = await api('/api/sync?op=load', undefined, { have: etag || '' });
+  async function pull(force) {
+    const r = await api('/api/sync?op=load', undefined, { have: force ? '' : (etag || '') });
     lastPull = Date.now();
     if (r.status === 204) { remoteSize = 0; return false; }
     if (!r.ok) throw new Error((await r.text()) || 'Sync failed');
@@ -247,14 +247,14 @@ window.ACE_SITE = true;
           const data = await gz(JSON.stringify({ v: 2, docs, mt }));
           const r = await sendBuf('save', data, { raw: { etag } });
           lastSize = data.length;
-          if (r.status === 409) { await pull(); continue; }
+          if (r.status === 409) { await pull(true); continue; } // our copy of the version tag is stale: fetch it fresh
           if (!r.ok) throw new Error((await r.text()) || ('HTTP ' + r.status));
           etag = (await r.json()).etag || ''; ls.set('ace_etag', etag); lastPush = Date.now(); offline = false; lastErr = ''; ls.set('ace_synced', String(lastPush));
           setDirty(gen !== g0);
           if (dirty) schedule();
           return true;
         }
-        throw new Error('another device kept saving at the same moment, try again');
+        throw new Error('version check kept failing (409) after 3 tries');
       } catch (e) { console.error('sync', e); offline = true; lastErr = String(e.message || e).slice(0, 160); status(); clearTimeout(pushT); pushT = setTimeout(() => { pushT = null; push(); }, 60000); }
       finally { pushing = null; }
       return false;

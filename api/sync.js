@@ -99,9 +99,9 @@ async function handle(req) {
       return Response.json({ etag: r.etag });
     } catch (e) {
       await cleanup();
-      if (/precondition|exist|etag/i.test(e.name + ' ' + e.message)) return Response.json({ conflict: true }, { status: 409 });
+      if (/precondition failed|already exists/i.test(String(e.message))) return Response.json({ conflict: true }, { status: 409 });
       console.error('sync save', e);
-      return Response.json({ error: e.message }, { status: 500 });
+      return new Response('Save failed: ' + String(e.message || e).slice(0, 150), { status: 500 });
     }
   }
   return new Response('Unknown op', { status: 400 });
