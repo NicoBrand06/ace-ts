@@ -988,6 +988,7 @@ details.grp{overflow:clip}
 <h3>Extras</h3>
 <div class="setRow"><span>Compact header<small>Hide the big banner at the top</small></span><button class="tog" data-tog="hero" aria-label="Compact header"></button></div>
 <div class="setRow"><span>Focus timer<small>A Pomodoro timer in the corner: 25 min study, 5 min break</small></span><button class="tog" data-tog="timer" aria-label="Focus timer"></button></div>
+<div class="setRow"><span>Timer sound<small>A soft chime when a focus session or break ends</small></span><button class="tog" data-tog="timerSound" aria-label="Timer sound"></button></div>
 <div class="setRow"><span>Confetti<small>Celebrate scores of 90% and up</small></span><button class="tog" data-tog="confetti" aria-label="Confetti"></button></div>
 <div class="setRow"><span>Reduce motion<small>Turn off animations</small></span><button class="tog" data-tog="motion" aria-label="Reduce motion"></button></div>
 <div class="setRow"><span>Start flashcards definition-first</span><button class="tog" data-tog="defFirst" aria-label="Definition first"></button></div>
@@ -2378,7 +2379,7 @@ function greet(keep){const el=$('#greet');if(!el)return;const nm=String(PREFS.na
 // ---------- settings ----------
 const ACC=[['','Electric','#3b4bff','#ff6a3d'],['ocean','Ocean','#0a7ea4','#00b39f'],['forest','Forest','#2f7d32','#e09a00'],['grape','Grape','#7b3fe4','#e0338a'],['sunset','Sunset','#e2541d','#d81b60'],['sakura','Sakura','#d14d8b','#8a5cf5'],['mono','Mono','#2b2f3a','#9aa0bd']];
 $('#accSet').innerHTML=ACC.map(([v,n,a,b])=>`<button class="swatch" data-v="${v}"><i><b style="background:${a}"></b><b style="background:${b}"></b></i>${n}</button>`).join('');
-let PREFS={theme:'system',accent:'',font:'',size:'1',round:'',hero:false,timer:false,confetti:true,motion:false,defFirst:false};
+let PREFS={theme:'system',accent:'',font:'',size:'1',round:'',hero:false,timer:false,timerSound:true,confetti:true,motion:false,defFirst:false};
 try{Object.assign(PREFS,JSON.parse(localStorage.getItem('ace-prefs')||'{}'))}catch(e){}
 function applyPrefs(){const r=document.documentElement;
   if(PREFS.theme==='system')delete r.dataset.aceTheme;else r.dataset.aceTheme=PREFS.theme;
@@ -2400,7 +2401,11 @@ $('#setPanel').addEventListener('click',e=>{let b=e.target.closest('button');con
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#setPanel').classList.add('hidden')});
 // focus timer
 {let left=25*60,brk=false,tick=null;const tot=()=>(brk?5:25)*60;const mmss=x=>`${String(Math.floor(x/60)).padStart(2,'0')}:${String(x%60).padStart(2,'0')}`;const show=()=>{$('#tmT').textContent=mmss(left);$('#tmLbl').textContent=brk?'Break':'Focus';$('#timer').classList.toggle('brk',brk);const f=left/tot();$('#tmPie').style.setProperty('--f',f);$('#brkPie').style.setProperty('--f',f);$('#brkT').textContent=brk?`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`:'0:00'};
-  const chime=()=>{try{const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator();o.frequency.value=880;o.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}};
+  // a soft two-note bell: quiet, fades in and rings out (no sudden beep)
+  const chime=()=>{if(PREFS.timerSound===false)return;try{const a=new (window.AudioContext||window.webkitAudioContext)();const out=a.createGain();out.gain.value=1;out.connect(a.destination);
+    const bell=(f,at)=>{for(const [m,v] of [[1,.09],[2.76,.018]]){const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*m;o.connect(g);g.connect(out);const t=a.currentTime+at;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.06);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);o.start(t);o.stop(t+1.9)}};
+    bell(659.25,0);bell(523.25,.45);setTimeout(()=>a.close().catch(()=>{}),3000)}catch(e){}};
   const pop=on=>$('#brkPop').classList.toggle('hidden',!on);
   $('#brkX').onclick=$('#brkHide').onclick=()=>pop(false);
   $('#brkSkip').onclick=()=>{brk=false;left=25*60;pop(false);show()};
